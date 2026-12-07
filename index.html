@@ -7841,30 +7841,33 @@ const ClientBackend = {
   async deleteVoucherGeneral(voucherNo, type, isForUpdate) {
     try {
       const cleanNo = String(voucherNo || "").trim().toUpperCase();
+      const activeScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'admin';
       let txs = await callSupabaseSingle_(`inventory_transactions?voucher_no=eq.${encodeURIComponent(cleanNo)}&select=id,code,quantity,quality,voucher_date,note,warehouse`, "GET");
 
-      // LỌC CHÍNH XÁC CÁC DÒNG GIAO DỊCH CỦA KHO HIỆN TẠI (tránh xóa nhầm phiếu trùng số của kho khác)
+      // LUÔN lọc chính xác giao dịch thuộc kho hiện tại (không giữ dữ liệu của kho khác)
       if (Array.isArray(txs) && typeof isTransactionInCurrentWarehouse === 'function') {
-        const myTxs = txs.filter(t => isTransactionInCurrentWarehouse(t));
-        if (myTxs.length > 0) {
-          txs = myTxs;
-        }
-      }
-      
-      if (!txs || txs.length === 0) {
-        if (isForUpdate) {
-          try {
-            let dedicatedTable = (type === "XUAT") ? "phieu_xuat" : ((type === "NHAPTRA") ? "hang_nhap_tra" : "phieu_nhap");
-            await callSupabaseSingle_(`${dedicatedTable}?voucher_no=eq.${encodeURIComponent(cleanNo)}`, "DELETE");
-          } catch(e) {}
-          return { success: true, message: "Không có giao dịch cũ cần hoàn tác." };
-        }
-        throw new Error(`Không tìm thấy chứng từ "${cleanNo}".`);
+        txs = txs.filter(t => isTransactionInCurrentWarehouse(t));
       }
 
       let dedicatedTable = "phieu_nhap";
       if (type === "XUAT") dedicatedTable = "phieu_xuat";
       else if (type === "NHAPTRA") dedicatedTable = "hang_nhap_tra";
+      
+      if (!txs || txs.length === 0) {
+        if (isForUpdate) {
+          try {
+            const dedicatedRows = await callSupabaseSingle_(`${dedicatedTable}?voucher_no=eq.${encodeURIComponent(cleanNo)}&select=id,note,warehouse`, "GET").catch(() => []);
+            const myDedicatedIds = (dedicatedRows || []).filter(r => (typeof isTransactionInCurrentWarehouse === 'function') ? isTransactionInCurrentWarehouse(r) : true).map(r => r.id).filter(Boolean);
+            if (myDedicatedIds.length > 0) {
+              await callSupabaseSingle_(`${dedicatedTable}?id=in.(${myDedicatedIds.join(',')})`, "DELETE");
+            } else if (activeScope === 'all' && cleanNo) {
+              await callSupabaseSingle_(`${dedicatedTable}?voucher_no=eq.${encodeURIComponent(cleanNo)}`, "DELETE");
+            }
+          } catch(e) {}
+          return { success: true, message: "Không có giao dịch cũ cần hoàn tác." };
+        }
+        throw new Error(`Không tìm thấy chứng từ "${cleanNo}".`);
+      }
 
       const isNhap = (type === "NHAP" || type === "NHAPTRA");
       
@@ -7905,7 +7908,6 @@ const ClientBackend = {
         }
       });
 
-      const activeScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'admin';
       if (activeScope === 'admin' || activeScope === 'all') {
         if (Object.keys(revertMap).length > 0) {
           await callSupabaseBatchPost_("products?on_conflict=code", Object.values(revertMap), {
@@ -7933,7 +7935,7 @@ const ClientBackend = {
       const myTxIds = (txs || []).map(t => t.id).filter(Boolean);
       if (myTxIds.length > 0) {
         await callSupabaseSingle_(`inventory_transactions?id=in.(${myTxIds.join(',')})`, "DELETE");
-      } else {
+      } else if (activeScope === 'all' && cleanNo) {
         await callSupabaseSingle_(`inventory_transactions?voucher_no=eq.${encodeURIComponent(cleanNo)}`, "DELETE");
       }
 
@@ -7943,7 +7945,7 @@ const ClientBackend = {
         const myDedicatedIds = (dedicatedRows || []).filter(r => (typeof isTransactionInCurrentWarehouse === 'function') ? isTransactionInCurrentWarehouse(r) : true).map(r => r.id).filter(Boolean);
         if (myDedicatedIds.length > 0) {
           await callSupabaseSingle_(`${dedicatedTable}?id=in.(${myDedicatedIds.join(',')})`, "DELETE");
-        } else {
+        } else if (activeScope === 'all' && cleanNo && (!dedicatedRows || dedicatedRows.length === 0)) {
           await callSupabaseSingle_(`${dedicatedTable}?voucher_no=eq.${encodeURIComponent(cleanNo)}`, "DELETE");
         }
       } catch(e) {}
@@ -8520,8 +8522,26 @@ window.google.script = {
     // KHÔNG HIỂN THỊ THÊM CÁC MÃ CHỨA KÝ TỰ Ở GIỮA HOẶC TRONG TÊN CÓ CHỨA KÝ TỰ)
     // ============================================================================
     window._rankProductMatchesCache = window._rankProductMatchesCache || new Map();
+    window._inventoryCacheVersion = window._inventoryCacheVersion || 0;
+    let _authSessionSeq = 0;
+    let _invReqSeq = 0;
+    let _reportReqSeq = 0;
+    let _dailyReqSeq = 0;
+
     function clearProductSearchCache() {
       if (window._rankProductMatchesCache) window._rankProductMatchesCache.clear();
+    }
+
+    function bumpInventoryCacheVersion_() {
+      window._inventoryCacheVersion = (window._inventoryCacheVersion || 0) + 1;
+      clearProductSearchCache();
+    }
+
+    function invalidateAsyncViewRequests_() {
+      _authSessionSeq++;
+      _invReqSeq++;
+      _reportReqSeq++;
+      _dailyReqSeq++;
     }
 
     function rankProductMatches(list, rawQuery, maxResults = 30) {
@@ -8530,8 +8550,9 @@ window.google.script = {
       if (!rawQ) return list.slice(0, maxResults);
 
       const q = rawQ.toLowerCase();
-      const cacheKey = `${list.length}_${q}_${maxResults}`;
-      if (window._rankProductMatchesCache && window._rankProductMatchesCache.has(cacheKey)) {
+      const useCache = (typeof inventoryList !== 'undefined' && list === inventoryList);
+      const cacheKey = `${window._inventoryCacheVersion || 0}_${list.length}_${q}_${maxResults}`;
+      if (useCache && window._rankProductMatchesCache && window._rankProductMatchesCache.has(cacheKey)) {
         return window._rankProductMatchesCache.get(cacheKey);
       }
 
@@ -8580,7 +8601,7 @@ window.google.script = {
           return cA < cB ? -1 : (cA > cB ? 1 : 0);
         });
         const res = codeMatches.slice(0, maxResults).map(s => s.item);
-        if (window._rankProductMatchesCache) {
+        if (useCache && window._rankProductMatchesCache) {
           if (window._rankProductMatchesCache.size > 200) window._rankProductMatchesCache.clear();
           window._rankProductMatchesCache.set(cacheKey, res);
         }
@@ -8640,7 +8661,7 @@ window.google.script = {
       });
 
       const finalRes = nameMatches.slice(0, maxResults).map(s => s.item);
-      if (window._rankProductMatchesCache) {
+      if (useCache && window._rankProductMatchesCache) {
         if (window._rankProductMatchesCache.size > 200) window._rankProductMatchesCache.clear();
         window._rankProductMatchesCache.set(cacheKey, finalRes);
       }
@@ -9282,6 +9303,9 @@ window.google.script = {
 
       const note = String((dp && dp.note) || '');
       const staff = String((dp && dp.staff_name) || '').trim().toLowerCase();
+      const staffNorm = (typeof normalizeStaffName === 'function')
+        ? String(normalizeStaffName(staff) || '').trim().toLowerCase()
+        : staff;
       const wh = String((dp && dp.warehouse) || '').trim().toLowerCase();
 
       // Kiểm tra nhãn kho [Kho: ...] trong ghi chú phiếu
@@ -9459,22 +9483,22 @@ window.google.script = {
 
       showAppToast('Phạm vi kho:', getWarehouseScopeLabel(val), 'info', 1400);
 
+      if (typeof invalidateAsyncViewRequests_ === 'function') invalidateAsyncViewRequests_();
+      inventoryList = [];
+      inventoryMap = {};
+      if (typeof bumpInventoryCacheVersion_ === 'function') bumpInventoryCacheVersion_();
       try { localStorage.removeItem('CACHED_INVENTORY'); } catch(e) {}
 
       if (typeof loadInventory === 'function') {
         loadInventory();
       }
 
-      if (typeof loadDispatchHistoryData === 'function') {
-        try { loadDispatchHistoryData(); } catch(e) {}
+      if (typeof loadDailyMovement === 'function') {
+        try { loadDailyMovement(); } catch(e) {}
       }
 
-      if (typeof loadDailyReport === 'function') {
-        try { loadDailyReport(); } catch(e) {}
-      }
-
-      if (typeof loadReportData === 'function') {
-        try { loadReportData(); } catch(e) {}
+      if (typeof loadSummaryReport === 'function') {
+        try { loadSummaryReport(); } catch(e) {}
       }
 
       if (typeof populateWarehouseStaffUI === 'function') {
@@ -9807,6 +9831,7 @@ window.google.script = {
             }
             inventoryList = [];
             inventoryMap = {};
+            if (typeof bumpInventoryCacheVersion_ === 'function') bumpInventoryCacheVersion_();
             dispatchListCached = [];
             currentDispatchFilteredList = [];
             fastDispatchItemsState = {};
@@ -10510,8 +10535,10 @@ window.google.script = {
         if (pInput) pInput.value = '';
 
         // TẢI LẠI TOÀN BỘ BẢNG TỒN KHO VÀ DỮ LIỆU ĐỂ TÁCH BIỆT THEO TÀI KHOẢN VỪA ĐĂNG NHẬP
+        if (typeof invalidateAsyncViewRequests_ === 'function') invalidateAsyncViewRequests_();
         inventoryList = [];
         inventoryMap = {};
+        if (typeof bumpInventoryCacheVersion_ === 'function') bumpInventoryCacheVersion_();
         dispatchListCached = [];
         currentDispatchFilteredList = [];
         warehouseStaffListCached = [];
@@ -10559,11 +10586,8 @@ window.google.script = {
         if (typeof loadDailyMovement === 'function') {
           try { loadDailyMovement(); } catch(e) {}
         }
-        if (typeof loadDailyReport === 'function') {
-          try { loadDailyReport(); } catch(e) {}
-        }
-        if (typeof loadReportData === 'function') {
-          try { loadReportData(); } catch(e) {}
+        if (typeof loadSummaryReport === 'function') {
+          try { loadSummaryReport(); } catch(e) {}
         }
 
         if (isAppTetThemeActive()) {
@@ -10672,10 +10696,12 @@ window.google.script = {
       sessionStorage.removeItem('wh_auth_pagehide_at');
       sessionStorage.removeItem('wh_session_login_recorded');
       sessionStorage.removeItem('wh_client_ip');
+      if (typeof invalidateAsyncViewRequests_ === 'function') invalidateAsyncViewRequests_();
       currentAppUser = null;
       clearAppTetTheme();
       inventoryList = [];
       inventoryMap = {};
+      if (typeof bumpInventoryCacheVersion_ === 'function') bumpInventoryCacheVersion_();
       dispatchListCached = [];
       currentDispatchFilteredList = [];
       warehouseStaffListCached = [];
@@ -12801,19 +12827,30 @@ window.google.script = {
     }
 
     function initAutoRefresh() {
-      // Đặt chu kỳ làm mới định kỳ 15 phút (chỉ chạy khi dùng Cloud, trong chế độ Offline độc lập không tự làm mới để giữ giao diện tĩnh mượt mà)
+      if (window._autoRefreshInitialized) return;
+      window._autoRefreshInitialized = true;
+      // Đặt chu kỳ làm mới định kỳ 15 phút (chỉ chạy khi dùng Cloud và tab đang hiển thị)
       setInterval(() => {
-        if (STORAGE_MODE !== 'CLOUD') return;
+        if (document.hidden || !currentAppUser || STORAGE_MODE !== 'CLOUD') return;
         if (Swal.isVisible() || editingVoucherNo || editingNhapTraNo) return;
         if (voucherRows.some(r => r.code || r.quantity)) return;
 
+        const reqSeq = ++_invReqSeq;
+        const reqSession = _authSessionSeq;
+        const reqScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
+
         google.script.run
           .withSuccessHandler(function(data) {
+            if (reqSeq !== _invReqSeq || reqSession !== _authSessionSeq) return;
+            const curScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
+            if (reqScope !== curScope) return;
+
             inventoryList = data || [];
             inventoryMap = {};
             inventoryList.forEach(item => {
               if (item && item.code) inventoryMap[item.code.toLowerCase()] = item;
             });
+            if (typeof bumpInventoryCacheVersion_ === 'function') bumpInventoryCacheVersion_();
 
             if (currentActiveTabId === 'inventory') {
               filterInventoryTable();
@@ -13102,6 +13139,10 @@ window.google.script = {
     }
 
     function initServerHeartbeat() {
+      if (window._serverHeartbeatInitialized) return;
+      window._serverHeartbeatInitialized = true;
+      let _healthInFlight = false;
+
       async function checkHealth() {
         const sbStatus = document.getElementById('sb-system-status');
         const sbDb = document.getElementById('sb-server-label');
@@ -13133,10 +13174,17 @@ window.google.script = {
           return;
         }
 
+        if (document.hidden || !currentAppUser || _healthInFlight) return;
+        _healthInFlight = true;
+        const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        const timeoutId = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+
         try {
-          const res = await fetch(`${SUPABASE_CLOUD_URL}/rest/v1/products?select=code&limit=1`, {
+          const fetchOpts = {
             headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` }
-          });
+          };
+          if (ctrl) fetchOpts.signal = ctrl.signal;
+          const res = await fetch(`${SUPABASE_CLOUD_URL}/rest/v1/products?select=code&limit=1`, fetchOpts);
           if (res.ok) {
             if (sbStatus && !sbStatus.dataset.refreshing) {
               sbStatus.innerHTML = isAdmin
@@ -13154,6 +13202,9 @@ window.google.script = {
           if (isAdmin && sbDb) {
             sbDb.innerHTML = '<i class="bi bi-exclamation-triangle text-rose-600 mr-1"></i><span>Máy chủ: <b class="text-rose-600">Ngoại tuyến</b></span>';
           }
+        } finally {
+          if (timeoutId) clearTimeout(timeoutId);
+          _healthInFlight = false;
         }
       }
       setTimeout(checkHealth, 500);
@@ -13186,6 +13237,9 @@ window.google.script = {
       if (typeof closeWarehouseStaffModal === 'function') closeWarehouseStaffModal();
       if (typeof closeVehiclesManagerModal === 'function') closeVehiclesManagerModal();
       if (typeof closeAllDropdowns === 'function') closeAllDropdowns();
+      if (currentActiveTabId === 'dispatch' && typeof ensureDispatchViewRendered === 'function') {
+        ensureDispatchViewRendered(currentDispatchViewMode);
+      }
       if (typeof Swal !== 'undefined' && Swal.isVisible()) Swal.close();
       window.print();
     }
@@ -13315,6 +13369,7 @@ window.google.script = {
               inventoryList.forEach(item => {
                 if (item && item.code) inventoryMap[item.code.toLowerCase()] = item;
               });
+              if (typeof bumpInventoryCacheVersion_ === 'function') bumpInventoryCacheVersion_();
               renderInventoryTable(inventoryList); updateDashboardCards();
             }
           }
@@ -13326,19 +13381,30 @@ window.google.script = {
       }
 
       const asOfDate = document.getElementById('inventory-asof-date') ? document.getElementById('inventory-asof-date').value : '';
+      const reqSeq = ++_invReqSeq;
+      const reqSession = _authSessionSeq;
+      const reqScope = activeScope;
 
       google.script.run
         .withSuccessHandler(function(data) {
+          if (reqSeq !== _invReqSeq || reqSession !== _authSessionSeq) return;
+          const curScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
+          if (reqScope !== curScope) return;
+
           inventoryList = data || [];
           inventoryMap = {};
           inventoryList.forEach(item => {
             if (item && item.code) inventoryMap[item.code.toLowerCase()] = item;
           });
+          if (typeof bumpInventoryCacheVersion_ === 'function') bumpInventoryCacheVersion_();
 
           renderInventoryTable(inventoryList); updateDashboardCards();
           if (typeof callback === 'function') callback();
         })
         .withFailureHandler(function(err) {
+          if (reqSeq !== _invReqSeq || reqSession !== _authSessionSeq) return;
+          const curScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
+          if (reqScope !== curScope) return;
           if (tbody && inventoryList.length === 0) {
             tbody.innerHTML = `<tr><td colspan="9" class="text-center py-8 text-rose-600 font-bold">
               <i class="bi bi-exclamation-triangle mr-1"></i> Lỗi tải dữ liệu: ${err.message}<br>
@@ -15517,8 +15583,15 @@ window.google.script = {
       const tbodyList = document.getElementById('report-tbody-list');
       tbodyList.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-slate-400">Đang tải phiếu từ máy chủ...</td></tr>';
 
+      const reqSeq = ++_reportReqSeq;
+      const reqSession = _authSessionSeq;
+      const reqScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
+
       google.script.run
         .withSuccessHandler(function(res) {
+          if (reqSeq !== _reportReqSeq || reqSession !== _authSessionSeq) return;
+          const curScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
+          if (reqScope !== curScope) return;
           if (!res) {
             tbodyList.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-slate-400">Không có dữ liệu phản hồi từ máy chủ</td></tr>';
             return;
@@ -15574,6 +15647,9 @@ window.google.script = {
           }
         })
         .withFailureHandler(function(err) {
+          if (reqSeq !== _reportReqSeq || reqSession !== _authSessionSeq) return;
+          const curScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
+          if (reqScope !== curScope) return;
           tbodyList.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-rose-500 font-semibold">Lỗi: ${err.message}</td></tr>`;
         })
         .getSummaryReport({ type: currentReportType, fromDate: fromDate, toDate: toDate, keyword: keyword });
@@ -17813,14 +17889,37 @@ window.google.script = {
     let warehouseStaffListCached = [];
     let vehiclesListCached = [];
 
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+    function upsertDispatchesIntoLocalDB_(newRows, removedIds, removedVoucherNos) {
+      if (typeof LocalDB === 'undefined' || !LocalDB.cache) return;
+      const existingAll = Array.isArray(LocalDB.cache['phat_hang']) ? LocalDB.cache['phat_hang'] : [];
+      const removeIdSet = new Set((removedIds || []).filter(v => v !== undefined && v !== null && v !== '').map(String));
+      const removeVoucherSet = new Set((removedVoucherNos || []).filter(v => v && v !== '-').map(String));
+      const kept = existingAll.filter(x => {
+        if (!x) return false;
+        const inCurrentWh = (typeof isDispatchInCurrentWarehouse === 'function') ? isDispatchInCurrentWarehouse(x) : true;
+        if (!inCurrentWh) return true; // Giữ nguyên dữ liệu thuộc kho khác
+        if (x.id !== undefined && x.id !== null && removeIdSet.has(String(x.id))) return false;
+        if (x.voucher_no && removeVoucherSet.has(String(x.voucher_no))) return false;
+        return true;
+      });
+      const added = Array.isArray(newRows) ? newRows : [];
+      const addedIdSet = new Set(added.filter(x => x && x.id !== undefined && x.id !== null).map(x => String(x.id)));
+      const dedupedKept = kept.filter(x => !(x.id !== undefined && x.id !== null && addedIdSet.has(String(x.id))));
+      LocalDB.cache['phat_hang'] = [...added, ...dedupedKept];
+      if (typeof LocalDB.persist === 'function') {
+        LocalDB.persist('phat_hang');
+      }
+    }
+
+    function removeDispatchesFromLocalDB_(removedIds) {
+      if (typeof LocalDB === 'undefined' || !LocalDB.cache) return;
+      const removeIdSet = new Set((removedIds || []).filter(v => v !== undefined && v !== null && v !== '').map(String));
+      if (removeIdSet.size === 0) return;
+      const existingAll = Array.isArray(LocalDB.cache['phat_hang']) ? LocalDB.cache['phat_hang'] : [];
+      LocalDB.cache['phat_hang'] = existingAll.filter(x => !(x && x.id !== undefined && x.id !== null && removeIdSet.has(String(x.id))));
+      if (typeof LocalDB.persist === 'function') {
+        LocalDB.persist('phat_hang');
+      }
     }
 
     async function loadDailyDispatchTab() {
@@ -20297,14 +20396,38 @@ window.google.script = {
       filtered.sort(sortDispatchesByStaffAndSeq);
 
       currentDispatchFilteredList = filtered;
+      _dispatchViewDirty = { summary: true, detail: true, staff: true };
+
+      // Cập nhật badge nhẹ không cần render DOM của các bảng đang ẩn
+      const summaryBadge = document.getElementById('dispatch-summary-badge');
+      if (summaryBadge && typeof getDispatchAggregatedByProduct === 'function') {
+        summaryBadge.innerText = `${getDispatchAggregatedByProduct(filtered).length} SKU`;
+      }
+      const staffBadge = document.getElementById('dispatch-staff-badge');
+      if (staffBadge && typeof getDispatchStaffStatistics === 'function') {
+        staffBadge.textContent = `${getDispatchStaffStatistics(filtered).length} NV`;
+      }
+
       renderDailyDispatchKPI(filtered);
-      renderDailyDispatchTable(filtered);
-      renderDispatchVehicleSummary(filtered);
-      renderDispatchStaffSummary(filtered);
+      ensureDispatchViewRendered(currentDispatchViewMode);
     }
 
     let currentDispatchFilteredList = [];
     let currentDispatchViewMode = 'summary';
+    let _dispatchViewDirty = { summary: true, detail: true, staff: true };
+
+    function ensureDispatchViewRendered(mode) {
+      const targetMode = mode || currentDispatchViewMode || 'summary';
+      if (!_dispatchViewDirty[targetMode]) return;
+      if (targetMode === 'summary') {
+        renderDispatchVehicleSummary(currentDispatchFilteredList);
+      } else if (targetMode === 'detail') {
+        renderDailyDispatchTable(currentDispatchFilteredList);
+      } else if (targetMode === 'staff') {
+        renderDispatchStaffSummary(currentDispatchFilteredList);
+      }
+      _dispatchViewDirty[targetMode] = false;
+    }
 
     function switchDispatchViewMode(mode) {
       currentDispatchViewMode = mode;
@@ -20373,6 +20496,8 @@ window.google.script = {
         if (mode === 'staff') containerStaff.classList.remove('hidden');
         else containerStaff.classList.add('hidden');
       }
+
+      ensureDispatchViewRendered(mode);
     }
 
     // =========================================================================
@@ -20897,19 +21022,19 @@ window.google.script = {
       });
 
       try {
-        // 1. Xóa trên Supabase Cloud
-        if (voucherNo && voucherNo !== '-') {
+        // 1. Xóa trên Supabase Cloud (ưu tiên xóa chính xác theo ID thuộc kho hiện tại)
+        const validIds = (Array.isArray(ids) ? ids : []).filter(v => v !== undefined && v !== null && v !== '');
+        const activeScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'admin';
+        if (validIds.length > 0) {
+          await callSupabaseSingle_(`phat_hang?id=in.(${validIds.join(',')})`, 'DELETE');
+        } else if (activeScope === 'all' && voucherNo && voucherNo !== '-') {
           await callSupabaseSingle_(`phat_hang?voucher_no=eq.${encodeURIComponent(voucherNo)}`, 'DELETE');
-        } else {
-          await callSupabaseSingle_(`phat_hang?id=in.(${ids.join(',')})`, 'DELETE');
         }
 
-        // 2. Cập nhật cache cục bộ
+        // 2. Cập nhật cache cục bộ (không ghi đè dữ liệu của các kho khác)
         const idSet = new Set(ids);
         dispatchListCached = dispatchListCached.filter(x => !idSet.has(x.id));
-        if (typeof LocalDB !== 'undefined' && LocalDB.cache) {
-          LocalDB.cache['phat_hang'] = dispatchListCached;
-        }
+        removeDispatchesFromLocalDB_(ids);
 
         // 3. Cập nhật bộ lọc bảng phát hàng chính
         filterDailyDispatchTable();
@@ -20967,9 +21092,7 @@ window.google.script = {
         await callSupabaseSingle_(`phat_hang?id=eq.${itemId}`, 'DELETE');
 
         dispatchListCached = dispatchListCached.filter(x => x.id !== itemId);
-        if (typeof LocalDB !== 'undefined' && LocalDB.cache) {
-          LocalDB.cache['phat_hang'] = dispatchListCached;
-        }
+        removeDispatchesFromLocalDB_([itemId]);
 
         filterDailyDispatchTable();
         if (typeof autoRefreshReconciliationIfActive_ === 'function') {
@@ -23121,6 +23244,7 @@ window.google.script = {
 
       // Kiểm tra trùng lặp số thứ tự xe trong ngày của người phát hàng này
       let isDuplicateSeq = false;
+      const currentEditingVoucher = isEditing ? (editingDispatchContext?.voucher_no || null) : null;
       const origSeq = editingDispatchContext ? (editingDispatchContext.originalDailySeq || editingDispatchContext.daily_seq) : null;
       const isEditingSameSeq = isEditing && origSeq && dailySeq === origSeq;
 
@@ -23128,7 +23252,6 @@ window.google.script = {
         // Cập nhật phiếu và giữ nguyên số thứ tự xe của phiếu đó -> Hoàn toàn hợp lệ, không báo trùng
         isDuplicateSeq = false;
       } else {
-        const currentEditingVoucher = isEditing ? editingDispatchContext?.voucher_no : null;
         const editingOriginalIds = (isEditing && Array.isArray(editingDispatchContext?.originalIds)) ? new Set(editingDispatchContext.originalIds.map(String)) : new Set();
         isDuplicateSeq = (dispatchListCached || []).some(r => {
           if (isEditing) {
@@ -23230,12 +23353,9 @@ window.google.script = {
       // Thêm ngay các dòng phát hàng mới vào đầu danh sách cache
       dispatchListCached = [...payload, ...dispatchListCached];
 
-      if (typeof LocalDB !== 'undefined' && LocalDB.cache) {
-        LocalDB.cache['phat_hang'] = dispatchListCached;
-        if (typeof LocalDB.persist === 'function') {
-          LocalDB.persist('phat_hang');
-        }
-      }
+      const removedLocalIds = (isEditing && editingContextCopy) ? (editingContextCopy.originalIds || []) : [];
+      const removedLocalVouchers = (isEditing && editingContextCopy && editingContextCopy.voucher_no && editingContextCopy.voucher_no !== '-') ? [editingContextCopy.voucher_no] : [];
+      upsertDispatchesIntoLocalDB_(payload, removedLocalIds, removedLocalVouchers);
 
       // 2. TỰ ĐỘNG LƯU SỐ XE MỚI VÀO BỘ NHỚ CỤC BỘ
       const cleanPlate = vehicle.trim().toUpperCase();
@@ -23315,9 +23435,16 @@ window.google.script = {
               if (localMatch && srvItem.id) {
                 localMatch.id = srvItem.id;
               }
+              if (typeof LocalDB !== 'undefined' && LocalDB.cache && Array.isArray(LocalDB.cache['phat_hang']) && srvItem.id) {
+                const dbMatch = LocalDB.cache['phat_hang'].find(x =>
+                  x && x.voucher_no === voucherNo && x.product_code === srvItem.product_code &&
+                  ((typeof isDispatchInCurrentWarehouse === 'function') ? isDispatchInCurrentWarehouse(x) : true)
+                );
+                if (dbMatch) dbMatch.id = srvItem.id;
+              }
             });
-            if (typeof LocalDB !== 'undefined' && LocalDB.cache) {
-              LocalDB.cache['phat_hang'] = dispatchListCached;
+            if (typeof LocalDB !== 'undefined' && typeof LocalDB.persist === 'function') {
+              LocalDB.persist('phat_hang');
             }
           }
 
@@ -23567,9 +23694,7 @@ window.google.script = {
       try {
         await callSupabaseSingle_(`phat_hang?id=eq.${id}`, 'DELETE');
         dispatchListCached = dispatchListCached.filter(x => x.id !== id);
-        if (typeof LocalDB !== 'undefined' && LocalDB.cache) {
-          LocalDB.cache['phat_hang'] = dispatchListCached;
-        }
+        removeDispatchesFromLocalDB_([id]);
         Swal.fire({ icon: 'success', title: 'Đã xóa!', timer: 1500, showConfirmButton: false });
         filterDailyDispatchTable();
         if (typeof autoRefreshReconciliationIfActive_ === 'function') {
@@ -23889,14 +24014,6 @@ window.google.script = {
     function getYesterdayISO_() {
       const d = new Date();
       d.setDate(d.getDate() - 1);
-      const year = d.getFullYear();
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${year}-${month}-${day}`;
-    }
-
-    function getTodayISO_() {
-      const d = new Date();
       const year = d.getFullYear();
       const month = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
@@ -25229,8 +25346,8 @@ window.google.script = {
       window.renderProductDetailTableBody(sortType, document.getElementById('product-detail-search-input')?.value || '');
     };
 
-    // Xuất Excel chi tiết các lượt phát hàng của 1 sản phẩm cụ thể
-    async function exportProductDispatchDetailExcel(code) {
+    // Xuất Excel chi tiết các lượt phát hàng của 1 sản phẩm cụ thể trong modal Đối soát
+    async function exportReconciliationProductDispatchExcel(code) {
       if (!currentReconciliationState || !currentReconciliationState.items) return;
       const item = currentReconciliationState.items.find(x => x.code.toUpperCase() === String(code || '').toUpperCase());
       if (!item) return;
@@ -27431,7 +27548,7 @@ window.google.script = {
 
               <!-- Nút khi đang ở Tab Nhật ký -->
               <div id="pdetail-footer-journal-actions" class="${isCompareActive ? 'hidden' : 'flex'} items-center space-x-2 shrink-0 flex-nowrap">
-                <button type="button" onclick="exportProductDispatchDetailExcel('${escapeHtml(item.code)}')" class="whitespace-nowrap px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shadow-xs cursor-pointer flex items-center space-x-1.5 shrink-0" title="Xuất toàn bộ các lượt phát của sản phẩm này ra file Excel">
+                <button type="button" onclick="exportReconciliationProductDispatchExcel('${escapeHtml(item.code)}')" class="whitespace-nowrap px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shadow-xs cursor-pointer flex items-center space-x-1.5 shrink-0" title="Xuất toàn bộ các lượt phát của sản phẩm này ra file Excel">
                   <i class="bi bi-file-earmark-excel-fill text-xs"></i>
                   <span>Xuất Excel chi tiết</span>
                 </button>
@@ -32889,15 +33006,19 @@ window.google.script = {
 
     function handleKiemKeWarehouseChange(newWarehouseId) {
       const rows = document.querySelectorAll('#kiemke-items-tbody tr[data-kiemke-row]');
-      if (rows.length > 0) {
-        rows.forEach(tr => {
-          const code = tr.querySelector('.row-code')?.value.trim();
-          const inv = getFullProductCatalogItem(code);
-          if (code && inv) {
-            tr.dataset.bookQty = inv.stock || 0;
-            updateKiemKeRowCalculations(tr);
-          }
-        });
+      try {
+        if (rows.length > 0) {
+          rows.forEach(tr => {
+            const code = tr.querySelector('.row-code')?.value.trim();
+            const inv = getFullProductCatalogItem(code);
+            if (code && inv) {
+              tr.dataset.bookQty = inv.stock || 0;
+              updateKiemKeRowCalculations(tr, true);
+            }
+          });
+        }
+      } finally {
+        calculateKiemKeSummary();
       }
     }
 
@@ -33107,7 +33228,7 @@ window.google.script = {
       `;
     }
 
-    function addKiemKeRow(data, shouldFocus) {
+    function addKiemKeRow(data, shouldFocus, skipSummary) {
       const tbody = document.getElementById('kiemke-items-tbody');
       if (!tbody) return;
 
@@ -33138,7 +33259,7 @@ window.google.script = {
         }
       }
 
-      calculateKiemKeSummary();
+      if (skipSummary !== true) calculateKiemKeSummary();
       if (typeof validateAndHighlightKiemKeRow === 'function' && addedTr) validateAndHighlightKiemKeRow(addedTr);
     }
 
@@ -33567,7 +33688,7 @@ window.google.script = {
       updateKiemKeRowCalculations(tr);
     }
 
-    function updateKiemKeRowCalculations(tr) {
+    function updateKiemKeRowCalculations(tr, skipSummary) {
       if (!tr) return;
       const actualInp = tr.querySelector('.row-actual-qty');
       const priceInp = tr.querySelector('.row-price');
@@ -33610,7 +33731,7 @@ window.google.script = {
 
       actualInp.className = v.inputClass;
 
-      calculateKiemKeSummary();
+      if (skipSummary !== true) calculateKiemKeSummary();
     }
 
     function calculateKiemKeSummary() {
@@ -33850,7 +33971,7 @@ window.google.script = {
             } else {
               actualInp.value = qty;
             }
-            updateKiemKeRowCalculations(tr);
+            updateKiemKeRowCalculations(tr, true);
             matchedCount++;
           }
         } else {
@@ -33865,7 +33986,7 @@ window.google.script = {
             actual_qty: qty,
             price: price,
             note: ''
-          }, false);
+          }, false, true);
 
           const addedTr = document.getElementById('kiemke-items-tbody')?.lastElementChild;
           if (addedTr) {
@@ -34825,8 +34946,15 @@ window.google.script = {
       const tbody = document.getElementById('daily-tbody');
       tbody.innerHTML = '<tr><td colspan="10" class="text-center py-6 text-slate-400">Đang tổng hợp dữ liệu ngày ' + formatDateVN(dateVal) + '...</td></tr>';
 
+      const reqSeq = ++_dailyReqSeq;
+      const reqSession = _authSessionSeq;
+      const reqScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
+
       google.script.run
         .withSuccessHandler(function(data) {
+          if (reqSeq !== _dailyReqSeq || reqSession !== _authSessionSeq) return;
+          const curScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
+          if (reqScope !== curScope) return;
           dailyDataCached = data;
 
           const recentBox = document.getElementById('daily-recent-dates-box');
@@ -34887,6 +35015,9 @@ window.google.script = {
           }).join('');
         })
         .withFailureHandler(function(err) {
+          if (reqSeq !== _dailyReqSeq || reqSession !== _authSessionSeq) return;
+          const curScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
+          if (reqScope !== curScope) return;
           tbody.innerHTML = `<tr><td colspan="10" class="text-center py-6 text-rose-500 font-semibold">Lỗi: ${err.message}</td></tr>`;
         })
         .getDailyMovement(dateVal);
