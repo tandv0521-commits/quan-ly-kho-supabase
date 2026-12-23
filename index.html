@@ -1471,6 +1471,322 @@
     background-color: var(--surface-canvas);
   }
 
+  /* =========================================================
+     PRECISION DAYLIGHT · TÍNH TIỀN CHÊNH LỆCH (#tab-kiemke)
+     Cân đối không gian · Container query · 5 KPI phân cấp · 0 đ trung tính
+     ========================================================= */
+  #kiemke-list-view {
+    container: kk / inline-size;
+  }
+
+  .kk-toolbar {
+    display: grid;
+    grid-template-columns: auto auto minmax(168px, 1fr);
+    align-items: center;
+    gap: 8px 10px;
+    padding: 12px;
+    background: var(--surface-paper);
+    border: 1px solid var(--line-default);
+    border-radius: var(--radius-card);
+  }
+
+  .kk-month-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .kk-date-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .kk-wh-wrap {
+    justify-self: end;
+    width: 100%;
+    max-width: 220px;
+    min-width: 156px;
+  }
+
+  .kk-tools {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line-subtle);
+  }
+
+  .kk-search {
+    position: relative;
+    flex: 1 1 280px;
+    min-width: 200px;
+    max-width: 540px;
+  }
+
+  .kk-actions-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  @container kk (min-width: 1560px) {
+    .kk-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
+    .kk-wh-wrap {
+      width: 168px;
+      max-width: 180px;
+      flex: 0 0 168px;
+    }
+    .kk-tools {
+      display: contents;
+    }
+    .kk-search {
+      flex: 1 1 220px;
+      max-width: none;
+    }
+  }
+
+  @container kk (max-width: 980px) {
+    .kk-toolbar {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .kk-month-nav,
+    .kk-date-group {
+      flex-wrap: wrap;
+    }
+    .kk-wh-wrap {
+      justify-self: stretch;
+      max-width: none;
+    }
+    .kk-tools {
+      flex-wrap: wrap;
+    }
+    .kk-search {
+      max-width: none;
+      width: 100%;
+    }
+  }
+
+  .kk-kpis {
+    display: grid;
+    grid-template-columns: 15fr 16fr 22fr 22fr 25fr;
+    gap: 12px;
+  }
+
+  .kk-kpi {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 78px;
+    padding: 12px 14px;
+    background: var(--surface-paper);
+    border: 1px solid var(--line-default);
+    border-radius: var(--radius-card);
+  }
+
+  .kk-kpi-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-control);
+    background: var(--surface-subtle);
+    border: 1px solid var(--line-subtle);
+    color: var(--text-secondary);
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+
+  .kk-kpi-label {
+    font-size: 12.5px;
+    line-height: 1.35;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .kk-kpi-value {
+    margin-top: 2px;
+    font-size: 20px;
+    line-height: 1.25;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--text-primary);
+  }
+
+  .kk-kpi-count .kk-kpi-value {
+    font-size: 22px;
+  }
+
+  .kk-kpi-total .kk-kpi-value {
+    font-weight: 700;
+  }
+
+  @container kk (max-width: 1180px) {
+    .kk-kpi-icon {
+      display: none;
+    }
+    .kk-kpi {
+      padding: 11px 12px;
+    }
+    .kk-kpi-value {
+      font-size: 18px;
+    }
+    .kk-kpi-count .kk-kpi-value {
+      font-size: 20px;
+    }
+  }
+
+  @container kk (max-width: 920px) {
+    .kk-kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kk-kpi-total {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Quy tắc màu động trung tính khi bằng 0 đ */
+  #tab-kiemke [data-state="zero"] {
+    color: var(--sem-neutral-text) !important;
+  }
+  #tab-kiemke [data-state="surplus"] {
+    color: var(--sem-pos-text) !important;
+  }
+  #tab-kiemke [data-state="deficit"] {
+    color: var(--sem-danger-text) !important;
+  }
+  .kk-kpi[data-state="surplus"] .kk-kpi-icon {
+    background: var(--sem-pos-bg);
+    border-color: var(--sem-pos-border);
+    color: var(--sem-pos-text);
+  }
+  .kk-kpi[data-state="deficit"] .kk-kpi-icon {
+    background: var(--sem-danger-bg);
+    border-color: var(--sem-danger-border);
+    color: var(--sem-danger-text);
+  }
+
+  /* Bảng danh sách phiếu kiểm kê cố định 10 cột */
+  #kiemke-vouchers-table {
+    min-width: 1024px;
+    table-layout: fixed;
+    border-spacing: 0;
+  }
+
+    #kiemke-vouchers-table thead th {
+      height: 36px;
+      padding: 0 6px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      border-bottom: 1px solid var(--line-default);
+      white-space: nowrap;
+    }
+
+    #kiemke-vouchers-tbody .kk-row {
+      background: var(--surface-paper);
+      transition: background-color 120ms ease-out;
+    }
+
+    #kiemke-vouchers-tbody .kk-row td {
+      height: 38px;
+      padding: 0 6px;
+      font-size: 14px;
+      background: transparent;
+      border-bottom: 1px solid var(--line-subtle);
+      vertical-align: middle;
+    }
+
+  body.compact-mode #kiemke-vouchers-tbody .kk-row td {
+    height: 28px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    font-size: 14px !important;
+  }
+
+  #kiemke-vouchers-tbody .kk-row:hover {
+    background-color: var(--surface-hover) !important;
+  }
+
+  #kiemke-vouchers-tbody .kk-row.is-selected {
+    background-color: var(--action-soft) !important;
+  }
+
+  #kiemke-vouchers-tbody .kk-row.is-selected:hover {
+    background-color: #D6E9ED !important;
+  }
+
+  #kiemke-vouchers-table .kk-actions-cell {
+    padding-inline: 4px;
+  }
+
+  .kk-actions {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .kk-icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .kk-icon-btn:hover {
+    background: var(--action-soft);
+    color: var(--action-primary);
+  }
+
+  .kk-icon-btn.is-danger:hover {
+    background: var(--sem-danger-bg);
+    color: var(--sem-danger-text);
+  }
+
+  body.compact-mode .kk-icon-btn {
+    width: 26px;
+    height: 24px;
+    font-size: 14px;
+  }
+
+  #kiemke-items-table thead th {
+    height: 36px;
+    padding: 0 8px;
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    border-bottom: 1px solid var(--line-default);
+  }
+
   /* Respect Reduced Motion globally */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -3186,184 +3502,197 @@
         </section>
 
         <!-- TAB: ĐỐI CHIẾU KIỂM KÊ KHO -->
-        <section id="tab-kiemke" class="hidden space-y-4">
+        <section id="tab-kiemke" class="hidden space-y-3">
           
           <!-- SUB-VIEW 1: DANH SÁCH PHIẾU ĐỐI CHIẾU KIỂM KÊ (kiemke-list-view) -->
-          <div id="kiemke-list-view" class="space-y-3.5">
-            <!-- THANH BỘ LỌC & CÔNG CỤ -->
-            <div class="bg-white p-3.5 rounded-2xl shadow-xs border border-slate-200/80 space-y-3 no-print">
-              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-2.5 border-b border-slate-100">
-                <div class="flex flex-wrap items-center gap-2">
-                  <!-- BỘ CHỌN THÁNG KIỂM KÊ THÔNG MINH (CHỈ HIỆN CÁC THÁNG CÓ PHIẾU) -->
-                  <div class="flex items-center space-x-1 bg-amber-50/80 px-2 py-1 rounded-xl border border-amber-200/90 shadow-2xs">
-                    <button type="button" onclick="navigateKiemKeMonth(-1)" class="p-1 text-xs font-bold text-amber-800 hover:text-amber-950 hover:bg-amber-100 rounded-lg transition cursor-pointer" title="Chuyển về đợt kiểm kê trước đó">
-                      <i class="bi bi-chevron-left"></i>
-                    </button>
-                    <select id="kiemke-filter-month" onchange="onKiemKeMonthChange(this.value)" class="px-2 py-1 text-xs font-black text-amber-950 bg-white border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500 cursor-pointer shadow-2xs">
-                      <!-- Chỉ nạp các tháng thực tế có phiếu kiểm kê -->
-                    </select>
-                    <button type="button" onclick="navigateKiemKeMonth(1)" class="p-1 text-xs font-bold text-amber-800 hover:text-amber-950 hover:bg-amber-100 rounded-lg transition cursor-pointer" title="Chuyển về đợt kiểm kê sau đó">
-                      <i class="bi bi-chevron-right"></i>
-                    </button>
-                    <button type="button" onclick="resetKiemKeToCurrentMonth()" class="px-2 py-1 text-[11px] font-bold text-amber-800 hover:text-white hover:bg-amber-600 rounded-lg transition cursor-pointer border border-amber-300/80 bg-white" title="Xem tháng có phiếu kiểm kê gần nhất">
-                      Gần nhất
-                    </button>
-                    <button type="button" onclick="onKiemKeMonthChange('all')" class="px-2 py-1 text-[11px] font-bold text-amber-800 hover:text-white hover:bg-amber-600 rounded-lg transition cursor-pointer border border-amber-300/80 bg-white" title="Xem tất cả các phiếu kiểm kê trong cả năm">
-                      Tất cả
-                    </button>
-                  </div>
+          <div id="kiemke-list-view" class="space-y-3">
+            <!-- THANH BỘ LỌC & CÔNG CỤ THỐNG NHẤT PRECISION DAYLIGHT -->
+            <div class="kk-toolbar no-print">
+              <!-- Chọn tháng -->
+              <div class="kk-month-nav">
+                <button type="button" onclick="navigateKiemKeMonth(-1)" class="h-9 w-9 inline-flex items-center justify-center rounded-md border border-[#73817C] bg-white text-[#31413D] hover:bg-[#F8F9F6] active:bg-[#EBEEE9] transition-colors cursor-pointer shrink-0" title="Chuyển về đợt kiểm kê trước đó" aria-label="Tháng trước">
+                  <i class="bi bi-chevron-left text-sm"></i>
+                </button>
+                <select id="kiemke-filter-month" onchange="onKiemKeMonthChange(this.value)" class="h-9 w-[168px] px-2.5 text-[13px] font-semibold text-[#182421] bg-white border border-[#73817C] rounded-md cursor-pointer">
+                  <!-- Chỉ nạp các tháng thực tế có phiếu kiểm kê -->
+                </select>
+                <button type="button" onclick="navigateKiemKeMonth(1)" class="h-9 w-9 inline-flex items-center justify-center rounded-md border border-[#73817C] bg-white text-[#31413D] hover:bg-[#F8F9F6] active:bg-[#EBEEE9] transition-colors cursor-pointer shrink-0" title="Chuyển về đợt kiểm kê sau đó" aria-label="Tháng sau">
+                  <i class="bi bi-chevron-right text-sm"></i>
+                </button>
+                <button type="button" onclick="resetKiemKeToCurrentMonth()" class="h-9 px-3 rounded-md border border-[#73817C] bg-white text-[13px] font-medium text-[#31413D] hover:bg-[#F8F9F6] active:bg-[#EBEEE9] transition-colors cursor-pointer whitespace-nowrap" title="Xem tháng có phiếu kiểm kê gần nhất">
+                  Gần nhất
+                </button>
+                <button type="button" onclick="onKiemKeMonthChange('all')" class="h-9 px-3 rounded-md border border-[#73817C] bg-white text-[13px] font-medium text-[#31413D] hover:bg-[#F8F9F6] active:bg-[#EBEEE9] transition-colors cursor-pointer whitespace-nowrap" title="Xem tất cả các phiếu kiểm kê trong cả năm">
+                  Tất cả
+                </button>
+              </div>
 
-                  <div id="kiemke-date-range-wrap" class="flex items-center space-x-1 text-xs">
-                    <span class="text-slate-500 font-medium">Từ:</span>
-                    <input type="date" id="kiemke-filter-from" onchange="onKiemKeCustomDateChange()" class="px-2 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 font-semibold bg-white font-mono">
-                    <span class="text-slate-500 font-medium ml-1">Đến:</span>
-                    <input type="date" id="kiemke-filter-to" onchange="onKiemKeCustomDateChange()" class="px-2 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 font-semibold bg-white font-mono">
-                  </div>
-                  <div class="w-36">
-                    <select id="kiemke-filter-warehouse" onchange="filterKiemKeTable()" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg font-bold text-slate-700 focus:ring-2 focus:ring-amber-500 bg-white">
-                      <option value="all">Tất cả kho</option>
-                    </select>
-                  </div>
-                  <input type="hidden" id="kiemke-filter-status" value="all">
+              <!-- Khoảng ngày -->
+              <div id="kiemke-date-range-wrap" class="kk-date-group text-[13px]">
+                <span class="text-[#4B5B56] font-medium shrink-0">Từ</span>
+                <input type="date" id="kiemke-filter-from" onchange="onKiemKeCustomDateChange()" class="h-9 w-[134px] px-2.5 text-[13px] border border-[#73817C] rounded-md font-medium text-[#182421] bg-white num-tabular">
+                <span class="text-[#4B5B56] font-medium shrink-0 ml-1">Đến</span>
+                <input type="date" id="kiemke-filter-to" onchange="onKiemKeCustomDateChange()" class="h-9 w-[134px] px-2.5 text-[13px] border border-[#73817C] rounded-md font-medium text-[#182421] bg-white num-tabular">
+              </div>
+
+              <!-- Chọn kho -->
+              <div class="kk-wh-wrap">
+                <select id="kiemke-filter-warehouse" onchange="filterKiemKeTable()" class="h-9 w-full px-2.5 text-[13px] border border-[#73817C] rounded-md font-medium text-[#182421] bg-white">
+                  <option value="all">Tất cả kho</option>
+                </select>
+                <input type="hidden" id="kiemke-filter-status" value="all">
+              </div>
+
+              <!-- Tìm kiếm & hành động -->
+              <div class="kk-tools">
+                <div class="kk-search">
+                  <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-[#596661] text-sm pointer-events-none"></i>
+                  <input type="text" id="kiemke-filter-search" oninput="debounceFilterKiemKeTable()" onkeydown="if(event.key==='Enter') filterKiemKeTable()" placeholder="Tìm mã phiếu, người kiểm kê, ghi chú..." class="w-full h-9 pl-9 pr-3 border border-[#73817C] rounded-md text-[13px] font-normal text-[#182421] placeholder:text-[#596661] bg-white">
                 </div>
 
-                <div class="flex items-center space-x-2">
-                  <button type="button" onclick="exportKiemKeListToExcel()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center space-x-1.5 shadow-2xs cursor-pointer">
-                    <i class="bi bi-file-earmark-excel"></i>
+                <div class="kk-actions-group">
+                  <button type="button" onclick="exportKiemKeListToExcel()" class="h-9 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#73817C] bg-white px-3 text-[13px] font-semibold text-[#31413D] hover:bg-[#F8F9F6] active:bg-[#EBEEE9] transition-colors cursor-pointer whitespace-nowrap">
+                    <i class="bi bi-file-earmark-excel text-[#176538]"></i>
                     <span>Xuất Excel</span>
                   </button>
-                  <button type="button" onclick="loadKiemKeTab()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center space-x-1 shadow-2xs cursor-pointer" title="Nạp lại">
-                    <i class="bi bi-arrow-clockwise"></i>
+                  <button type="button" onclick="loadKiemKeTab()" class="h-9 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#73817C] bg-white px-3 text-[13px] font-semibold text-[#31413D] hover:bg-[#F8F9F6] active:bg-[#EBEEE9] transition-colors cursor-pointer whitespace-nowrap" title="Nạp lại">
+                    <i class="bi bi-arrow-clockwise text-[#4B5B56]"></i>
                     <span>Làm mới</span>
                   </button>
-                  <button type="button" onclick="openCreateKiemKeForm()" id="btn-open-create-kiemke" class="px-4 py-1.5 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-bold rounded-xl text-xs transition flex items-center space-x-1.5 shadow-xs cursor-pointer" title="Lập phiếu kiểm kê / tính tiền chênh lệch (Phím tắt F2)">
-                    <i class="bi bi-plus-circle-fill"></i>
+                  <button type="button" onclick="openCreateKiemKeForm()" id="btn-open-create-kiemke" class="h-9 inline-flex items-center justify-center gap-1.5 rounded-md bg-[#10566A] hover:bg-[#0B4658] active:bg-[#083947] px-4 text-[13px] font-semibold text-white transition-colors cursor-pointer whitespace-nowrap" title="Lập phiếu kiểm kê / tính tiền chênh lệch (Phím tắt F2)">
+                    <i class="bi bi-plus-lg"></i>
                     <span>Lập phiếu</span>
                   </button>
                 </div>
               </div>
+            </div>
 
-              <!-- TÌM KIẾM NHANH PHIẾU KIỂM KÊ -->
-              <div class="relative w-full">
-                <i class="bi bi-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-                <input type="text" id="kiemke-filter-search" oninput="debounceFilterKiemKeTable()" onkeydown="if(event.key==='Enter') filterKiemKeTable()" placeholder="Tìm kiếm nhanh mã phiếu, người kiểm kê, ghi chú..." class="w-full pl-8 pr-3 py-1.5 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-amber-500 bg-slate-50/50">
+            <!-- 5 THẺ KPI PHÂN CẤP THEO ĐỘ DÀI DỮ LIỆU (15/16/22/22/25) -->
+            <div class="kk-kpis no-print">
+              <div class="kk-kpi kk-kpi-count">
+                <div class="kk-kpi-icon">
+                  <i class="bi bi-receipt"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="kk-kpi-label">Tổng số phiếu</div>
+                  <div id="kiemke-kpi-total-vouchers" class="kk-kpi-value num-tabular">0</div>
+                </div>
+              </div>
+
+              <div class="kk-kpi kk-kpi-count">
+                <div class="kk-kpi-icon">
+                  <i class="bi bi-boxes"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="kk-kpi-label">Lượt SKU kiểm</div>
+                  <div id="kiemke-kpi-total-skus" class="kk-kpi-value num-tabular">0</div>
+                </div>
+              </div>
+
+              <div class="kk-kpi" data-state="zero">
+                <div class="kk-kpi-icon">
+                  <i class="bi bi-arrow-up-circle"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="kk-kpi-label">Tổng tiền thừa</div>
+                  <div id="kiemke-kpi-total-surplus" class="kk-kpi-value num-tabular" data-state="zero">0 đ</div>
+                </div>
+              </div>
+
+              <div class="kk-kpi" data-state="zero">
+                <div class="kk-kpi-icon">
+                  <i class="bi bi-arrow-down-circle"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="kk-kpi-label">Tổng tiền thiếu</div>
+                  <div id="kiemke-kpi-total-deficit" class="kk-kpi-value num-tabular" data-state="zero">0 đ</div>
+                </div>
+              </div>
+
+              <div class="kk-kpi kk-kpi-total">
+                <div class="kk-kpi-icon">
+                  <i class="bi bi-cash-stack"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="kk-kpi-label">Tổng tiền kiểm kê</div>
+                  <div id="kiemke-kpi-total-amount" class="kk-kpi-value num-tabular">0 đ</div>
+                </div>
               </div>
             </div>
 
-            <!-- THANH TỔNG HỢP PHIẾU GỘP (HIỂN THỊ KHI TÍCH CHỌN TỪ 1 PHIẾU TRỞ LÊN) -->
-            <div id="kiemke-merge-toolbar" class="hidden bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border border-amber-300 rounded-2xl p-3 shadow-xs transition-all duration-300 no-print">
-              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-3 sm:gap-5 text-xs">
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold text-xs shadow-2xs">
-                    <i class="bi bi-check2-square mr-1.5"></i>Đã chọn <b id="kiemke-merge-count" class="mx-1">0</b> phiếu gộp
+            <!-- THANH TỔNG HỢP PHIẾU GỘP (ĐẶT NGAY TRÊN BẢNG, HIỂN THỊ KHI CHỌN ≥ 1 PHIẾU) -->
+            <div id="kiemke-merge-toolbar" class="hidden no-print rounded-lg border border-[#C2DDE3] bg-[#E2F0F3] px-3.5 py-2.5 min-h-[54px]">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px]">
+                  <span class="font-semibold text-[#10566A] inline-flex items-center gap-1.5">
+                    <i class="bi bi-check2-square"></i>
+                    <span>Đã chọn <b id="kiemke-merge-count" class="num-tabular">0</b> phiếu</span>
                   </span>
-                  <div class="h-4 w-px bg-amber-200 hidden sm:block"></div>
-                  <div class="flex items-center space-x-1.5">
-                    <span class="text-slate-600 font-medium">Tiền Thừa Gộp:</span>
-                    <b id="kiemke-merge-surplus" class="font-mono font-bold text-emerald-700">0 đ</b>
+                  <div class="inline-flex items-center gap-1.5">
+                    <span class="text-[12.5px] font-medium text-[#4B5B56]">Thừa</span>
+                    <b id="kiemke-merge-surplus" class="text-[14px] num-tabular font-semibold" data-state="zero">0 đ</b>
                   </div>
-                  <div class="flex items-center space-x-1.5">
-                    <span class="text-slate-600 font-medium">Tiền Thiếu Gộp:</span>
-                    <b id="kiemke-merge-deficit" class="font-mono font-bold text-rose-700">0 đ</b>
+                  <div class="inline-flex items-center gap-1.5">
+                    <span class="text-[12.5px] font-medium text-[#4B5B56]">Thiếu</span>
+                    <b id="kiemke-merge-deficit" class="text-[14px] num-tabular font-semibold" data-state="zero">0 đ</b>
                   </div>
-                  <div class="flex items-center space-x-1.5 bg-white px-3 py-1 rounded-xl border border-amber-300 shadow-2xs">
-                    <span class="font-bold text-slate-700 uppercase text-[11px]">Tổng Chênh Lệch Gộp:</span>
-                    <b id="kiemke-merge-diff" class="font-mono font-black text-sm sm:text-base text-slate-900">0 đ</b>
+                  <div class="inline-flex items-center gap-1.5">
+                    <span class="text-[12.5px] font-medium text-[#4B5B56]">Chênh lệch</span>
+                    <b id="kiemke-merge-diff" class="text-[14px] num-tabular font-bold" data-state="zero">0 đ</b>
                   </div>
                 </div>
 
-                <div class="flex items-center space-x-2 shrink-0">
-                  <button type="button" onclick="showMergedKiemKeModal()" class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-xs transition flex items-center space-x-1.5 shadow-2xs cursor-pointer">
-                    <i class="bi bi-layers-fill"></i>
-                    <span>Xem Chi Tiết Phiếu Gộp</span>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" onclick="showMergedKiemKeModal()" class="h-8 px-3 rounded-md border border-[#10566A] bg-white hover:bg-[#F8F9F6] text-[#10566A] font-semibold text-[12.5px] transition-colors inline-flex items-center gap-1.5 cursor-pointer">
+                    <i class="bi bi-layers"></i>
+                    <span>Xem phiếu gộp</span>
                   </button>
-                  <button type="button" onclick="exportMergedKiemKeExcel()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center space-x-1 shadow-2xs cursor-pointer" title="Xuất toàn bộ mặt hàng gộp ra Excel">
-                    <i class="bi bi-file-earmark-excel"></i>
-                    <span>Xuất Excel Gộp</span>
+                  <button type="button" onclick="exportMergedKiemKeExcel()" class="h-8 px-3 rounded-md border border-[#73817C] bg-white hover:bg-[#F8F9F6] text-[#31413D] font-semibold text-[12.5px] transition-colors inline-flex items-center gap-1.5 cursor-pointer" title="Xuất toàn bộ mặt hàng gộp ra Excel">
+                    <i class="bi bi-file-earmark-excel text-[#176538]"></i>
+                    <span>Xuất Excel gộp</span>
                   </button>
-                  <button type="button" onclick="uncheckAllKiemKe()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-600 font-semibold rounded-xl text-xs border border-slate-200 transition cursor-pointer" title="Bỏ chọn tất cả">
-                    <i class="bi bi-x-lg"></i>
+                  <button type="button" onclick="uncheckAllKiemKe()" class="h-8 px-2.5 rounded-md bg-transparent hover:bg-white/70 text-[#4B5B56] hover:text-[#182421] font-medium text-[12.5px] transition-colors inline-flex items-center gap-1 cursor-pointer" title="Bỏ chọn tất cả">
+                    <i class="bi bi-x-lg text-[11px]"></i>
                     <span>Bỏ chọn</span>
                   </button>
                 </div>
               </div>
             </div>
 
-            <!-- THẺ KPI THỐNG KÊ KIỂM KÊ -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 no-print">
-              <div class="bg-white px-3.5 py-3 rounded-lg border border-[#D4DBD5] min-h-[76px] flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-lg bg-[#F8F9F6] border border-[#E4E8E3] text-[#10566A] flex items-center justify-center text-base shrink-0">
-                  <i class="bi bi-receipt"></i>
-                </div>
-                <div class="min-w-0">
-                  <div class="text-[12px] font-semibold text-[#4B5B56]">Tổng số phiếu</div>
-                  <div id="kiemke-kpi-total-vouchers" class="text-[18px] font-bold text-[#182421] num-tabular">0</div>
-                </div>
-              </div>
-
-              <div class="bg-white px-3.5 py-3 rounded-lg border border-[#D4DBD5] min-h-[76px] flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-lg bg-[#F8F9F6] border border-[#E4E8E3] text-[#10566A] flex items-center justify-center text-base shrink-0">
-                  <i class="bi bi-boxes"></i>
-                </div>
-                <div class="min-w-0">
-                  <div class="text-[12px] font-semibold text-[#4B5B56]">Lượt SKU kiểm</div>
-                  <div id="kiemke-kpi-total-skus" class="text-[18px] font-bold text-[#182421] num-tabular">0</div>
-                </div>
-              </div>
-
-              <div class="bg-white px-3.5 py-3 rounded-lg border border-[#D4DBD5] min-h-[76px] flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-lg bg-[#E7F5EA] border border-[#B8DFC2] text-[#176538] flex items-center justify-center text-base shrink-0">
-                  <i class="bi bi-arrow-up-circle"></i>
-                </div>
-                <div class="min-w-0">
-                  <div class="text-[12px] font-semibold text-[#4B5B56]">Tổng tiền thừa</div>
-                  <div id="kiemke-kpi-total-surplus" class="text-[18px] font-bold text-[#176538] num-tabular">0 đ</div>
-                </div>
-              </div>
-
-              <div class="bg-white px-3.5 py-3 rounded-lg border border-[#D4DBD5] min-h-[76px] flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-lg bg-[#FCEBF0] border border-[#E3B4C0] text-[#AD2344] flex items-center justify-center text-base shrink-0">
-                  <i class="bi bi-arrow-down-circle"></i>
-                </div>
-                <div class="min-w-0">
-                  <div class="text-[12px] font-semibold text-[#4B5B56]">Tổng tiền thiếu</div>
-                  <div id="kiemke-kpi-total-deficit" class="text-[18px] font-bold text-[#AD2344] num-tabular">0 đ</div>
-                </div>
-              </div>
-
-              <div class="bg-white px-3.5 py-3 rounded-lg border border-[#D4DBD5] min-h-[76px] flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-lg bg-[#F8F9F6] border border-[#E4E8E3] text-[#465653] flex items-center justify-center text-base shrink-0">
-                  <i class="bi bi-cash-stack"></i>
-                </div>
-                <div class="min-w-0">
-                  <div class="text-[12px] font-semibold text-[#4B5B56]">Tổng tiền kiểm kê</div>
-                  <div id="kiemke-kpi-total-amount" class="text-[18px] font-bold text-[#182421] num-tabular">0 đ</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- BẢNG DANH SÁCH PHIẾU ĐỐI CHIẾU KIỂM KÊ -->
-            <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden w-full">
+            <!-- BẢNG DANH SÁCH PHIẾU ĐỐI CHIẾU KIỂM KÊ (10 CỘT CỐ ĐỊNH CÂN ĐỐI) -->
+            <div class="bg-white rounded-lg border border-[#D4DBD5] overflow-hidden w-full">
               <div class="overflow-x-auto max-h-[600px] custom-scroll w-full">
-                <table id="kiemke-vouchers-table" class="min-w-full divide-y divide-slate-200 text-xs">
-                  <thead class="bg-slate-100/90 sticky top-0 z-10 text-slate-700 font-semibold uppercase tracking-wider text-[11px]">
+                <table id="kiemke-vouchers-table" class="w-full table-fixed">
+                  <colgroup>
+                    <col style="width:3.5%">
+                    <col style="width:4%">
+                    <col style="width:20.5%">
+                    <col style="width:16%">
+                    <col style="width:5%">
+                    <col style="width:11%">
+                    <col style="width:9.5%">
+                    <col style="width:11.5%">
+                    <col style="width:7.5%">
+                    <col style="width:11.5%">
+                  </colgroup>
+                  <thead class="sticky top-0 z-20">
                     <tr>
-                      <th class="px-2 py-2.5 text-center w-10 no-print">
-                        <input type="checkbox" id="kiemke-check-all" onchange="toggleCheckAllKiemKe(this.checked)" title="Chọn tất cả phiếu gộp" class="rounded text-amber-600 focus:ring-amber-500 cursor-pointer w-4 h-4">
+                      <th class="text-center no-print">
+                        <input type="checkbox" id="kiemke-check-all" onchange="toggleCheckAllKiemKe(this.checked)" title="Chọn tất cả phiếu gộp" class="rounded accent-[#10566A] cursor-pointer w-4 h-4">
                       </th>
-                      <th class="px-2 py-2.5 text-center w-12 font-mono">STT</th>
-                      <th class="px-3 py-2.5 text-center w-40 font-mono">Số Phiếu</th>
-                      <th class="px-3 py-2.5 text-left min-w-[150px]">Người Kiểm Kê</th>
-                      <th class="px-2.5 py-2.5 text-center w-24">Số SKU</th>
-                      <th class="px-3.5 py-2.5 text-right w-36 font-mono font-bold text-emerald-700">Tổng Tiền Thừa</th>
-                      <th class="px-3.5 py-2.5 text-right w-36 font-mono font-bold text-rose-700">Tổng Tiền Thiếu</th>
-                      <th class="px-3.5 py-2.5 text-right w-40 font-mono font-bold text-slate-900">Tổng Tiền Kiểm Kê</th>
-                      <th class="px-3 py-2.5 text-left min-w-[140px]">Ghi Chú</th>
-                      <th class="px-3 py-2.5 text-center w-36 no-print">Thao Tác</th>
+                      <th class="text-center">STT</th>
+                      <th class="text-left">Số phiếu</th>
+                      <th class="text-left">Người kiểm kê</th>
+                      <th class="text-right">SKU</th>
+                      <th class="text-right">Tiền thừa</th>
+                      <th class="text-right">Tiền thiếu</th>
+                      <th class="text-right">Tổng kiểm kê</th>
+                      <th class="text-left">Ghi chú</th>
+                      <th class="text-center no-print">Thao tác</th>
                     </tr>
                   </thead>
-                  <tbody id="kiemke-vouchers-tbody" class="divide-y divide-slate-100 bg-white">
-                    <tr><td colspan="10" class="text-center py-8 text-slate-400">Đang nạp danh sách phiếu kiểm kê...</td></tr>
+                  <tbody id="kiemke-vouchers-tbody" class="bg-white">
+                    <tr><td colspan="10" class="text-center py-8 text-[#596661]">Đang nạp danh sách phiếu kiểm kê...</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -3371,178 +3700,148 @@
           </div>
 
           <!-- SUB-VIEW 2: LẬP / CHỈNH SỬA PHIẾU KIỂM KÊ (kiemke-create-view) -->
-          <div id="kiemke-create-view" class="hidden space-y-3.5 pb-24">
+          <div id="kiemke-create-view" class="hidden space-y-3 pb-24">
             
             <!-- CARD 1: THÔNG TIN CHỨNG TỪ KIỂM KÊ -->
-            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-xs border border-slate-200/90 space-y-4 no-print">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3.5 border-b border-slate-100">
+            <div class="bg-white p-4 rounded-lg border border-[#D4DBD5] space-y-4 no-print">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-[#E4E8E3]">
                 <div class="flex items-start sm:items-center space-x-2.5 min-w-0 flex-1">
-                  <button type="button" onclick="closeCreateKiemKeForm()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer shrink-0" title="Quay lại danh sách">
-                    <i class="bi bi-arrow-left text-sm font-bold"></i>
+                  <button type="button" onclick="closeCreateKiemKeForm()" class="w-9 h-9 rounded-md bg-white hover:bg-[#F8F9F6] border border-[#73817C] text-[#31413D] flex items-center justify-center transition-colors cursor-pointer shrink-0" title="Quay lại danh sách" aria-label="Quay lại">
+                    <i class="bi bi-arrow-left text-sm"></i>
                   </button>
-                  <div class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center font-bold shrink-0">
-                    <i class="bi bi-clipboard2-check-fill text-base"></i>
-                  </div>
                   <div class="min-w-0 flex-1">
-                    <h2 id="kiemke-form-title" class="font-extrabold text-sm sm:text-base text-slate-800 uppercase tracking-tight leading-snug">Lập Phiếu Tính Tiền Chênh Lệch</h2>
-                    <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">Nhập số lượng chênh lệch thực tế (<span class="text-emerald-700 font-semibold">+ Thừa</span> / <span class="text-rose-600 font-semibold">− Thiếu</span>) để tự động tính thành tiền theo đơn giá</p>
+                    <h2 id="kiemke-form-title" class="font-bold text-[16px] text-[#182421] leading-snug">Lập phiếu tính tiền chênh lệch</h2>
+                    <p class="text-[13px] text-[#596661] mt-0.5 leading-snug">Nhập số lượng chênh lệch thực tế (<span class="text-[#176538] font-semibold">+ Thừa</span> / <span class="text-[#AD2344] font-semibold">− Thiếu</span>) để tự động tính thành tiền theo đơn giá</p>
                   </div>
                 </div>
 
                 <div class="flex items-center space-x-2 shrink-0">
-                  <button type="button" onclick="closeCreateKiemKeForm()" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 cursor-pointer" title="Hủy bỏ và quay lại danh sách phiếu kiểm kê">
+                  <button type="button" onclick="closeCreateKiemKeForm()" class="h-9 px-3 bg-white hover:bg-[#F8F9F6] text-[#31413D] border border-[#73817C] rounded-md text-[13px] font-semibold transition-colors flex items-center gap-1.5 cursor-pointer" title="Hủy bỏ và quay lại danh sách phiếu kiểm kê">
                     <i class="bi bi-x-lg text-[11px]"></i>
                     <span>Hủy bỏ</span>
                   </button>
                 </div>
               </div>
 
-              <!-- LƯỚI 12 CỘT THÔNG TIN CƠ BẢN ĐỀU ĐẶN -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 text-xs">
+              <!-- LƯỚI 12 CỘT THÔNG TIN CƠ BẢN -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-[13px]">
                 <div class="lg:col-span-2">
-                  <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wide mb-1.5">Mã Phiếu</label>
-                  <input type="text" id="kiemke-input-code" readonly class="w-full h-[38px] px-3 border border-slate-200 rounded-xl bg-slate-100/90 text-slate-700 font-mono font-bold text-xs cursor-default">
+                  <label class="block text-[12.5px] font-semibold text-[#4B5B56] mb-1">Mã phiếu</label>
+                  <input type="text" id="kiemke-input-code" readonly class="w-full h-9 px-3 border border-[#D4DBD5] rounded-md bg-[#F8F9F6] text-[#31413D] num-tabular font-semibold text-[13px] cursor-default">
                 </div>
                 <div class="lg:col-span-2">
-                  <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wide mb-1.5">Ngày Kiểm Kê <span class="text-rose-500">*</span></label>
-                  <input type="date" id="kiemke-input-date" class="w-full h-[38px] px-3 border border-slate-300 rounded-xl font-semibold text-slate-800 bg-white focus:ring-2 focus:ring-amber-500 font-mono text-xs">
+                  <label class="block text-[12.5px] font-semibold text-[#4B5B56] mb-1">Ngày kiểm kê <span class="text-[#AD2344]">*</span></label>
+                  <input type="date" id="kiemke-input-date" class="w-full h-9 px-3 border border-[#73817C] rounded-md font-medium text-[#182421] bg-white num-tabular text-[13px]">
                 </div>
                 <div class="lg:col-span-2">
-                  <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wide mb-1.5">Kho Kiểm Kê <span class="text-rose-500">*</span></label>
-                  <select id="kiemke-input-warehouse" onchange="handleKiemKeWarehouseChange(this.value)" class="w-full h-[38px] px-3 border border-slate-300 rounded-xl font-bold text-slate-800 bg-white focus:ring-2 focus:ring-amber-500 text-xs">
+                  <label class="block text-[12.5px] font-semibold text-[#4B5B56] mb-1">Kho kiểm kê <span class="text-[#AD2344]">*</span></label>
+                  <select id="kiemke-input-warehouse" onchange="handleKiemKeWarehouseChange(this.value)" class="w-full h-9 px-3 border border-[#73817C] rounded-md font-medium text-[#182421] bg-white text-[13px]">
                     <!-- Populated dynamically -->
                   </select>
                 </div>
                 <div class="lg:col-span-3">
-                  <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wide mb-1.5">Người Kiểm Kê <span class="text-rose-500">*</span></label>
-                  <input type="text" id="kiemke-input-creator" placeholder="Tên người lập phiếu..." class="w-full h-[38px] px-3 border border-slate-300 rounded-xl font-semibold text-slate-800 bg-white focus:ring-2 focus:ring-amber-500 text-xs placeholder:text-slate-400">
+                  <label class="block text-[12.5px] font-semibold text-[#4B5B56] mb-1">Người kiểm kê <span class="text-[#AD2344]">*</span></label>
+                  <input type="text" id="kiemke-input-creator" placeholder="Tên người lập phiếu..." class="w-full h-9 px-3 border border-[#73817C] rounded-md font-medium text-[#182421] bg-white text-[13px] placeholder:text-[#596661]">
                 </div>
                 <div class="lg:col-span-3">
-                  <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wide mb-1.5">Ghi Chú Phiếu</label>
-                  <input type="text" id="kiemke-input-notes" placeholder="VD: Kiểm kê định kỳ, bàn giao ca..." class="w-full h-[38px] px-3 border border-slate-300 rounded-xl font-medium text-slate-800 bg-white focus:ring-2 focus:ring-amber-500 text-xs placeholder:text-slate-400">
+                  <label class="block text-[12.5px] font-semibold text-[#4B5B56] mb-1">Ghi chú phiếu</label>
+                  <input type="text" id="kiemke-input-notes" placeholder="VD: Kiểm kê định kỳ, bàn giao ca..." class="w-full h-9 px-3 border border-[#73817C] rounded-md font-normal text-[#182421] bg-white text-[13px] placeholder:text-[#596661]">
                 </div>
               </div>
             </div>
 
-            <!-- CARD 2: BẢNG DANH SÁCH MẶT HÀNG KIỂM KÊ (GỘP THANH CÔNG CỤ GẦN BẢNG) -->
-            <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 overflow-hidden w-full">
-              <!-- THANH CÔNG CỤ BẢNG -->
-              <div class="px-4 py-3 bg-slate-50/75 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2.5 text-xs no-print">
+            <!-- CARD 2: BẢNG DANH SÁCH MẶT HÀNG KIỂM KÊ -->
+            <div class="bg-white rounded-lg border border-[#D4DBD5] overflow-hidden w-full">
+              <div class="px-4 py-2.5 bg-[#F8F9F6] border-b border-[#D4DBD5] flex flex-wrap items-center justify-between gap-2.5 text-[13px] no-print">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-xs font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-1.5">
-                    <i class="bi bi-card-checklist text-amber-600 text-sm"></i>
-                    <span>Danh sách mặt hàng kiểm kê</span>
-                  </span>
-                  <span id="kiemke-count-total-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold font-mono bg-white text-slate-700 border border-slate-200">0 dòng</span>
-                  <span id="kiemke-count-pos-pill" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold font-mono bg-emerald-50 text-emerald-700 border border-emerald-200">+0 thừa</span>
-                  <span id="kiemke-count-neg-pill" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold font-mono bg-rose-50 text-rose-700 border border-rose-200">−0 thiếu</span>
-                  <button type="button" onclick="clearKiemKeRows()" class="px-2.5 py-1 bg-white hover:bg-rose-50 hover:text-rose-700 text-slate-500 border border-slate-200 hover:border-rose-200 rounded-lg text-[11px] font-semibold transition flex items-center space-x-1 cursor-pointer ml-1" title="Xóa toàn bộ các dòng kiểm kê trong bảng">
+                  <span class="text-[14px] font-semibold text-[#182421]">Danh sách mặt hàng kiểm kê</span>
+                  <span id="kiemke-count-total-pill" class="px-2 py-0.5 rounded-md text-[12px] font-semibold num-tabular bg-[#EEF1EF] text-[#465653] border border-[#D4DBD5]">0 dòng</span>
+                  <span id="kiemke-count-pos-pill" class="hidden px-2 py-0.5 rounded-md text-[12px] font-semibold num-tabular bg-[#E7F5EA] text-[#176538] border border-[#B8DFC2]">+0 thừa</span>
+                  <span id="kiemke-count-neg-pill" class="hidden px-2 py-0.5 rounded-md text-[12px] font-semibold num-tabular bg-[#FCEBF0] text-[#AD2344] border border-[#E3B4C0]">−0 thiếu</span>
+                  <button type="button" onclick="clearKiemKeRows()" class="h-8 px-2.5 bg-transparent hover:bg-[#FCEBF0] hover:text-[#AD2344] text-[#596661] rounded-md text-[12.5px] font-medium transition-colors flex items-center gap-1 cursor-pointer ml-1" title="Xóa toàn bộ các dòng kiểm kê trong bảng">
                     <i class="bi bi-trash3"></i>
                     <span>Xóa trắng</span>
                   </button>
                 </div>
 
-                <div class="flex items-center space-x-2">
-                  <button type="button" onclick="openPasteKiemKeModal()" class="px-3 py-1.5 bg-white hover:bg-purple-50 text-purple-700 border border-purple-200 rounded-xl font-bold transition flex items-center space-x-1.5 shadow-2xs cursor-pointer" title="Dán nhanh danh sách Mã và SL thực tế từ Excel hoặc bản kiểm đếm">
-                    <i class="bi bi-clipboard-data text-purple-600"></i>
-                    <span>Dán Nhanh (Mã - SL)</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="openPasteKiemKeModal()" class="h-9 px-3 bg-white hover:bg-[#F8F9F6] text-[#31413D] border border-[#73817C] rounded-md text-[13px] font-semibold transition-colors flex items-center gap-1.5 cursor-pointer" title="Dán nhanh danh sách Mã và SL thực tế từ Excel hoặc bản kiểm đếm">
+                    <i class="bi bi-clipboard-data text-[#4B5B56]"></i>
+                    <span>Dán nhanh (Mã - SL)</span>
                   </button>
-                  <button type="button" onclick="addKiemKeRow(null, true)" class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold transition flex items-center space-x-1.5 cursor-pointer shadow-xs">
-                    <i class="bi bi-plus-lg font-bold"></i>
-                    <span>Thêm Sản Phẩm (F2)</span>
+                  <button type="button" onclick="addKiemKeRow(null, true)" class="h-9 px-3.5 bg-[#E2F0F3] hover:bg-[#D2E7EC] text-[#10566A] border border-[#C2DDE3] rounded-md text-[13px] font-semibold transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <i class="bi bi-plus-lg"></i>
+                    <span>Thêm sản phẩm (F2)</span>
                   </button>
                 </div>
               </div>
 
               <div class="overflow-x-auto max-h-[560px] custom-scroll w-full">
-                <table id="kiemke-items-table" class="min-w-full divide-y divide-slate-200 text-xs">
-                  <thead class="bg-slate-100/90 sticky top-0 z-10 text-slate-600 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200">
+                <table id="kiemke-items-table" class="min-w-full divide-y divide-[#E4E8E3]">
+                  <thead class="sticky top-0 z-20">
                     <tr>
-                      <th class="px-2 py-2.5 text-center w-10 min-w-[40px] font-mono">STT</th>
-                      <th class="px-2 py-2.5 text-center w-32 min-w-[116px] font-mono">Mã SP <span class="text-rose-500">*</span></th>
-                      <th class="kk-col-name px-2.5 py-2.5 text-left min-w-[260px]">Tên Mặt Hàng / Quy Cách</th>
-                      <th class="px-2 py-2.5 text-center w-14 min-w-[52px]">ĐVT</th>
-                      <th class="px-2 py-2.5 text-right w-[124px] min-w-[118px] font-mono">Kiểm Kê Thực Tế <span class="text-rose-500">*</span></th>
-                      <th class="px-2.5 py-2.5 text-right w-24 min-w-[90px] font-mono">Đơn Giá</th>
-                      <th class="px-2.5 py-2.5 text-right w-28 min-w-[106px] font-mono text-slate-700">Thành Tiền</th>
-                      <th class="px-2 py-2.5 text-left w-32 min-w-[116px]">Ghi Chú</th>
-                      <th class="px-1.5 py-2.5 text-center w-[124px] min-w-[124px] no-print">Thao tác</th>
+                      <th class="text-center w-10 min-w-[40px]">STT</th>
+                      <th class="text-left w-32 min-w-[116px]">Mã SP <span class="text-[#AD2344]">*</span></th>
+                      <th class="kk-col-name text-left min-w-[240px]">Tên mặt hàng / Quy cách</th>
+                      <th class="text-center w-14 min-w-[52px]">ĐVT</th>
+                      <th class="text-right w-[132px] min-w-[120px]">SL thực tế <span class="text-[#AD2344]">*</span></th>
+                      <th class="text-right w-24 min-w-[92px]">Đơn giá</th>
+                      <th class="text-right w-28 min-w-[108px]">Thành tiền</th>
+                      <th class="text-left w-32 min-w-[116px]">Ghi chú</th>
+                      <th class="text-center w-[124px] min-w-[124px] no-print">Thao tác</th>
                     </tr>
                   </thead>
-                  <tbody id="kiemke-items-tbody" class="divide-y divide-slate-100 bg-white">
+                  <tbody id="kiemke-items-tbody" class="divide-y divide-[#E4E8E3] bg-white">
                     <tr>
-                      <td colspan="9" class="text-center py-12 text-slate-500">
-                        <i class="bi bi-clipboard2-plus text-3xl block mb-2 text-amber-500"></i>
-                        <span>Bảng kiểm kê đang trống. Hãy bấm <b>"Thêm Sản Phẩm (F2)"</b> hoặc <b>"Dán Nhanh (Mã - SL)"</b> để bắt đầu kiểm kê.</span>
+                      <td colspan="9" class="text-center py-12 text-[#596661]">
+                        <i class="bi bi-clipboard2-plus text-3xl block mb-2 text-[#73817C]"></i>
+                        <span>Bảng kiểm kê đang trống. Bấm <b>"Thêm sản phẩm (F2)"</b> hoặc <b>"Dán nhanh (Mã - SL)"</b> để bắt đầu.</span>
                       </td>
                     </tr>
                   </tbody>
                 </table>
               </div>
 
-              <div class="p-2.5 bg-slate-50/40 border-t border-slate-100 no-print">
-                <button type="button" onclick="addKiemKeRow(null, true)" class="w-full py-2 px-3 border border-dashed border-slate-300 hover:border-amber-500 rounded-xl bg-white/70 hover:bg-amber-50/40 text-slate-600 hover:text-amber-800 font-semibold text-xs transition flex items-center justify-center space-x-1.5 cursor-pointer">
-                  <i class="bi bi-plus-circle text-amber-600"></i>
+              <div class="p-2.5 bg-[#F8F9F6] border-t border-[#E4E8E3] no-print">
+                <button type="button" onclick="addKiemKeRow(null, true)" class="w-full py-2 px-3 border border-dashed border-[#B5C1BA] hover:border-[#10566A] rounded-md bg-white hover:bg-[#E2F0F3]/40 text-[#4B5B56] hover:text-[#10566A] font-semibold text-[13px] transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                  <i class="bi bi-plus-circle"></i>
                   <span>Thêm dòng kiểm kê mới (F2)</span>
                 </button>
               </div>
             </div>
 
-            <!-- THANH TỔNG KẾT VÀ NÚT LƯU CỐ ĐỊNH Ở ĐÁY (STICKY FOOTER BAR) -->
-            <div id="sticky-kiemke-bar" class="fixed bottom-8 left-0 md:left-64 right-0 bg-white border-t border-[#D4DBD5] min-h-[48px] py-1.5 px-3 sm:px-6 z-30 transition-all duration-200 no-print">
-              <div class="w-full flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2 sm:gap-3 min-w-0">
-                
-                <!-- CỤM CHỈ SỐ ĐỒNG NHẤT KÍCH THƯỚC & TỶ LỆ (KHÔNG TRÀN TRÊN MOBILE) -->
-                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 text-xs min-w-0">
-                  <!-- Thẻ Thừa -->
-                  <div class="min-w-0 flex flex-col sm:flex-row sm:items-center justify-between sm:justify-start gap-0.5 sm:gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-emerald-50/90 border border-emerald-200/90">
-                    <span class="text-[10.5px] sm:text-[11px] font-bold text-emerald-800 flex items-center gap-1 truncate">
-                      <i class="bi bi-arrow-up-circle-fill text-emerald-600 shrink-0"></i>
-                      <span class="truncate">Thừa:</span>
-                    </span>
-                    <b id="kiemke-footer-surplus-amount" class="text-xs sm:text-sm font-black font-mono text-emerald-700 truncate">0 đ</b>
+            <!-- THANH TỔNG KẾT VÀ NÚT LƯU CỐ ĐỊNH Ở ĐÁY (STICKY FOOTER BAR, PHẲNG & GỌN) -->
+            <div id="sticky-kiemke-bar" class="fixed bottom-8 left-0 md:left-64 right-0 bg-white border-t border-[#D4DBD5] min-h-[48px] py-1.5 px-3 sm:px-5 z-30 transition-all duration-200 no-print">
+              <div class="w-full flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2 min-w-0">
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] min-w-0">
+                  <div class="inline-flex items-baseline gap-1.5">
+                    <span class="text-[12.5px] font-medium text-[#4B5B56]">Thừa</span>
+                    <b id="kiemke-footer-surplus-amount" class="text-[14px] font-semibold num-tabular" data-state="zero">0 đ</b>
                   </div>
-
-                  <!-- Thẻ Thiếu -->
-                  <div class="min-w-0 flex flex-col sm:flex-row sm:items-center justify-between sm:justify-start gap-0.5 sm:gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-rose-50/90 border border-rose-200/90">
-                    <span class="text-[10.5px] sm:text-[11px] font-bold text-rose-800 flex items-center gap-1 truncate">
-                      <i class="bi bi-arrow-down-circle-fill text-rose-600 shrink-0"></i>
-                      <span class="truncate">Thiếu:</span>
-                    </span>
-                    <b id="kiemke-footer-deficit-amount" class="text-xs sm:text-sm font-black font-mono text-rose-700 truncate">0 đ</b>
+                  <div class="inline-flex items-baseline gap-1.5">
+                    <span class="text-[12.5px] font-medium text-[#4B5B56]">Thiếu</span>
+                    <b id="kiemke-footer-deficit-amount" class="text-[14px] font-semibold num-tabular" data-state="zero">0 đ</b>
                   </div>
-
-                  <!-- Thẻ Chênh lệch phiếu này -->
-                  <div class="min-w-0 flex flex-col sm:flex-row sm:items-center justify-between sm:justify-start gap-0.5 sm:gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white border border-slate-300 shadow-2xs">
-                    <span class="text-[10.5px] sm:text-[11px] font-bold text-slate-700 flex items-center gap-1 truncate">
-                      <i class="bi bi-calculator text-amber-600 shrink-0"></i>
-                      <span class="truncate">Chênh lệch:</span>
-                    </span>
-                    <span id="kiemke-footer-diff-amount" class="text-xs sm:text-sm font-black font-mono text-slate-900 truncate">0 đ</span>
+                  <div class="inline-flex items-baseline gap-1.5">
+                    <span class="text-[12.5px] font-medium text-[#4B5B56]">Chênh lệch</span>
+                    <span id="kiemke-footer-diff-amount" class="text-[14px] font-bold num-tabular text-[#182421]" data-state="zero">0 đ</span>
                   </div>
-
-                  <!-- Thẻ Tổng toàn bộ danh sách -->
-                  <div class="min-w-0 flex flex-col sm:flex-row sm:items-center justify-between sm:justify-start gap-0.5 sm:gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-amber-50/90 border border-amber-200">
-                    <span class="text-[10.5px] sm:text-[11px] font-bold text-amber-900 flex items-center gap-1 truncate">
-                      <i class="bi bi-collection-fill text-amber-600 shrink-0"></i>
-                      <span class="truncate">Tổng toàn bộ DS:</span>
-                    </span>
-                    <b id="kiemke-footer-all-vouchers-diff" class="text-xs sm:text-sm font-black font-mono text-slate-900 truncate">0 đ</b>
+                  <div class="inline-flex items-baseline gap-1.5 pl-4 border-l border-[#D4DBD5]">
+                    <span class="text-[12.5px] font-medium text-[#4B5B56]">Tổng DS</span>
+                    <b id="kiemke-footer-all-vouchers-diff" class="text-[14px] font-bold num-tabular text-[#182421]">0 đ</b>
                   </div>
                 </div>
 
-                <!-- CỤM NÚT THAO TÁC -->
-                <div class="flex items-center space-x-2 justify-end shrink-0 pt-1 lg:pt-0 border-t lg:border-t-0 border-slate-100">
-                  <button type="button" onclick="closeCreateKiemKeForm()" class="px-3 sm:px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center space-x-1 cursor-pointer">
+                <div class="flex items-center gap-2 justify-end shrink-0">
+                  <button type="button" onclick="closeCreateKiemKeForm()" class="h-9 px-3.5 bg-white hover:bg-[#F8F9F6] text-[#31413D] border border-[#73817C] rounded-md text-[13px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer">
                     <i class="bi bi-arrow-left"></i>
                     <span>Quay lại</span>
                   </button>
-                  <button type="button" onclick="saveKiemKeVoucher(false)" class="h-[36px] px-4 sm:px-5 bg-[#10566A] hover:bg-[#0B4658] text-white font-semibold rounded-md text-[13.5px] transition-colors flex items-center space-x-1.5 cursor-pointer">
-                    <i class="bi bi-check2-circle text-base"></i>
-                    <span>Lưu Phiếu (Ctrl+S)</span>
+                  <button type="button" onclick="saveKiemKeVoucher(false)" class="h-9 px-4 bg-[#10566A] hover:bg-[#0B4658] active:bg-[#083947] text-white font-semibold rounded-md text-[13px] transition-colors inline-flex items-center gap-1.5 cursor-pointer">
+                    <i class="bi bi-check2-circle"></i>
+                    <span>Lưu phiếu (Ctrl+S)</span>
                   </button>
                 </div>
-
               </div>
             </div>
 
@@ -31231,7 +31530,7 @@ window.google.script = {
       // 3. Nạp dữ liệu phiếu kiểm kê từ Supabase / LocalDB
       const tbody = document.getElementById('kiemke-vouchers-tbody');
       if (tbody) {
-        tbody.innerHTML = '<tr><td colspan="10" class="text-center py-8 text-amber-700 font-semibold"><span class="inline-block animate-spin mr-2">&#9203;</span> Đang nạp danh sách phiếu tính tiền chênh lệch...</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center py-8 text-[#596661] font-medium">Đang nạp danh sách phiếu tính tiền chênh lệch...</td></tr>';
       }
 
       await fetchKiemKeVouchersFromCloud_();
@@ -31527,10 +31826,24 @@ window.google.script = {
       const totalDeficitEl = document.getElementById('kiemke-kpi-total-deficit');
       const totalAmountEl = document.getElementById('kiemke-kpi-total-amount');
 
+      const setKkAmountState_ = (el, val, kind) => {
+        if (!el) return;
+        const st = Math.round(Math.abs(Number(val) || 0)) === 0 ? 'zero' : kind;
+        el.dataset.state = st;
+        const card = el.closest('.kk-kpi');
+        if (card) card.dataset.state = st;
+      };
+
       if (totalVouchersEl) totalVouchersEl.innerText = totalVouchers.toLocaleString('vi-VN');
       if (totalSkusEl) totalSkusEl.innerText = totalSkus.toLocaleString('vi-VN');
-      if (totalSurplusEl) totalSurplusEl.innerText = formatCurrency(totalSurplus);
-      if (totalDeficitEl) totalDeficitEl.innerText = formatCurrency(totalDeficit);
+      if (totalSurplusEl) {
+        totalSurplusEl.innerText = formatCurrency(totalSurplus);
+        setKkAmountState_(totalSurplusEl, totalSurplus, 'surplus');
+      }
+      if (totalDeficitEl) {
+        totalDeficitEl.innerText = formatCurrency(totalDeficit);
+        setKkAmountState_(totalDeficitEl, totalDeficit, 'deficit');
+      }
       if (totalAmountEl) totalAmountEl.innerText = formatCurrency(totalAmount);
     }
 
@@ -31560,39 +31873,45 @@ window.google.script = {
           : (Number(v.total_diff_amount) || 0);
 
         const itemCount = v.items ? v.items.length : (v.total_skus || 0);
-        const notesDisplay = v.notes ? escapeHtml(v.notes) : '<span class="text-slate-300 italic">-</span>';
+        const notesDisplay = v.notes ? escapeHtml(v.notes) : '<span class="text-[#596661]">—</span>';
         const isChecked = window._selectedKiemKeVoucherIds && window._selectedKiemKeVoucherIds.has(v.id);
+        const surplusState = Math.round(Math.abs(surplus)) > 0 ? 'surplus' : 'zero';
+        const deficitState = Math.round(Math.abs(deficit)) > 0 ? 'deficit' : 'zero';
 
         return `
-          <tr class="hover:bg-amber-50/40 transition border-b border-slate-100 text-xs ${isChecked ? 'bg-amber-50/50' : ''}">
-            <td class="px-2 py-2.5 text-center no-print">
-              <input type="checkbox" class="kiemke-row-checkbox rounded text-amber-600 focus:ring-amber-500 cursor-pointer w-4 h-4" 
+          <tr class="kk-row ${isChecked ? 'is-selected' : ''}">
+            <td class="text-center no-print">
+              <input type="checkbox" class="kiemke-row-checkbox rounded accent-[#10566A] cursor-pointer w-4 h-4" 
                      value="${escapeHtml(v.id)}" onchange="onKiemKeCheckboxChange()" ${isChecked ? 'checked' : ''}>
             </td>
-            <td class="px-2 py-2.5 text-center font-mono text-slate-400">${idx + 1}</td>
-            <td class="px-3 py-2.5 text-center font-mono font-bold text-amber-900 bg-amber-50/30">
-              <span class="hover:underline cursor-pointer" onclick="viewKiemKeDetail('${escapeHtml(v.id)}')">${escapeHtml(v.voucher_code)}</span>
-              <div class="text-[10px] text-slate-400 font-sans font-normal mt-0.5">${formatDateVN(v.kiemke_date)}</div>
+            <td class="text-center num-tabular text-[#596661]">${idx + 1}</td>
+            <td class="text-left overflow-hidden">
+              <div class="flex items-baseline gap-1.5 whitespace-nowrap overflow-hidden">
+                <button type="button" class="num-tabular text-[13px] font-semibold text-[#10566A] hover:underline underline-offset-2 cursor-pointer shrink-0" onclick="viewKiemKeDetail('${escapeHtml(v.id)}')">${escapeHtml(v.voucher_code)}</button>
+                <span class="num-tabular text-[11.5px] text-[#596661] shrink-0">${formatDateVN(v.kiemke_date)}</span>
+              </div>
             </td>
-            <td class="px-3 py-2.5 text-left font-semibold text-slate-700">${escapeHtml(v.creator_name || '-')}</td>
-            <td class="px-2.5 py-2.5 text-center font-mono font-bold text-blue-700">${formatNumber(itemCount)}</td>
-            <td class="px-3.5 py-2.5 text-right font-mono font-bold text-emerald-700">${formatCurrency(surplus)}</td>
-            <td class="px-3.5 py-2.5 text-right font-mono font-bold text-rose-700">${formatCurrency(deficit)}</td>
-            <td class="px-3.5 py-2.5 text-right font-mono font-black text-slate-800">${formatCurrency(totalAmount)}</td>
-            <td class="px-3 py-2.5 text-left text-slate-600 truncate max-w-[200px]" title="${escapeHtml(v.notes || '')}">${notesDisplay}</td>
-            <td class="px-3 py-2.5 text-center no-print space-x-1 whitespace-nowrap">
-              <button type="button" onclick="viewKiemKeDetail('${escapeHtml(v.id)}')" class="px-2 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg font-bold transition cursor-pointer" title="Xem chi tiết phiếu">
-                <i class="bi bi-eye"></i>
-              </button>
-              <button type="button" onclick="exportKiemKeVoucherExcel('${escapeHtml(v.id)}')" class="px-2 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg font-bold transition cursor-pointer" title="Xuất file Excel biên bản kiểm kê">
-                <i class="bi bi-file-earmark-excel"></i>
-              </button>
-              <button type="button" onclick="editKiemKeVoucher('${escapeHtml(v.id)}')" class="px-2 py-1 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-lg font-bold transition cursor-pointer" title="Chỉnh sửa phiếu">
-                <i class="bi bi-pencil-square"></i>
-              </button>
-              <button type="button" onclick="deleteKiemKeVoucher('${escapeHtml(v.id)}')" class="px-2 py-1 bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-lg font-bold transition cursor-pointer" title="Xóa phiếu">
-                <i class="bi bi-trash3"></i>
-              </button>
+            <td class="text-left truncate text-[#31413D] font-medium" title="${escapeHtml(v.creator_name || '')}">${escapeHtml(v.creator_name || '—')}</td>
+            <td class="text-right num-tabular font-medium text-[#31413D]">${formatNumber(itemCount)}</td>
+            <td class="text-right num-tabular font-semibold" data-state="${surplusState}">${formatCurrency(surplus)}</td>
+            <td class="text-right num-tabular font-semibold" data-state="${deficitState}">${formatCurrency(deficit)}</td>
+            <td class="text-right num-tabular font-bold text-[#182421]">${formatCurrency(totalAmount)}</td>
+            <td class="text-left truncate text-[#4B5B56]" title="${escapeHtml(v.notes || '')}">${notesDisplay}</td>
+            <td class="kk-actions-cell text-center no-print">
+              <div class="kk-actions">
+                <button type="button" onclick="viewKiemKeDetail('${escapeHtml(v.id)}')" class="kk-icon-btn" title="Xem chi tiết phiếu" aria-label="Xem chi tiết phiếu">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button type="button" onclick="exportKiemKeVoucherExcel('${escapeHtml(v.id)}')" class="kk-icon-btn" title="Xuất file Excel biên bản kiểm kê" aria-label="Xuất Excel">
+                  <i class="bi bi-file-earmark-excel"></i>
+                </button>
+                <button type="button" onclick="editKiemKeVoucher('${escapeHtml(v.id)}')" class="kk-icon-btn" title="Chỉnh sửa phiếu" aria-label="Chỉnh sửa phiếu">
+                  <i class="bi bi-pencil-square"></i>
+                </button>
+                <button type="button" onclick="deleteKiemKeVoucher('${escapeHtml(v.id)}')" class="kk-icon-btn is-danger" title="Xóa phiếu" aria-label="Xóa phiếu">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </div>
             </td>
           </tr>
         `;
@@ -31616,8 +31935,7 @@ window.google.script = {
       allBoxes.forEach(cb => {
         const tr = cb.closest('tr');
         if (tr) {
-          if (cb.checked) tr.classList.add('bg-amber-50/50');
-          else tr.classList.remove('bg-amber-50/50');
+          tr.classList.toggle('is-selected', cb.checked);
         }
       });
 
@@ -31630,8 +31948,7 @@ window.google.script = {
         cb.checked = checked;
         const tr = cb.closest('tr');
         if (tr) {
-          if (checked) tr.classList.add('bg-amber-50/50');
-          else tr.classList.remove('bg-amber-50/50');
+          tr.classList.toggle('is-selected', checked);
         }
       });
       window._selectedKiemKeVoucherIds = checked ? new Set(Array.from(allBoxes).map(cb => cb.value)) : new Set();
@@ -31648,7 +31965,7 @@ window.google.script = {
       allBoxes.forEach(cb => {
         cb.checked = false;
         const tr = cb.closest('tr');
-        if (tr) tr.classList.remove('bg-amber-50/50');
+        if (tr) tr.classList.remove('is-selected');
       });
       window._selectedKiemKeVoucherIds = new Set();
       updateKiemKeMergeToolbar();
@@ -31694,11 +32011,17 @@ window.google.script = {
       const diffEl = document.getElementById('kiemke-merge-diff');
 
       if (countEl) countEl.innerText = selectedVouchers.length;
-      if (surplusEl) surplusEl.innerText = formatCurrency(totalSurplus);
-      if (deficitEl) deficitEl.innerText = (totalDeficit > 0 ? '-' : '') + formatCurrency(totalDeficit);
+      if (surplusEl) {
+        surplusEl.innerText = formatCurrency(totalSurplus);
+        surplusEl.dataset.state = Math.round(Math.abs(totalSurplus)) > 0 ? 'surplus' : 'zero';
+      }
+      if (deficitEl) {
+        deficitEl.innerText = (totalDeficit > 0 ? '-' : '') + formatCurrency(totalDeficit);
+        deficitEl.dataset.state = Math.round(Math.abs(totalDeficit)) > 0 ? 'deficit' : 'zero';
+      }
       if (diffEl) {
         diffEl.innerText = (totalAmount > 0 ? '+' : (totalAmount < 0 ? '-' : '')) + formatCurrency(Math.abs(totalAmount));
-        diffEl.className = `font-mono font-black text-sm sm:text-base ${totalAmount > 0 ? 'text-emerald-700' : (totalAmount < 0 ? 'text-rose-600' : 'text-slate-900')}`;
+        diffEl.dataset.state = Math.round(Math.abs(totalAmount)) === 0 ? 'zero' : (totalAmount > 0 ? 'surplus' : 'deficit');
       }
     }
 
@@ -32330,7 +32653,7 @@ window.google.script = {
 
       if (voucherToEdit) {
         currentEditingKiemKeId = voucherToEdit.id;
-        document.getElementById('kiemke-form-title').innerText = 'Hiệu Chỉnh Phiếu Tính Tiền Chênh Lệch';
+        document.getElementById('kiemke-form-title').innerText = 'Chỉnh sửa phiếu tính tiền chênh lệch';
         document.getElementById('kiemke-input-code').value = voucherToEdit.voucher_code || generateKiemKeCode();
         document.getElementById('kiemke-input-date').value = voucherToEdit.kiemke_date ? voucherToEdit.kiemke_date.substring(0, 10) : getLocalTodayISO();
         if (whInp) whInp.value = voucherToEdit.warehouse_id || (availableWarehouses[0]?.id || 'KHO_CHINH');
@@ -32340,7 +32663,7 @@ window.google.script = {
         currentKiemKeItems = Array.isArray(voucherToEdit.items) ? JSON.parse(JSON.stringify(voucherToEdit.items)) : [];
       } else {
         currentEditingKiemKeId = null;
-        document.getElementById('kiemke-form-title').innerText = 'Lập Phiếu Tính Tiền Chênh Lệch';
+        document.getElementById('kiemke-form-title').innerText = 'Lập phiếu tính tiền chênh lệch';
         document.getElementById('kiemke-input-code').value = generateKiemKeCode();
         document.getElementById('kiemke-input-date').value = getLocalTodayISO();
         if (typeof currentWarehouseId !== 'undefined' && currentWarehouseId && whInp) {
@@ -32498,29 +32821,29 @@ window.google.script = {
       if (actualVal === '' || actualVal === null || actualVal === undefined) {
         return {
           sign: 'empty',
-          rowClass: 'hover:bg-slate-50 transition-colors border-b border-slate-100 text-xs group bg-white',
-          inputClass: 'row-actual-qty no-spinners w-[104px] ml-auto block h-[34px] px-2.5 text-right font-mono font-bold text-slate-800 text-sm bg-white border border-slate-300 hover:border-slate-400 rounded-lg transition-all shadow-2xs placeholder:text-slate-400 placeholder:font-sans placeholder:font-normal placeholder:text-xs'
+          rowClass: 'hover:bg-[#EDF3F4] transition-colors border-b border-[#E4E8E3] group bg-white',
+          inputClass: 'row-actual-qty no-spinners w-[104px] ml-auto block h-[30px] px-2 text-right num-tabular font-semibold text-[#182421] bg-white border border-[#73817C] rounded-md transition-colors placeholder:text-[#596661] placeholder:font-normal'
         };
       }
       const num = Number(actualVal) || 0;
       if (num > 0) {
         return {
           sign: 'positive',
-          rowClass: 'row-kk-positive border-b border-emerald-200/70 text-xs group transition-colors',
-          inputClass: 'row-actual-qty no-spinners w-[104px] ml-auto block h-[34px] px-2.5 text-right font-mono font-black text-emerald-700 text-sm bg-white border border-emerald-400 hover:border-emerald-500 rounded-lg transition-all shadow-2xs placeholder:text-slate-400 placeholder:font-sans placeholder:font-normal placeholder:text-xs'
+          rowClass: 'row-kk-positive border-b border-[#B8DFC2] group transition-colors',
+          inputClass: 'row-actual-qty no-spinners w-[104px] ml-auto block h-[30px] px-2 text-right num-tabular font-bold text-[#176538] bg-white border border-[#176538] rounded-md transition-colors placeholder:text-[#596661] placeholder:font-normal'
         };
       }
       if (num < 0) {
         return {
           sign: 'negative',
-          rowClass: 'row-kk-negative border-b border-rose-200/70 text-xs group transition-colors',
-          inputClass: 'row-actual-qty no-spinners w-[104px] ml-auto block h-[34px] px-2.5 text-right font-mono font-black text-rose-700 text-sm bg-white border border-rose-400 hover:border-rose-500 rounded-lg transition-all shadow-2xs placeholder:text-slate-400 placeholder:font-sans placeholder:font-normal placeholder:text-xs'
+          rowClass: 'row-kk-negative border-b border-[#E3B4C0] group transition-colors',
+          inputClass: 'row-actual-qty no-spinners w-[104px] ml-auto block h-[30px] px-2 text-right num-tabular font-bold text-[#AD2344] bg-white border border-[#AD2344] rounded-md transition-colors placeholder:text-[#596661] placeholder:font-normal'
         };
       }
       return {
         sign: 'zero',
-        rowClass: 'border-b border-slate-100 text-xs group transition-colors bg-white hover:bg-slate-50',
-        inputClass: 'row-actual-qty no-spinners w-[104px] ml-auto block h-[34px] px-2.5 text-right font-mono font-bold text-slate-700 text-sm bg-white border border-slate-300 hover:border-slate-400 rounded-lg transition-all shadow-2xs placeholder:text-slate-400 placeholder:font-sans placeholder:font-normal placeholder:text-xs'
+        rowClass: 'border-b border-[#E4E8E3] group transition-colors bg-white hover:bg-[#EDF3F4]',
+        inputClass: 'row-actual-qty no-spinners w-[104px] ml-auto block h-[30px] px-2 text-right num-tabular font-medium text-[#465653] bg-white border border-[#73817C] rounded-md transition-colors placeholder:text-[#596661] placeholder:font-normal'
       };
     }
 
@@ -32612,23 +32935,23 @@ window.google.script = {
           <!-- 8. GHI CHÚ -->
           <td class="px-2 py-2 text-left align-middle w-32 min-w-[116px]">
             <input type="text" size="10" value="${escapeHtml(item.note || '')}" 
-                   placeholder="Ghi chú nếu có..." 
+                   placeholder="Ghi chú..." 
                    class="row-note w-full min-w-[104px] h-[34px] px-2.5 text-left text-xs text-slate-700 border border-slate-200 hover:border-slate-300 focus:border-blue-500 rounded-lg bg-white/90 transition placeholder:text-slate-400 placeholder:italic placeholder:text-[11px]">
           </td>
 
           <!-- 9. THAO TÁC -->
-          <td class="px-1.5 py-2 text-center align-middle no-print min-w-[124px]">
-            <div class="flex items-center justify-center space-x-0.5">
-              <button type="button" onclick="moveKiemKeRowUp(this)" title="Di chuyển dòng lên trên (Alt + ↑)" class="w-7 h-7 inline-flex items-center justify-center text-slate-500 hover:text-amber-700 hover:bg-amber-50 rounded-lg transition cursor-pointer">
-                <i class="bi bi-chevron-up text-xs font-bold"></i>
+          <td class="px-1.5 py-1.5 text-center align-middle no-print min-w-[124px]">
+            <div class="kk-actions">
+              <button type="button" onclick="moveKiemKeRowUp(this)" title="Di chuyển dòng lên trên (Alt + ↑)" class="kk-icon-btn" aria-label="Di chuyển lên">
+                <i class="bi bi-chevron-up text-xs"></i>
               </button>
-              <button type="button" onclick="moveKiemKeRowDown(this)" title="Di chuyển dòng xuống dưới (Alt + ↓)" class="w-7 h-7 inline-flex items-center justify-center text-slate-500 hover:text-amber-700 hover:bg-amber-50 rounded-lg transition cursor-pointer">
-                <i class="bi bi-chevron-down text-xs font-bold"></i>
+              <button type="button" onclick="moveKiemKeRowDown(this)" title="Di chuyển dòng xuống dưới (Alt + ↓)" class="kk-icon-btn" aria-label="Di chuyển xuống">
+                <i class="bi bi-chevron-down text-xs"></i>
               </button>
-              <button type="button" onclick="insertKiemKeRowBefore(this)" title="Chèn 1 dòng lên trên (Phím tắt: Insert hoặc Shift+Enter)" class="w-7 h-7 inline-flex items-center justify-center text-slate-500 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition cursor-pointer">
-                <i class="bi bi-arrow-bar-up text-xs font-bold"></i>
+              <button type="button" onclick="insertKiemKeRowBefore(this)" title="Chèn 1 dòng lên trên (Phím tắt: Insert hoặc Shift+Enter)" class="kk-icon-btn" aria-label="Chèn dòng lên trên">
+                <i class="bi bi-arrow-bar-up text-xs"></i>
               </button>
-              <button type="button" onclick="removeKiemKeRow(this)" class="w-7 h-7 inline-flex items-center justify-center text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Xóa dòng này">
+              <button type="button" onclick="removeKiemKeRow(this)" class="kk-icon-btn is-danger" title="Xóa dòng này" aria-label="Xóa dòng">
                 <i class="bi bi-trash3 text-xs"></i>
               </button>
             </div>
@@ -32828,15 +33151,15 @@ window.google.script = {
         const price = getProductPrice(item.code);
         const priceText = price > 0 ? formatCurrency(price) : '<span class="text-slate-400 font-normal">Chưa có giá</span>';
         return `
-          <div class="px-3 py-2 text-xs flex items-center justify-between gap-4 cursor-pointer whitespace-nowrap transition ${isSelected ? 'bg-amber-600 text-white font-bold' : 'hover:bg-amber-50 text-slate-800'}"
+          <div class="px-3 py-2 text-[13px] flex items-center justify-between gap-4 cursor-pointer whitespace-nowrap transition-colors ${isSelected ? 'bg-[#10566A] text-white font-semibold' : 'hover:bg-[#E2F0F3] text-[#182421]'}"
                onmousedown="onKiemKeRowCodeSelect('${rowId}', '${escapeHtml(item.code)}')">
             <div class="flex items-center space-x-2 truncate">
-              <span class="font-mono font-black ${isSelected ? 'text-white' : 'text-amber-800'}">${highlightedCode}</span>
-              <span class="truncate font-semibold ${isSelected ? 'text-amber-50' : 'text-slate-800'}">- ${item.name}</span>
-              <span class="text-[11px] ${isSelected ? 'text-amber-200' : 'text-slate-400'}">(${item.unit || '-'})</span>
+              <span class="num-tabular font-semibold ${isSelected ? 'text-white' : 'text-[#10566A]'}">${highlightedCode}</span>
+              <span class="truncate font-medium ${isSelected ? 'text-[#E2F0F3]' : 'text-[#31413D]'}">- ${item.name}</span>
+              <span class="text-[12px] ${isSelected ? 'text-[#C2DDE3]' : 'text-[#596661]'}">(${item.unit || '—'})</span>
             </div>
-            <div class="flex items-center font-mono text-[11px] shrink-0">
-              <span class="${isSelected ? 'text-amber-100 font-bold' : 'text-indigo-700 font-bold'}">${priceText}</span>
+            <div class="flex items-center num-tabular text-[12.5px] shrink-0">
+              <span class="${isSelected ? 'text-white font-semibold' : 'text-[#182421] font-semibold'}">${priceText}</span>
             </div>
           </div>
         `;
@@ -33194,19 +33517,21 @@ window.google.script = {
 
       if (surplusEl) {
         surplusEl.innerText = formatCurrency(totalSurplusAmount);
+        surplusEl.dataset.state = Math.round(Math.abs(totalSurplusAmount)) > 0 ? 'surplus' : 'zero';
       }
       if (deficitEl) {
         deficitEl.innerText = (totalDeficitAmount > 0 ? '-' : '') + formatCurrency(totalDeficitAmount);
+        deficitEl.dataset.state = Math.round(Math.abs(totalDeficitAmount)) > 0 ? 'deficit' : 'zero';
       }
       if (diffAmtEl) {
         if (Math.abs(totalAmount) < 0.0001) {
-          diffAmtEl.className = 'text-xs sm:text-sm font-black font-mono text-slate-800';
+          diffAmtEl.dataset.state = 'zero';
           diffAmtEl.innerText = '0 đ';
         } else if (totalAmount > 0) {
-          diffAmtEl.className = 'text-xs sm:text-sm font-black font-mono text-emerald-700';
+          diffAmtEl.dataset.state = 'surplus';
           diffAmtEl.innerText = '+' + formatCurrency(totalAmount);
         } else {
-          diffAmtEl.className = 'text-xs sm:text-sm font-black font-mono text-rose-600';
+          diffAmtEl.dataset.state = 'deficit';
           diffAmtEl.innerText = '-' + formatCurrency(Math.abs(totalAmount));
         }
       }
