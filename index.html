@@ -2851,30 +2851,142 @@
     }
   }
 
+  /* Thông tin phiếu và khung nhập dùng chung cho 5 nghiệp vụ kho. */
+  @media screen {
+    #main-wrapper .qe-form.pd-stack:not(.hidden) { gap: 10px; }
+    .qe-doc {
+      --control-height: 34px;
+      position: relative; z-index: 2; min-width: 0; padding: 10px 14px 12px;
+      container: qe-doc / inline-size;
+    }
+    .qe-doc .pd-section-head { padding: 0; border: 0; gap: 6px 12px; margin-bottom: 8px; }
+    .qe-doc .pd-section-head > :first-child { min-width: 0; flex: 1 1 265px; }
+    .qe-doc .pd-section-head > .pd-actions { gap: 6px; }
+    .qe-doc .pd-tab-icon, .qe-doc .qe-back { width: 30px; height: 30px; flex: none; border-radius: 8px; }
+    .qe-doc .qe-heading { display: flex; gap: 4px 12px; min-width: 0; align-items: center; flex-wrap: wrap; }
+    #main-wrapper .qe-doc .qe-heading h2 { font-size: 15px; font-weight: 630; line-height: 21px; overflow-wrap: anywhere; }
+    .qe-doc .qe-caption { font-size: 12px; color: var(--text-secondary); line-height: 17px; }
+    #main-wrapper .qe-doc .pd-actions .pd-btn, #main-wrapper .qe-list-head .pd-btn, .qe-fold {
+      height: 30px; min-height: 30px; padding: 0 10px; font-size: 12.5px; font-weight: 550;
+      border-radius: 7px; gap: 6px; box-shadow: none; white-space: nowrap;
+    }
+    .qe-doc .pd-grid { gap: 8px 12px; }
+    .qe-doc .pd-fields label:not(.pd-choice) {
+      margin: 0; font-size: 12.5px; font-weight: 550; line-height: 18px; color: var(--text-secondary);
+    }
+    .qe-doc .pd-fields > div > label:not(.pd-choice), .qe-doc .pd-shipment-grid > div > div:first-child {
+      height: auto; min-height: 18px; margin: 0 0 3px;
+    }
+    .qe-doc .pd-fields :is(input:not([type="radio"],[type="hidden"]),select), .qe-doc .pd-choice {
+      height: var(--control-height); min-height: 0; border-radius: 7px; font-size: 14px; font-weight: 480;
+      border-color: #c9d5e2; box-shadow: none;
+    }
+    .qe-doc .pd-fields :is(input:not([type="radio"]), select):hover { border-color: #91adae; }
+    .qe-doc .pd-fields :is(input, select):focus-visible { border-color: var(--jade-deep); }
+    .qe-doc .pd-shipment-grid > div > div:first-child button { font-size: 11.5px; font-weight: 540; line-height: 16px; }
+    .qe-doc .pd-voucher-grid .pd-choice { font-size: 13px; white-space: nowrap; }
+    .qe-doc .pd-voucher-grid { grid-template-columns: 238px minmax(165px,.9fr) minmax(152px,.65fr) minmax(165px,1.65fr); }
+    .qe-doc .pd-return-grid { grid-template-columns: minmax(180px,1fr) minmax(158px,.65fr) minmax(205px,2fr); }
+    .qe-doc .pd-return-grid > :last-child, .qe-doc .pd-voucher-grid > :first-child { grid-column: auto; }
+    .qe-doc .pd-shipment-grid { grid-template-columns: minmax(176px,1.13fr) minmax(142px,.93fr) minmax(168px,1.25fr) minmax(76px,.52fr) minmax(155px,1fr) minmax(128px,1fr) minmax(138px,1fr); }
+    .qe-doc .qe-check-grid { grid-template-columns: minmax(164px,1fr) minmax(145px,.8fr) minmax(142px,1fr) minmax(155px,1fr) minmax(174px,1.6fr); }
+    .qe-doc-voucher { display: flex; align-items: flex-end; gap: 10px; }
+    .qe-doc-voucher .pd-grid { flex: 1; min-width: 0; }
+    .qe-fold {
+      display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 6px;
+      color: var(--jade-deep); background: var(--surface-subtle); border: 1px solid var(--line-default);
+    }
+    .qe-fold:hover, .qe-fold[aria-expanded="false"] { border-color: #a6d8cf; background: #edf9f6; }
+    .qe-fold:focus-visible, .qe-brief:focus-visible { outline: 2px solid var(--jade-deep); outline-offset: 2px; }
+    .qe-doc-voucher .qe-fold { height: 34px; }
+    .qe-doc [hidden] { display: none !important; }
+    .qe-doc.is-folded { padding-block: 7px; }
+    .qe-doc.is-folded .pd-section-head { margin: 0; }
+    .qe-doc.is-folded .qe-caption { display: none; }
+    .qe-doc.is-folded .qe-heading { flex: 1; }
+    .qe-doc-voucher.is-folded { align-items: center; }
+    .qe-brief {
+      flex: 1 1 160px; text-align: left; color: var(--text-secondary); min-width: 0;
+      font-size: 13px; line-height: 21px; font-variant-numeric: tabular-nums; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .qe-brief:hover, .qe-brief strong { color: var(--jade-deep); }
+    .qe-brief strong { font-weight: 620; }
+    #main-wrapper .qe-form :is(#voucher-edit-banner,#nhaptra-edit-banner) { padding: 6px 12px; border-radius: 8px; }
+    .qe-doc.is-folded + .qe-fast { margin-top: -2px; }
+    .qe-fast > div { border-color: var(--line-default); border-radius: 9px; }
+    .qe-fast .qe-fast-toggle { padding: 5px 12px; background: var(--surface-paper); }
+    .qe-fast .qe-fast-toggle:hover { background: #f2faf9; }
+    .qe-return-footer { padding: 9px 12px; }
+    @container qe-doc (max-width: 1100px) {
+      .qe-doc .pd-shipment-grid { grid-template-columns: repeat(12, minmax(0,1fr)); }
+      .qe-doc .pd-shipment-grid > div { grid-column: span 4; }
+      .qe-doc .pd-shipment-grid > div:nth-child(-n+2) { grid-column: span 3; }
+      .qe-doc .pd-shipment-grid > div:nth-child(4) { grid-column: span 2; }
+    }
+    @container qe-doc (max-width: 900px) {
+      .qe-doc .qe-check-grid { grid-template-columns: repeat(6,minmax(0,1fr)); }
+      .qe-doc .qe-check-grid > div { grid-column: span 2; }
+      .qe-doc .qe-check-grid > div:nth-child(n+4) { grid-column: span 3; }
+      .qe-doc .pd-voucher-grid { grid-template-columns: minmax(228px,1fr) minmax(155px,1fr); }
+      .qe-doc .qe-fold .qe-fold-text { display: none; }
+      .qe-doc .qe-fold { width: 34px; padding-inline: 0; }
+    }
+    @container qe-doc (max-width: 660px) {
+      .qe-doc :is(.pd-return-grid, .pd-shipment-grid, .qe-check-grid) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .qe-doc .pd-shipment-grid > div:nth-child(n), .qe-doc .qe-check-grid > div:nth-child(n) { grid-column: auto; }
+      .qe-doc .pd-return-grid > :last-child, .qe-doc .pd-shipment-grid > div:nth-child(5), .qe-doc .qe-check-grid > div:last-child { grid-column: 1 / -1; }
+      .qe-doc .pd-section-head > .pd-actions { margin-left: auto; }
+      .qe-doc .pd-section-head > :first-child { flex-basis: 100%; }
+      .qe-doc .pd-section-head { gap: 6px; }
+      .qe-doc .pd-shipment-grid > div > div:first-child button span { display: none; }
+    }
+    @container qe-doc (max-width: 470px) {
+      .qe-doc .pd-voucher-grid { grid-template-columns: minmax(0,1fr); }
+      .qe-doc .pd-voucher-grid .pd-choice { padding-inline: 3px; font-size: 12px; }
+      .qe-doc .pd-voucher-grid .pd-choice i { display: none; }
+    }
+    @container qe-doc (max-width: 345px) {
+      .qe-doc :is(.pd-return-grid,.pd-shipment-grid,.qe-check-grid) { grid-template-columns: minmax(0,1fr); }
+    }
+    @media (pointer: coarse) {
+      .qe-doc { --control-height: 40px; }
+      #main-wrapper .qe-doc .pd-actions .pd-btn, #main-wrapper .qe-list-head .pd-btn, .qe-doc .qe-fold { min-height: 36px; }
+    }
+  }
+
   /* Nhập nhanh dùng chung cho nhập, xuất, nhập trả, phát hàng và kiểm kê. */
   .qe-panel { min-width: 0; container-type: inline-size; }
   .qe-panel [hidden], .qe-pop[hidden] { display: none !important; }
-  .qe-head, .qe-list { background: var(--surface-paper); border: 1px solid var(--line-default); border-radius: 12px; overflow: hidden; }
-  .qe-head { margin-bottom: 14px; box-shadow: 0 2px 5px #19365306; }
-  .qe-toolbar, .qe-list-head, .qe-help, .qe-help > div, .qe-guide, .qe-title {
+  .qe-head, .qe-list { background: var(--surface-paper); border: 1px solid var(--line-default); border-radius: 10px; overflow: hidden; }
+  .qe-head { border-bottom: 0; border-radius: 10px 10px 0 0; background: #f4faf9; }
+  .qe-head + .qe-list { border-radius: 0 0 10px 10px; }
+  .qe-head:focus-within { background: #f0faf8; }
+  .qe-scan { margin-left: auto; display:flex; gap:8px; align-items:center; font-size:12.5px; }
+  .qe-scan label { margin:0; }
+  .qe-voucher .qe-help .qe-guide { display:none; }
+  .qe-list-head, .qe-help, .qe-help > div, .qe-guide, .qe-title {
     display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
   }
-  .qe-toolbar, .qe-list-head, .qe-help { justify-content: space-between; }
-  .qe-toolbar, .qe-list-head { padding: 12px 18px; }
-  .qe-toolbar { padding-bottom: 0; }
-  .qe-toolbar .pd-btn { height: 36px; min-height: 36px; font-size: 13px; }
+  .qe-list-head, .qe-help { justify-content: space-between; }
+  .qe-list-head { padding: 6px 14px; }
+  #main-wrapper .qe-panel .qe-title { font-size: 14px; line-height: 20px; font-weight: 620; }
+  .qe-list-head .qe-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .qe-list-head .qe-undo { border-left: 1px solid var(--line-default); padding-left: 12px; }
+  .qe-list-head .qe-clear { margin: 0; font-size: 12.5px; }
+  .qe-list-head .qe-clear:hover { color: var(--sem-danger-text); }
   .qe-title { margin: 0; font-size: 15px; font-weight: 630; letter-spacing: -.015em; color: var(--text-heading); }
-  .qe-entry { padding: 14px 18px 13px; }
-  .qe-grid { display: grid; gap: 14px; align-items: end; grid-template-columns: minmax(220px, 2fr) minmax(140px, .8fr) minmax(170px, 1.15fr) auto; }
+  .qe-entry { padding: 9px 14px 7px; }
+  .qe-grid { display: grid; gap: 10px; align-items: end; grid-template-columns: minmax(220px, 2fr) minmax(140px, .8fr) minmax(170px, 1.15fr) auto; }
   .qe-typed .qe-grid { grid-template-columns: minmax(220px, 2fr) minmax(142px, .78fr) minmax(130px, .75fr) minmax(164px, 1fr) auto; }
   .qe-dispatch .qe-grid { grid-template-columns: minmax(220px, 1fr) minmax(160px, .36fr) auto; }
   .qe-grid > div, .qe-panel .pd-actions { min-width: 0; }
-  .qe-entry label { display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 580; line-height: 20px; margin: 0 0 6px; color: var(--text-body); }
-  .qe-grid small, .qe-tip { color: var(--text-muted); font-size: 12px; font-weight: 430; }
-  .qe-panel kbd { display:inline-flex; align-items:center; justify-content:center; height: 20px; min-width: 20px; padding: 0 5px; font: 550 11px var(--font-ui); background: var(--surface-subtle); border: 1px solid var(--line-default); border-radius: 5px; color: var(--text-secondary); }
+  .qe-grid label { display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 580; line-height: 18px; margin: 0 0 3px; color: var(--text-body); }
+  .qe-grid small { color: var(--text-muted); font-size: 12px; font-weight: 430; }
+  .qe-panel kbd { display:inline-flex; align-items:center; justify-content:center; height: 18px; min-width: 18px; padding: 0 5px; font: 550 11px var(--font-ui); background: var(--surface-subtle); border: 1px solid var(--line-default); border-radius: 5px; color: var(--text-secondary); }
   .qe-control {
-    display: flex; align-items: center; min-width: 0; height: 42px; padding: 0 11px; gap: 8px; background: #fff;
-    border: 1px solid var(--line-control); border-radius: 8px; color: var(--text-muted); transition: border-color .15s, box-shadow .15s;
+    display: flex; align-items: center; min-width: 0; height: 36px; padding: 0 11px; gap: 8px; background: #fff;
+    border: 1px solid #c0d2d6; border-radius: 7px; color: var(--text-muted); transition: border-color .15s, box-shadow .15s;
   }
   .qe-control:focus-within { border-color: var(--jade-deep); box-shadow: 0 0 0 3px #0a8a791a; }
   .qe-control:focus-within > i, .qe-control button:hover { color: var(--jade-deep); }
@@ -2887,9 +2999,9 @@
   #main-wrapper main .qe-entry .qe-control input::placeholder { font-size: 14px; font-style: normal; font-weight: 420; color: #778599; }
   .qe-control > span { font-size: 13px; }
   .qe-control button { font-size: 12px; width: 24px; height: 28px; }
-  #main-wrapper .qe-entry .qe-add { height: 42px; border-radius: 8px; padding: 0 16px; font-size: 14px; font-weight: 590; white-space: nowrap; }
+  #main-wrapper .qe-entry .qe-add { height: 36px; min-height: 36px; border-radius: 7px; padding: 0 14px; font-size: 14px; font-weight: 590; white-space: nowrap; }
   .qe-add kbd { background: #ffffff18; border-color: #ffffff45; color: #fff; }
-  .qe-help { margin-top: 10px; font-size: 12.5px; min-height: 21px; color: var(--text-muted); }
+  .qe-help { margin-top: 5px; font-size: 12.5px; min-height: 18px; line-height: 18px; gap: 4px 10px; color: var(--text-muted); }
   .qe-help i { color: var(--jade-deep); }
   .qe-help .qe-error, .qe-help .qe-error i { color: var(--sem-danger-text); }
   .qe-guide { margin-left: auto; gap: 5px; }
@@ -2899,7 +3011,7 @@
   .qe-undo { display: inline-flex; gap: 6px; align-items: center; padding: 4px; }
   .qe-undo:disabled { color: var(--text-muted); opacity: .58; cursor: default; }
   .qe-list-head { border-bottom: 1px solid var(--line-default); }
-  .qe-list-head .pd-actions { gap: 16px; }
+  .qe-list-head .pd-actions { gap: 10px; }
   .qe-expand {
     display: inline-grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0;
     border: 1px solid var(--line-default); border-radius: 7px; background: var(--surface-paper);
@@ -2919,12 +3031,11 @@
   .qe-empty i { margin-right: 6px; color: var(--jade-deep); }
   @media screen {
     .qe-list > .overflow-x-auto {
-      --qe-limit: clamp(240px, 44vh, 560px);
-      max-height: clamp(var(--qe-min-height, 0px), var(--qe-room, 100vh), var(--qe-limit));
+      --qe-limit: 100vh;
+      max-height: clamp(var(--qe-min-height, 0px), var(--qe-room, clamp(220px, calc(100vh - 400px), 74vh)), var(--qe-limit));
       overflow-y: auto;
       overflow-anchor: none;
     }
-    .qe-dispatch .qe-list > .overflow-x-auto { --qe-limit: 300px; }
     .qe-list tr[data-qe-recent]:not(.row-error-highlight, .row-kk-error, .active-moved-row) > td { background-color: #effaf7; }
     .qe-list tr[data-qe-recent]:not(.row-error-highlight, .row-kk-error) > td:first-child { box-shadow: inset 3px 0 var(--jade-deep); }
     .qe-list table { position: relative; }
@@ -2937,7 +3048,7 @@
     .qe-list .row-kk-positive input.row-actual-qty { color: #116545; }
     .qe-list .row-kk-negative input.row-actual-qty { color: #ac2746; }
   }
-  .qe-totals { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:flex-end; gap:12px; padding:13px 18px; background:var(--surface-subtle); font-size:13px; color:var(--text-secondary); }
+  .qe-totals { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:flex-end; gap:12px; padding:7px 14px; background:var(--surface-subtle); font-size:13px; color:var(--text-secondary); }
   .qe-totals strong { color:var(--text-heading); font-size:15px; font-weight:620; font-variant-numeric:tabular-nums; }
   .qe-list table td :is(input,select) { scroll-margin-block: 90px 150px; }
   .qe-entry input { scroll-margin-block: 100px 170px; }
@@ -2957,8 +3068,11 @@
 
   @media screen {
     #main-wrapper main .qe-list table { width: 100%; }
+    #main-wrapper main section[id^="tab-"] .qe-list table thead th { height: 33px; padding-block: 4px; font-size: 12.5px; }
+    #main-wrapper main .qe-list table th[title] { cursor: help; }
+    #main-wrapper main .qe-list table th[title] i { margin-left: 4px; color: var(--jade-deep); font-size: 11px; }
     #main-wrapper main .qe-list table th:last-child { min-width: 68px; width: 72px; }
-    #main-wrapper main .qe-list table td:not([colspan]) { padding: 6px 8px; height: 46px; font-variant-numeric: tabular-nums; }
+    #main-wrapper main .qe-list table td:not([colspan]) { padding: 3px 8px; height: 37px; font-variant-numeric: tabular-nums; }
     #main-wrapper main .qe-list tbody td:first-child { color: var(--text-muted); font-weight: 480; }
     #main-wrapper main .qe-list tbody td:nth-child(3) { min-width: 195px; white-space: normal !important; }
     #main-wrapper main .qe-list tbody tr:not(.row-error-highlight) td:nth-child(3) :is(span, .row-name-display) { font-size: 14px; font-weight: 500; line-height: 20px; }
@@ -2989,7 +3103,7 @@
   @container (max-width: 940px) {
     .qe-typed .qe-grid { grid-template-columns: minmax(150px,1fr) 146px 146px; }
     .qe-typed .qe-note { grid-column: span 2; }
-    .qe-tip, .qe-help .qe-guide { display: none; }
+    .qe-help .qe-guide { display: none; }
   }
   @container (max-width: 790px) {
     .qe-panel:not(.qe-typed) .qe-grid { grid-template-columns: minmax(0,1fr) 158px; }
@@ -3000,9 +3114,18 @@
   @container (max-width: 560px) {
     .qe-panel .qe-entry .qe-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
     .qe-grid .qe-search, .qe-grid .qe-note, .qe-grid .qe-add, .qe-panel:not(.qe-typed) .qe-grid > div { grid-column: 1 / -1; }
-    .qe-entry, .qe-list-head, .qe-toolbar { padding-inline: 12px; }
+    .qe-entry, .qe-list-head { padding-inline: 12px; }
     .qe-panel .pd-actions { gap: 6px; flex-wrap: wrap; }
-    .qe-toolbar .pd-btn { padding-inline: 8px; }
+    .qe-list-head .pd-actions { width: 100%; }
+    .qe-list-head .qe-bulk { flex: 1 1 100%; }
+    .qe-list-head .qe-undo { padding-left: 0; border-left: 0; }
+    .qe-help .qe-scan { margin-left: 0; }
+    #main-wrapper .qe-list-head .pd-btn { padding-inline: 8px; }
+  }
+  @media (pointer: coarse) {
+    #main-wrapper .qe-entry .qe-add, .qe-control { height: 40px; }
+    #main-wrapper main .qe-list table td:not([colspan]) { height: 42px; }
+    .qe-expand, .qe-list-head .qe-undo { min-height: 36px; }
   }
   @container (max-width: 340px) {
     .qe-grid > div { grid-column: 1 / -1; }
@@ -3840,7 +3963,7 @@
 
         <!-- 4. LẬP PHIẾU NHẬP / XUẤT -->
         <section id="tab-voucher" class="hidden pd-stack pb-24">
-          <div id="voucher-card" class="pd-card pd-panel pd-stack">
+          <div id="voucher-card" class="qe-form pd-stack">
             <div id="voucher-edit-banner" class="hidden p-3 bg-amber-50 border border-amber-300 rounded-xl flex items-center justify-between text-xs text-amber-900">
               <div class="flex items-center space-x-2">
                 <i class="bi bi-pencil-square text-base text-amber-600"></i>
@@ -3849,6 +3972,7 @@
               <button onclick="cancelVoucherEditMode()" class="px-2.5 py-1 bg-white border border-amber-300 text-amber-800 rounded-lg font-bold cursor-pointer">Hủy sửa</button>
             </div>
 
+            <div class="pd-card qe-doc qe-doc-voucher">
             <div class="pd-grid pd-voucher-grid pd-fields">
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 tracking-wide mb-1.5">Loại nghiệp vụ</label>
@@ -3866,12 +3990,12 @@
 
               <div>
                 <label class="block mb-1" for="voucher-no">Số chứng từ <span class="text-rose-600">*</span></label>
-                <input type="text" id="voucher-no" class="w-full h-[38px] px-3 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 font-semibold font-mono text-slate-800 bg-white">
+                <input type="text" id="voucher-no" aria-required="true" class="w-full h-[38px] px-3 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 font-semibold font-mono text-slate-800 bg-white">
               </div>
 
               <div>
                 <label class="block mb-1" for="voucher-date">Ngày chứng từ <span class="text-rose-600">*</span></label>
-                <input type="date" id="voucher-date" class="w-full h-[38px] px-3 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 font-semibold font-mono text-slate-800 bg-white">
+                <input type="date" id="voucher-date" aria-required="true" class="w-full h-[38px] px-3 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 font-semibold font-mono text-slate-800 bg-white">
               </div>
 
               <div>
@@ -3879,21 +4003,27 @@
                 <input type="text" id="voucher-note" placeholder="Nhà cung cấp / Khách hàng..." class="w-full h-[38px] px-3 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 text-slate-800 bg-white placeholder:text-slate-400">
               </div>
             </div>
+            </div>
 
             <div class="qe-panel qe-voucher qe-typed">
               <div class="qe-head no-print">
-                <div class="qe-toolbar">
-                <div class="flex items-center space-x-3">
+                <div class="qe-scan">
                   <label class="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" aria-label="Quét mã vạch, số lượng 1" id="barcode-mode-toggle" class="sr-only peer">
                     <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
                   </label>
-                  <span class="font-medium text-slate-700 flex items-center space-x-1.5">
+                  <label for="barcode-mode-toggle" class="font-medium text-slate-700 flex items-center space-x-1.5">
                     <i class="bi bi-upc-scan text-sm text-teal-700"></i>
-                    <span>Quét mã vạch (SL = 1)</span>
-                  </span>
+                    <span>Quét mã vạch · SL 1</span>
+                  </label>
                 </div>
-                  <div class="pd-actions">
+                <div class="qe-entry" role="group" aria-label="Nhập nhanh mặt hàng"></div>
+              </div>
+              <div class="qe-list">
+                <div class="qe-list-head">
+                  <h3 class="qe-title">Mặt hàng đã nhập <span class="pd-count qe-count">0 dòng</span></h3>
+                  <div class="pd-actions no-print">
+                    <div class="qe-bulk">
                   <input type="file" id="voucher-excel-file" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleVoucherExcelUpload(event)">
                   <button type="button" onclick="downloadVoucherTemplate()" class="pd-btn pd-btn-secondary">
                     <i class="bi bi-file-earmark-arrow-down"></i>
@@ -3907,15 +4037,7 @@
                     <i class="bi bi-clipboard-data"></i>
                     <span>Dán từ Excel</span>
                   </button>
-                  </div>
-                </div>
-                <div class="qe-entry" role="group" aria-label="Nhập nhanh mặt hàng"></div>
-              </div>
-              <div class="qe-list">
-                <div class="qe-list-head">
-                  <h3 class="qe-title">Mặt hàng đã nhập <span class="pd-count qe-count">0 dòng</span></h3>
-                  <div class="pd-actions no-print">
-                    <span class="qe-tip">Nhấp vào số lượng để sửa trực tiếp</span>
+                    </div>
                     <button type="button" class="qe-undo" disabled><i class="bi bi-arrow-counterclockwise"></i>Hoàn tác</button>
                   </div>
                 </div>
@@ -3929,7 +4051,7 @@
                       <th class="px-2 py-2 text-center w-14 col-center">ĐVT</th>
                       <th class="px-2 py-2 text-center w-32 col-center">Phân loại</th>
                       <th class="px-2 py-2 text-right w-28 col-num">Tồn theo loại</th>
-                      <th class="px-2 py-2 text-right w-28 col-num">Số lượng</th>
+                      <th title="Nhấp vào số lượng để sửa trực tiếp" class="px-2 py-2 text-right w-28 col-num">Số lượng<i class="bi bi-pencil" aria-hidden="true"></i></th>
                       <th class="px-2 py-2 text-left min-w-[120px]">Ghi chú</th>
                       <th class="px-2 py-2 text-center w-24 no-print">Thao tác</th>
                     </tr>
@@ -4004,7 +4126,7 @@
           </div>
 
           <!-- FORM TẠO / SỬA PHIẾU NHẬP TRẢ -->
-          <div id="nhaptra-create-view" class="hidden pd-card pd-panel pd-stack">
+          <div id="nhaptra-create-view" class="hidden qe-form pd-stack">
             <div id="nhaptra-edit-banner" class="hidden p-3 bg-amber-50 border border-amber-300 rounded-xl flex items-center justify-between text-xs text-amber-900">
               <div class="flex items-center space-x-2">
                 <i class="bi bi-pencil-square text-base text-amber-600"></i>
@@ -4013,14 +4135,15 @@
               <button onclick="cancelNhapTraEditMode()" class="px-2.5 py-1 bg-white border border-amber-300 text-amber-800 rounded-lg font-bold cursor-pointer">Hủy sửa</button>
             </div>
 
+            <div class="pd-card qe-doc qe-doc-nhaptra">
             <div class="pd-section-head">
               <div class="flex items-center space-x-2.5">
                 <div class="pd-tab-icon">
                   <i class="bi bi-file-earmark-plus text-base"></i>
                 </div>
-                <div>
+                <div class="qe-heading">
                   <h2 id="nhaptra-form-title" class="text-sm sm:text-base font-semibold text-slate-800 tracking-tight">Lập phiếu hàng nhập trả</h2>
-                  <p class="text-[11px] text-slate-500 mt-0.5">Số lượng trả sẽ tự động cộng hoàn lại vào tổng tồn trong hệ thống.</p>
+                  <p class="qe-caption">Hàng trả được cộng lại vào tồn kho.</p>
                 </div>
               </div>
               <div class="pd-actions">
@@ -4036,13 +4159,13 @@
 
             <div class="pd-grid pd-return-grid pd-fields">
               <div>
-                <label class="block mb-1" for="nhaptra-voucher-no">Số chứng từ nhập trả <span class="text-rose-600">*</span></label>
-                <input type="text" id="nhaptra-voucher-no" class="w-full h-[38px] px-3 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500 font-semibold font-mono text-purple-800 bg-white">
+                <label class="block mb-1" for="nhaptra-voucher-no">Số phiếu trả <span class="text-rose-600">*</span></label>
+                <input type="text" id="nhaptra-voucher-no" aria-required="true" class="w-full h-[38px] px-3 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500 font-semibold font-mono text-purple-800 bg-white">
               </div>
 
               <div>
                 <label class="block mb-1" for="nhaptra-voucher-date">Ngày chứng từ <span class="text-rose-600">*</span></label>
-                <input type="date" id="nhaptra-voucher-date" class="w-full h-[38px] px-3 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500 font-semibold font-mono text-slate-800 bg-white">
+                <input type="date" id="nhaptra-voucher-date" aria-required="true" class="w-full h-[38px] px-3 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500 font-semibold font-mono text-slate-800 bg-white">
               </div>
 
               <div>
@@ -4050,24 +4173,21 @@
                 <input type="text" id="nhaptra-voucher-note" placeholder="VD: Khách trả thừa công trình..." class="w-full h-[38px] px-3 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500 font-medium text-slate-800 bg-white placeholder:text-slate-400">
               </div>
             </div>
+            </div>
 
             <div class="qe-panel qe-nhaptra qe-typed">
               <div class="qe-head no-print">
-                <div class="qe-toolbar">
-                  <h3 class="qe-title">Nhập hàng trả lại</h3>
-                  <div class="pd-actions">
-                    <button type="button" onclick="openQuickPasteModal('nhaptra')" class="pd-btn pd-btn-secondary">
-                      <i class="bi bi-clipboard-data"></i> Dán từ Excel
-                    </button>
-                  </div>
-                </div>
                 <div class="qe-entry" role="group" aria-label="Nhập nhanh mặt hàng"></div>
               </div>
               <div class="qe-list">
                 <div class="qe-list-head">
-                  <h3 class="qe-title">Mặt hàng đã nhập <span class="pd-count qe-count">0 dòng</span></h3>
+                  <h3 class="qe-title">Hàng nhập trả <span class="pd-count qe-count">0 dòng</span></h3>
                   <div class="pd-actions no-print">
-                    <span class="qe-tip">Nhấp vào số lượng để sửa trực tiếp</span>
+                    <div class="qe-bulk">
+                    <button type="button" onclick="openQuickPasteModal('nhaptra')" class="pd-btn pd-btn-secondary">
+                      <i class="bi bi-clipboard-data"></i> Dán từ Excel
+                    </button>
+                    </div>
                     <button type="button" class="qe-undo" disabled><i class="bi bi-arrow-counterclockwise"></i>Hoàn tác</button>
                   </div>
                 </div>
@@ -4081,7 +4201,7 @@
                       <th class="px-3.5 py-2.5 text-center w-20 col-center">ĐVT</th>
                       <th class="px-3.5 py-2.5 text-center w-36 col-center">Phân loại</th>
                       <th class="px-3.5 py-2.5 text-right w-28 col-num">Tồn theo loại</th>
-                      <th class="px-3.5 py-2.5 text-right w-32 col-num font-mono">Số lượng trả</th>
+                      <th title="Nhấp vào số lượng để sửa trực tiếp" class="px-3.5 py-2.5 text-right w-32 col-num font-mono">Số lượng trả<i class="bi bi-pencil" aria-hidden="true"></i></th>
                       <th class="px-3.5 py-2.5 text-left min-w-[160px]">Lý do trả</th>
                       <th class="px-2 py-2.5 text-center w-28 no-print">Thao tác</th>
                     </tr>
@@ -4094,7 +4214,7 @@
               </div>
             </div>
 
-            <div class="pd-separator pd-row">
+            <div class="pd-card qe-return-footer pd-row">
               <div class="pd-count">
                 Tổng SL nhập trả: <b id="nhaptra-total-qty" class="text-sm text-teal-700 font-semibold font-mono ml-1">0</b>
               </div>
@@ -4357,15 +4477,16 @@
           </div>
 
           <!-- VIEW 2: FORM GHI NHẬN PHÁT HÀNG CHO XE (HỖ TRỢ NHIỀU MÃ HÀNG TRÊN 1 XE) -->
-          <div id="dispatch-create-view" class="hidden pd-card pd-panel pd-stack">
+          <div id="dispatch-create-view" class="hidden qe-form pd-stack">
+            <div class="pd-card qe-doc qe-doc-dispatch">
             <div class="pd-section-head">
               <div class="flex items-center space-x-2.5">
                 <div class="pd-tab-icon">
                   <i class="bi bi-truck"></i>
                 </div>
-                <div>
+                <div class="qe-heading">
                   <h2 id="dispatch-create-view-title" class="text-base font-semibold text-teal-900">Ghi nhận phát hàng theo xe</h2>
-                  <p class="text-[11px] text-slate-500 mt-0.5">Dữ liệu dùng để theo dõi & đối chiếu nội bộ với chứng từ kho • <b class="text-teal-700">Không trực tiếp trừ tồn kho</b>.</p>
+                  <p class="qe-caption">Đối soát nội bộ · Không trừ tồn kho</p>
                 </div>
               </div>
               <div class="pd-actions">
@@ -4375,7 +4496,7 @@
                 </button>
                 <button type="button" onclick="generateDispatchVoucherNo()" class="pd-btn pd-btn-secondary">
                   <i class="bi bi-arrow-repeat"></i>
-                  <span>Sinh số mới</span>
+                  <span>Số mới</span>
                 </button>
               </div>
             </div>
@@ -4385,7 +4506,7 @@
               <!-- Ô 1: Số phiếu phát hàng -->
               <div class="min-w-0">
                 <div class="flex items-center justify-between h-5 mb-1.5">
-                  <label class="font-bold text-slate-700 text-[11px] truncate" title="Số phiếu phát hàng">Số phiếu</label>
+                  <label for="dispatch-input-voucherno" class="font-bold text-slate-700 text-[11px] truncate" title="Số phiếu phát hàng">Số phiếu</label>
                 </div>
                 <div class="relative flex items-center w-full">
                   <i class="bi bi-hash absolute left-2.5 text-teal-600 text-sm pointer-events-none"></i>
@@ -4398,12 +4519,12 @@
               <!-- Ô 2: Ngày phát hàng -->
               <div class="min-w-0">
                 <div class="flex items-center justify-between h-5 mb-1.5">
-                  <label class="font-bold text-slate-700 text-[11px] truncate" title="Ngày phát hàng">
+                  <label for="dispatch-input-date" class="font-bold text-slate-700 text-[11px] truncate" title="Ngày phát hàng">
                     Ngày phát <span class="text-rose-500 font-bold">*</span>
                   </label>
                 </div>
                 <div class="relative flex items-center w-full">
-                  <input type="date" id="dispatch-input-date" 
+                  <input type="date" id="dispatch-input-date" aria-required="true" 
                          onchange="if(typeof updateDailyVehicleSeqInput==='function') updateDailyVehicleSeqInput();" 
                          class="w-full h-[38px] px-2.5 border border-slate-300 rounded-lg font-semibold font-mono bg-white text-slate-800 text-xs focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition shadow-2xs">
                   <input type="hidden" id="dispatch-input-time">
@@ -4413,10 +4534,10 @@
               <!-- Ô 3: Thành viên phát hàng (Kho) - Rộng rãi, không bị che khuất họ tên -->
               <div class="min-w-0">
                 <div class="flex items-center justify-between h-5 mb-1.5">
-                  <label class="font-bold text-slate-700 text-[11px] truncate" title="Thành viên phát hàng (Kho)">
+                  <label for="dispatch-input-staff" class="font-bold text-slate-700 text-[11px] truncate" title="Thành viên phát hàng (Kho)">
                     Người phát <span class="text-rose-500 font-bold">*</span>
                   </label>
-                  <button type="button" onclick="openWarehouseStaffModal()" 
+                  <button type="button" aria-label="Danh sách nhân viên kho" onclick="openWarehouseStaffModal()" 
                           class="text-[10.5px] font-bold text-teal-700 hover:text-teal-900 hover:underline flex items-center space-x-1 cursor-pointer transition" 
                           title="Quản lý danh sách thành viên kho">
                     <i class="bi bi-people-fill text-[11px]"></i>
@@ -4424,7 +4545,7 @@
                   </button>
                 </div>
                 <div class="relative w-full">
-                  <select id="dispatch-input-staff" 
+                  <select id="dispatch-input-staff" aria-required="true" 
                           onchange="if(typeof setLastDispatchStaff==='function') setLastDispatchStaff(this.value); else if(this.value) localStorage.setItem('last_dispatch_staff', this.value); if(typeof updateDailyVehicleSeqInput==='function') updateDailyVehicleSeqInput();" 
                           class="w-full h-[38px] px-3 border border-slate-300 rounded-lg font-semibold focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 bg-white text-slate-800 text-xs transition shadow-2xs">
                     <option value="">-- Chọn NV kho --</option>
@@ -4435,13 +4556,13 @@
               <!-- Ô 4: STT Xe (Ngày) -->
               <div class="min-w-0">
                 <div class="flex items-center justify-center h-5 mb-1.5">
-                  <label class="font-bold text-teal-900 text-[11px] text-center truncate" title="Số thứ tự xe trong ngày của người phát">
+                  <label for="dispatch-input-daily-seq" class="font-bold text-teal-900 text-[11px] text-center truncate" title="Số thứ tự xe trong ngày của người phát">
                     STT xe <span class="text-rose-500 font-bold">*</span>
                   </label>
                 </div>
                 <div class="relative flex items-center justify-center w-full">
                   <input type="number" 
-                         id="dispatch-input-daily-seq"
+                         id="dispatch-input-daily-seq" aria-required="true"
                          min="1" 
                          step="1"
                          value="1"
@@ -4456,10 +4577,10 @@
               <!-- Ô 5: Số xe / Mã xe lấy hàng -->
               <div class="relative">
                 <div class="flex items-center justify-between h-5 mb-1.5">
-                  <label class="font-bold text-teal-900 text-[11px] truncate" title="Số xe / Mã xe lấy hàng">
+                  <label for="dispatch-input-vehicle" class="font-bold text-teal-900 text-[11px] truncate" title="Số xe / Mã xe lấy hàng">
                     Số xe nhận <span class="text-rose-500 font-bold">*</span>
                   </label>
-                  <button type="button" onclick="openVehiclesManagerModal()" 
+                  <button type="button" aria-label="Danh sách xe" onclick="openVehiclesManagerModal()" 
                           class="text-[10.5px] font-bold text-teal-700 hover:text-teal-900 hover:underline flex items-center space-x-1 cursor-pointer transition" 
                           title="Quản lý danh mục xe">
                     <i class="bi bi-truck text-[11px]"></i>
@@ -4468,7 +4589,7 @@
                 </div>
                 <div class="relative w-full">
                   <i class="bi bi-truck absolute left-2.5 top-1/2 -translate-y-1/2 text-teal-700 text-xs pointer-events-none"></i>
-                  <input type="text" id="dispatch-input-vehicle"
+                  <input type="text" id="dispatch-input-vehicle" aria-required="true"
                          autocomplete="off"
                          autocorrect="off"
                          autocapitalize="off"
@@ -4492,7 +4613,7 @@
               <!-- Ô 6: Lái xe / Người nhận -->
               <div class="min-w-0">
                 <div class="flex items-center justify-between h-5 mb-1.5">
-                  <label class="font-bold text-slate-700 text-[11px] truncate" title="Lái xe / Người nhận hàng">Người nhận</label>
+                  <label for="dispatch-input-driver" class="font-bold text-slate-700 text-[11px] truncate" title="Lái xe / Người nhận hàng">Người nhận</label>
                 </div>
                 <div class="relative flex items-center w-full">
                   <i class="bi bi-person absolute left-2.5 text-slate-400 text-xs pointer-events-none"></i>
@@ -4512,7 +4633,7 @@
               <!-- Ô 7: SĐT Lái xe -->
               <div class="min-w-0">
                 <div class="flex items-center justify-between h-5 mb-1.5">
-                  <label class="font-bold text-teal-800 text-[11px] truncate" title="Số điện thoại lái xe">SĐT lái xe</label>
+                  <label for="dispatch-input-driver-phone" class="font-bold text-teal-800 text-[11px] truncate" title="Số điện thoại lái xe">SĐT lái xe</label>
                 </div>
                 <div class="relative flex items-center w-full">
                   <i class="bi bi-telephone-fill absolute left-2.5 text-teal-600 text-xs pointer-events-none"></i>
@@ -4529,14 +4650,15 @@
                 </div>
               </div>
             </div>
+            </div>
 
             <!-- ======================================================== -->
             <!-- PHẦN 1: BẢNG SẢN PHẨM PHÁT NHANH (THU GỌN - TÍCH CHỌN MỚI HIỆN RA) -->
             <!-- ======================================================== -->
-            <div class="pt-1 border-t border-slate-200">
+            <div class="qe-fast">
               <div class="bg-white rounded-xl border border-teal-200/90 shadow-2xs overflow-hidden transition-all duration-200">
                 <!-- DÒNG THU GỌN: CHỈ HIỂN THỊ DÒNG CHỮ "TÍCH CHỌN SẢN PHẨM ĐỂ ĐIỀN NHANH" -->
-                <div class="p-3 flex items-center justify-between gap-3 bg-gradient-to-r from-teal-50/70 via-white to-slate-50 cursor-pointer select-none hover:bg-teal-50/90 transition"
+                <div class="qe-fast-toggle flex items-center justify-between gap-3 bg-gradient-to-r from-teal-50/70 via-white to-slate-50 cursor-pointer select-none hover:bg-teal-50/90 transition"
                      onclick="toggleFastDispatchSection()">
                   <div class="flex items-center space-x-2.5">
                     <input type="checkbox" id="toggle-fast-dispatch-checkbox" 
@@ -4545,7 +4667,7 @@
                            class="w-4 h-4 text-teal-600 bg-white border-slate-300 rounded focus:ring-teal-500 cursor-pointer">
                     <label for="toggle-fast-dispatch-checkbox" class="text-xs font-semibold text-teal-950 tracking-wide flex items-center gap-1.5 cursor-pointer pointer-events-none">
                       <i class="bi bi-lightning-charge-fill text-amber-500 text-sm"></i>
-                      <span>Tích chọn sản phẩm để điền nhanh</span>
+                      <span>Chọn nhanh theo nhóm sản phẩm</span>
                     </label>
                   </div>
 
@@ -4610,9 +4732,13 @@
             <!-- ======================================================== -->
             <div class="qe-panel qe-dispatch">
               <div class="qe-head no-print">
-                <div class="qe-toolbar">
-                  <h3 class="qe-title">Mặt hàng bổ sung</h3>
-                  <div class="pd-actions">
+                <div class="qe-entry" role="group" aria-label="Nhập nhanh mặt hàng"></div>
+              </div>
+              <div class="qe-list">
+                <div class="qe-list-head">
+                  <h3 class="qe-title">Mặt hàng bổ sung <span id="dispatch-form-row-badge" class="pd-count qe-count">0 dòng</span></h3>
+                  <div class="pd-actions no-print">
+                    <div class="qe-bulk">
                   <input type="file" id="dispatch-excel-file" accept=".xlsx,.xls,.csv" onchange="handleDispatchExcelUpload(event)" class="hidden">
                   <button type="button" onclick="downloadDispatchTemplate()" class="pd-btn pd-btn-secondary" title="Tải file Excel mẫu để phát hàng">
                     <i class="bi bi-file-earmark-arrow-down"></i>
@@ -4626,15 +4752,7 @@
                     <i class="bi bi-clipboard-data"></i>
                     <span>Dán từ Excel</span>
                   </button>
-                  </div>
-                </div>
-                <div class="qe-entry" role="group" aria-label="Nhập nhanh mặt hàng"></div>
-              </div>
-              <div class="qe-list">
-                <div class="qe-list-head">
-                  <h3 class="qe-title">Mặt hàng đã bổ sung <span id="dispatch-form-row-badge" class="pd-count qe-count">0 dòng</span></h3>
-                  <div class="pd-actions no-print">
-                    <span class="qe-tip">Nhấp vào số lượng để sửa trực tiếp</span>
+                    </div>
                     <button type="button" class="qe-undo" disabled><i class="bi bi-arrow-counterclockwise"></i>Hoàn tác</button>
                   </div>
                 </div>
@@ -4646,7 +4764,7 @@
                       <th class="px-3 py-2.5 text-left w-52 font-mono">Mã hàng</th>
                       <th class="px-3 py-2.5 text-left col-item-name">Tên mặt hàng</th>
                       <th class="px-3 py-2.5 text-center w-20 col-center">ĐVT</th>
-                      <th class="px-3 py-2.5 text-right w-36 col-num font-mono text-slate-700">Số lượng phát</th>
+                      <th title="Nhấp vào số lượng để sửa trực tiếp" class="px-3 py-2.5 text-right w-36 col-num font-mono text-slate-700">Số lượng phát<i class="bi bi-pencil" aria-hidden="true"></i></th>
                       <th class="px-2 py-2.5 text-center w-28 no-print">Thao tác</th>
                     </tr>
                   </thead>
@@ -4876,22 +4994,21 @@
           </div>
 
           <!-- SUB-VIEW 2: LẬP / CHỈNH SỬA PHIẾU KIỂM KÊ (kiemke-create-view) -->
-          <div id="kiemke-create-view" class="hidden pd-stack pb-24">
+          <div id="kiemke-create-view" class="hidden qe-form pd-stack pb-24">
             
             <!-- CARD 1: THÔNG TIN CHỨNG TỪ KIỂM KÊ -->
-            <div class="pd-card pd-panel pd-stack no-print">
+            <div class="pd-card qe-doc qe-doc-kiemke no-print">
               <div class="pd-section-head">
                 <div class="flex items-start sm:items-center space-x-2.5 min-w-0 flex-1">
-                  <button type="button" onclick="closeCreateKiemKeForm()" class="w-9 h-9 rounded-lg bg-[#F0FDFA] hover:bg-[#CCFBF1] border border-[#99F6E4] text-[#0F766E] flex items-center justify-center transition-colors cursor-pointer shrink-0" title="Quay lại danh sách" aria-label="Quay lại">
+                  <button type="button" onclick="closeCreateKiemKeForm()" class="qe-back w-9 h-9 rounded-lg bg-[#F0FDFA] hover:bg-[#CCFBF1] border border-[#99F6E4] text-[#0F766E] flex items-center justify-center transition-colors cursor-pointer shrink-0" title="Quay lại danh sách" aria-label="Quay lại">
                     <i class="bi bi-arrow-left text-sm"></i>
                   </button>
-                  <div class="min-w-0 flex-1">
+                  <div class="qe-heading">
                     <h2 id="kiemke-form-title" class="font-bold text-[16px] text-[#0F172A] leading-snug">Lập phiếu tính tiền chênh lệch</h2>
-                    <p class="text-[13px] text-[#64748B] mt-0.5 leading-snug">Nhập số lượng chênh lệch thực tế (<span class="text-[#176538] font-semibold">+ Thừa</span> / <span class="text-[#AD2344] font-semibold">− Thiếu</span>) để tự động tính thành tiền theo đơn giá</p>
                   </div>
                 </div>
 
-                <div class="flex items-center space-x-2 shrink-0">
+                <div class="pd-actions">
                   <button type="button" onclick="closeCreateKiemKeForm()" class="pd-btn pd-btn-secondary" title="Hủy bỏ và quay lại danh sách phiếu kiểm kê">
                     <i class="bi bi-x-lg text-[11px]"></i>
                     <span>Hủy bỏ</span>
@@ -4900,24 +5017,24 @@
               </div>
 
               <!-- LƯỚI 12 CỘT THÔNG TIN CƠ BẢN -->
-              <div class="pd-grid pd-fields">
+              <div class="pd-grid pd-fields qe-check-grid">
                 <div>
                   <label for="kiemke-input-code" class="block text-[12.5px] font-semibold text-[#475569] mb-1">Mã phiếu</label>
                   <input type="text" id="kiemke-input-code" readonly class="w-full h-9 px-3 border border-[#E2E8F0] rounded-md bg-[#F8FAFC] text-[#334155] num-tabular font-semibold text-[13px] cursor-default">
                 </div>
                 <div>
                   <label for="kiemke-input-date" class="block text-[12.5px] font-semibold text-[#475569] mb-1">Ngày kiểm kê <span class="text-[#AD2344]">*</span></label>
-                  <input type="date" id="kiemke-input-date" class="w-full h-9 px-3 border border-[#7E8FA4] rounded-md font-medium text-[#0F172A] bg-white num-tabular text-[13px]">
+                  <input type="date" id="kiemke-input-date" aria-required="true" class="w-full h-9 px-3 border border-[#7E8FA4] rounded-md font-medium text-[#0F172A] bg-white num-tabular text-[13px]">
                 </div>
                 <div>
                   <label for="kiemke-input-warehouse" class="block text-[12.5px] font-semibold text-[#475569] mb-1">Kho kiểm kê <span class="text-[#AD2344]">*</span></label>
-                  <select id="kiemke-input-warehouse" onchange="handleKiemKeWarehouseChange(this.value)" class="w-full h-9 px-3 border border-[#7E8FA4] rounded-md font-medium text-[#0F172A] bg-white text-[13px]">
+                  <select id="kiemke-input-warehouse" aria-required="true" onchange="handleKiemKeWarehouseChange(this.value)" class="w-full h-9 px-3 border border-[#7E8FA4] rounded-md font-medium text-[#0F172A] bg-white text-[13px]">
                     <!-- Populated dynamically -->
                   </select>
                 </div>
                 <div>
                   <label for="kiemke-input-creator" class="block text-[12.5px] font-semibold text-[#475569] mb-1">Người kiểm kê <span class="text-[#AD2344]">*</span></label>
-                  <input type="text" id="kiemke-input-creator" placeholder="Tên người lập phiếu..." class="w-full h-9 px-3 border border-[#7E8FA4] rounded-md font-medium text-[#0F172A] bg-white text-[13px] placeholder:text-[#64748B]">
+                  <input type="text" id="kiemke-input-creator" aria-required="true" placeholder="Tên người lập phiếu..." class="w-full h-9 px-3 border border-[#7E8FA4] rounded-md font-medium text-[#0F172A] bg-white text-[13px] placeholder:text-[#64748B]">
                 </div>
                 <div>
                   <label for="kiemke-input-notes" class="block text-[12.5px] font-semibold text-[#475569] mb-1">Ghi chú phiếu</label>
@@ -4929,10 +5046,16 @@
             <!-- CARD 2: BẢNG DANH SÁCH MẶT HÀNG KIỂM KÊ -->
             <div class="qe-panel qe-kiemke">
               <div class="qe-head no-print">
-                <div class="qe-toolbar">
-                  <h3 class="qe-title">Nhập chênh lệch kiểm kê</h3>
-                  <div class="pd-actions">
-                  <button type="button" onclick="clearKiemKeRows()" class="h-8 px-2.5 bg-transparent hover:bg-[#FCEBF0] hover:text-[#AD2344] text-[#64748B] rounded-md text-[12.5px] font-medium transition-colors flex items-center gap-1 cursor-pointer ml-1" title="Xóa toàn bộ các dòng kiểm kê trong bảng">
+                <div class="qe-entry" role="group" aria-label="Nhập nhanh mặt hàng"></div>
+              </div>
+              <div class="qe-list">
+                <div class="qe-list-head">
+                  <h3 class="qe-title">Mặt hàng kiểm kê <span id="kiemke-count-total-pill" class="pd-count qe-count">0 dòng</span>
+                  <span id="kiemke-count-pos-pill" class="hidden px-2 py-0.5 rounded-md text-[12px] font-semibold num-tabular bg-[#E7F5EA] text-[#176538] border border-[#B8DFC2]">+0 thừa</span>
+                  <span id="kiemke-count-neg-pill" class="hidden px-2 py-0.5 rounded-md text-[12px] font-semibold num-tabular bg-[#FCEBF0] text-[#AD2344] border border-[#E3B4C0]">−0 thiếu</span></h3>
+                  <div class="pd-actions no-print">
+                    <div class="qe-bulk">
+                  <button type="button" onclick="clearKiemKeRows()" class="qe-clear h-8 px-2.5 bg-transparent hover:bg-[#FCEBF0] hover:text-[#AD2344] text-[#64748B] rounded-md text-[12.5px] font-medium transition-colors flex items-center gap-1 cursor-pointer ml-1" title="Xóa toàn bộ các dòng kiểm kê trong bảng">
                     <i class="bi bi-trash3"></i>
                     <span>Xóa tất cả</span>
                   </button>
@@ -4940,17 +5063,7 @@
                     <i class="bi bi-clipboard-data text-[#475569]"></i>
                     <span>Dán từ Excel</span>
                   </button>
-                  </div>
-                </div>
-                <div class="qe-entry" role="group" aria-label="Nhập nhanh mặt hàng"></div>
-              </div>
-              <div class="qe-list">
-                <div class="qe-list-head">
-                  <h3 class="qe-title">Mặt hàng đã nhập <span id="kiemke-count-total-pill" class="pd-count qe-count">0 dòng</span>
-                  <span id="kiemke-count-pos-pill" class="hidden px-2 py-0.5 rounded-md text-[12px] font-semibold num-tabular bg-[#E7F5EA] text-[#176538] border border-[#B8DFC2]">+0 thừa</span>
-                  <span id="kiemke-count-neg-pill" class="hidden px-2 py-0.5 rounded-md text-[12px] font-semibold num-tabular bg-[#FCEBF0] text-[#AD2344] border border-[#E3B4C0]">−0 thiếu</span></h3>
-                  <div class="pd-actions no-print">
-                    <span class="qe-tip">Nhấp vào số lượng để sửa trực tiếp</span>
+                    </div>
                     <button type="button" class="qe-undo" disabled><i class="bi bi-arrow-counterclockwise"></i>Hoàn tác</button>
                   </div>
                 </div>
@@ -4962,7 +5075,7 @@
                       <th class="text-left w-32 min-w-[116px]">Mã hàng</th>
                       <th class="kk-col-name text-left min-w-[240px]">Tên mặt hàng / Quy cách</th>
                       <th class="text-center w-14 min-w-[52px]">ĐVT</th>
-                      <th class="text-right w-[132px] min-w-[120px]">SL chênh lệch</th>
+                      <th title="Nhấp vào số lượng để sửa trực tiếp" class="text-right w-[132px] min-w-[120px]">SL chênh lệch<i class="bi bi-pencil" aria-hidden="true"></i></th>
                       <th class="text-right w-24 min-w-[92px]">Đơn giá</th>
                       <th class="text-right w-28 min-w-[108px]">Thành tiền</th>
                       <th class="text-center w-24">Kết quả</th>
@@ -9805,10 +9918,12 @@ window.google.script = {
         .withSuccessHandler(function(nextNo) {
           const el = document.getElementById('voucher-no');
           if (el && !editingVoucherNo) el.value = nextNo;
+          quickEntry.voucher.refreshBrief();
         })
         .withFailureHandler(function() {
           const el = document.getElementById('voucher-no');
           if (el && !editingVoucherNo) el.value = type === 'NHAP' ? 'PN-001' : 'PX-001';
+          quickEntry.voucher.refreshBrief();
         })
         .getNextVoucherNo(type);
     }
@@ -9819,10 +9934,12 @@ window.google.script = {
         .withSuccessHandler(function(nextNo) {
           const el = document.getElementById('nhaptra-voucher-no');
           if (el && !editingNhapTraNo) el.value = nextNo;
+          quickEntry.nhaptra.refreshBrief();
         })
         .withFailureHandler(function() {
           const el = document.getElementById('nhaptra-voucher-no');
           if (el && !editingNhapTraNo) el.value = 'NT-001';
+          quickEntry.nhaptra.refreshBrief();
         })
         .getNextVoucherNo('NHAPTRA');
     }
@@ -23151,6 +23268,7 @@ window.google.script = {
       const vNo = `PH-${yStr}${mStr}${dStr}-${rand}`;
       const vEl = document.getElementById('dispatch-input-voucherno');
       if (vEl) vEl.value = vNo;
+      quickEntry.dispatch.refreshBrief();
       return vNo;
     }
 
@@ -35783,6 +35901,8 @@ window.google.script = {
           <button id="${key}-cancel" type="button" hidden>Hủy chỉnh sửa</button>
           <div class="qe-guide"><kbd>↑</kbd><kbd>↓</kbd> Chọn mã <kbd>Enter</kbd> Xác nhận</div>
         </div>`;
+      const scanner = panel.querySelector('.qe-scan');
+      if (scanner) entry.querySelector('.qe-help').append(scanner);
 
       const product = field('product'), qty = field('qty'), note = field('note'), quality = field('quality');
       const add = field('add'), cancel = field('cancel'), feedback = field('feedback');
@@ -35795,6 +35915,64 @@ window.google.script = {
       const saveBar = byId('sticky-' + kind + '-bar');
       const statusBar = byId('app-status-bar');
       let recentRow = null, revealFrame = 0;
+      const doc = panel.closest('.qe-form').querySelector('.qe-doc');
+      const fields = doc.querySelector('.pd-grid');
+      const heading = doc.querySelector('.qe-heading');
+      const fold = document.createElement('button');
+      fold.type = 'button';
+      fold.className = 'qe-fold no-print';
+      fields.id = key + '-fields';
+      fold.setAttribute('aria-controls', fields.id);
+      fold.innerHTML = '<i class="bi bi-chevron-up" aria-hidden="true"></i><span class="qe-fold-text"></span>';
+      const brief = document.createElement('button');
+      brief.type = 'button';
+      brief.className = 'qe-brief no-print';
+      brief.setAttribute('aria-controls', fields.id);
+      (heading || doc).append(brief);
+      (doc.querySelector('.pd-section-head .pd-actions') || doc).append(fold);
+
+      // Đọc lại từ chính các ô của phiếu để không tạo thêm bản dữ liệu riêng.
+      function refreshBrief() {
+        if (!fields.hidden) return;
+        const parts = [];
+        for (const field of fields.querySelectorAll('input,select')) {
+          if (field.type === 'hidden' || !field.value.trim()) continue;
+          let text = field.value.trim();
+          if (field.type === 'radio') {
+            if (!field.checked) continue;
+            text = field.parentElement.textContent.trim();
+          } else if (field.type === 'date') text = text.split('-').reverse().join('/');
+          else if (field.tagName === 'SELECT') text = field.selectedOptions[0]?.textContent.trim() || text;
+          else if (field.id === 'dispatch-input-daily-seq') text = 'Xe số ' + text;
+          parts.push(text);
+        }
+        const lead = document.createElement('strong');
+        lead.textContent = parts.shift() || 'Thông tin phiếu';
+        brief.replaceChildren(lead, parts.length ? '   ·   ' + parts.join('   ·   ') : '');
+        brief.title = brief.textContent;
+      }
+      function setFolded(folded) {
+        fields.hidden = folded;
+        brief.hidden = !folded;
+        doc.classList.toggle('is-folded', folded);
+        fold.title = folded ? 'Hiện thông tin phiếu' : 'Thu gọn thông tin phiếu';
+        fold.setAttribute('aria-label', fold.title);
+        fold.setAttribute('aria-expanded', String(!folded));
+        fold.firstElementChild.className = folded ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
+        fold.lastElementChild.textContent = folded ? 'Thông tin phiếu' : 'Thu gọn';
+        refreshBrief();
+      }
+      function toggleFields() {
+        const atEnd = viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop <= 1;
+        setFolded(!fields.hidden);
+        fold.focus({ preventScroll: true });
+        if (review) sizeReview();
+        else if (recentRow && atEnd) queueReveal();
+        else fitTableHeight(null);
+      }
+      fold.onclick = brief.onclick = toggleFields;
+      fields.addEventListener('change', refreshBrief);
+
 
       function visibleBounds() {
         const screen = window.visualViewport;
@@ -35876,11 +36054,8 @@ window.google.script = {
       // F2 và các thao tác sửa/chèn đưa người dùng về khung nhập nhanh.
       entry.addEventListener('focusin', () => collapseList(false));
 
-      function fitRecentRow() {
-        revealFrame = 0;
-        const row = recentRow;
-        if (review || !row || row.parentNode !== tbody || !viewport.clientWidth) return;
-
+      function fitTableHeight(row) {
+        if (!viewport.clientWidth) return;
         const { top, bottom } = visibleBounds();
 
         // Giữ nguyên vị trí ô nhập nếu còn đủ chỗ. Chừa cả tiêu đề và thanh cuộn ngang.
@@ -35888,11 +36063,19 @@ window.google.script = {
         const fieldTop = entry.getBoundingClientRect().top;
         const room = Math.floor(bottom - box.top - Math.max(0, top - fieldTop));
         const tableExtras = tableHead.offsetHeight + viewport.offsetHeight - viewport.clientHeight;
-        const rowHeight = row.getBoundingClientRect().height;
+        const rowHeight = row?.getBoundingClientRect().height || 37;
         const context = Math.min(3 * rowHeight, bottom - top - (box.top - fieldTop) - tableExtras);
         const minimum = Math.ceil(tableExtras + Math.max(rowHeight, context));
         viewport.style.setProperty('--qe-room', Math.max(0, room) + 'px');
         viewport.style.setProperty('--qe-min-height', minimum + 'px');
+        return { top, bottom };
+      }
+
+      function fitRecentRow() {
+        revealFrame = 0;
+        const row = recentRow;
+        if (review || !row || row.parentNode !== tbody || !viewport.clientWidth) return;
+        const { top, bottom } = fitTableHeight(row);
 
         // Dòng mới ở cuối bảng. Khi chèn hoặc sửa, chỉ đưa đúng dòng đó vào tầm nhìn.
         if (row === tbody.lastElementChild) {
@@ -35943,10 +36126,11 @@ window.google.script = {
       function resizeEntry() {
         if (review) sizeReview();
         else if (entry.contains(document.activeElement)) queueReveal();
+        else if (!recentRow || doc.contains(document.activeElement)) fitTableHeight(null);
       }
       // Nội dung hướng dẫn và tên hàng có thể xuống dòng khi chọn sản phẩm tiếp theo.
       const resizeObserver = window.ResizeObserver && new window.ResizeObserver(resizeEntry);
-      for (const part of [panel.querySelector('.qe-head'), panel.querySelector('.qe-list-head'), panel.querySelector('.qe-totals'), saveBar, statusBar]) {
+      for (const part of [doc, panel.querySelector('.qe-head'), panel.querySelector('.qe-list-head'), panel.querySelector('.qe-totals'), saveBar, statusBar]) {
         if (part) resizeObserver?.observe(part);
       }
       window.addEventListener('resize', resizeEntry);
@@ -36032,7 +36216,7 @@ window.google.script = {
         cancel.textContent = target ? 'Hủy chỉnh sửa' : 'Bỏ dòng nháp';
         const hint = target ? (editing ? 'Sửa' : 'Chèn trước') + ' dòng ' + (target.sectionRowIndex + 1) + ' · ' : '';
         if (!selected) {
-          message(hint + (kk ? 'Nhập số dương khi thừa, số âm khi thiếu, 0 khi khớp.' :
+          message(hint + (kk ? 'Số dương là thừa, số âm là thiếu, 0 là khớp.' :
             barcode() && !editing ? 'Quét đúng mã rồi nhấn Enter để thêm 1 đơn vị.' : 'Tìm theo mã hoặc tên, sau đó nhập số lượng.'));
           return;
         }
@@ -36097,12 +36281,14 @@ window.google.script = {
       function reset() {
         clearDraft();
         collapseList(false);
+        setFolded(false);
         stopFollowing();
         history.length = 0;
         undo.disabled = true;
       }
       function refreshType() {
         field('label').textContent = qtyTitle();
+        refreshBrief();
         closeResults();
         describe();
       }
@@ -36364,7 +36550,11 @@ window.google.script = {
       new MutationObserver(syncList).observe(tbody, { childList: true });
       reset();
       syncList();
-      return { reset, focus, refreshType, beforeBatch, showRecent, canChangeRows, pending, finish: () => !pending() || commit(false) };
+      function finish() {
+        if (fields.hidden && Array.from(fields.querySelectorAll('[aria-required="true"]')).some(input => !input.value.trim())) setFolded(false);
+        return !pending() || commit(false);
+      }
+      return { reset, focus, refreshType, refreshBrief, beforeBatch, showRecent, canChangeRows, pending, finish };
     }
 
     const quickEntry = {
