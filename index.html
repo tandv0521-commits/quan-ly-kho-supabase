@@ -1866,6 +1866,23 @@
     color: var(--text-secondary);
   }
 
+    #sb-tab-sync {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    #sb-tab-sync[hidden] { display: none; }
+    #sb-tab-sync[data-status="error"] { color: #92400e; }
+    #sb-tab-sync[data-status="pending"] { color: #0f766e; }
+    @media (max-width: 1220px) {
+      #app-status-bar:has(#sb-tab-sync:not([hidden])) :is(#sb-system-status, #sb-server-label, #sb-server-divider, #sb-record-count, .sb-count-divider) { display: none !important; }
+    }
+    @media (max-width: 570px) {
+      #app-status-bar:has(#sb-tab-sync:not([hidden])) > div:last-child { display: none; }
+    }
+
   #sticky-voucher-bar,
   #sticky-dispatch-bar,
   #sticky-kiemke-bar {
@@ -5303,8 +5320,9 @@
             <i class="bi bi-hdd text-[#475569] shrink-0"></i>
             <span>Lưu trữ: <b class="text-[#0F172A] font-semibold">Độc lập (Máy tính)</b></span>
           </span>
-          <span class="text-[#CBD5E1] hidden sm:inline">|</span>
+          <span class="text-[#CBD5E1] sb-count-divider hidden sm:inline">|</span>
           <span class="hidden sm:inline-flex items-center space-x-1 text-[#64748B] shrink-0 whitespace-nowrap" id="sb-record-count">Dữ liệu: <b class="num-tabular text-[#0F172A] font-semibold">Đang đọc...</b></span>
+          <span id="sb-tab-sync" role="status" aria-live="polite" hidden></span>
         </div>
 
         <div class="flex items-center space-x-2 shrink-0 whitespace-nowrap ml-auto">
@@ -7471,6 +7489,7 @@ async function callSupabaseSingle_(endpoint, method, payload, extraHeaders) {
 
   const options = {
     method: method || "GET",
+    ...(method === 'GET' ? {cache: 'no-store'} : {}),
     headers: headers,
     signal: controller.signal
   };
@@ -7624,6 +7643,10 @@ async function openDatabaseSettingsModal() {
 function toggleStorageMode() {
   const newMode = (STORAGE_MODE === 'CLOUD') ? 'STANDALONE' : 'CLOUD';
   STORAGE_MODE = newMode;
+  invalidateAsyncViewRequests_();
+  inventoryList = [];
+  inventoryMap = {};
+  bumpInventoryCacheVersion_();
   localStorage.setItem('wh_storage_mode', newMode);
   updateDatabaseBadge_();
   Swal.fire({
@@ -7634,6 +7657,7 @@ function toggleStorageMode() {
     showConfirmButton: false
   });
   loadInventory();
+  if (tabSource_(currentActiveTabId) !== 'inventory') syncActiveTab_();
 }
 
 async function exportLocalBackup() {
@@ -8058,8 +8082,8 @@ const ClientBackend = {
           // 1. Tải tồn kho riêng từ warehouse_stock
           try {
             const [whStockList, myTxs] = await Promise.all([
-              callSupabase_(`warehouse_stock?warehouse=eq.${encodeURIComponent(activeScope)}&select=*`, "GET").catch(() => []),
-              callSupabase_(`inventory_transactions?or=(warehouse.eq.${encodeURIComponent(activeScope)},note.ilike.*%5BKho:%20${encodeURIComponent(activeScope)}%5D*)&select=code,quantity,type,quality,note,warehouse`, "GET").catch(() => [])
+              callSupabase_(`warehouse_stock?warehouse=eq.${encodeURIComponent(activeScope)}&select=*`, "GET"),
+              callSupabase_(`inventory_transactions?or=(warehouse.eq.${encodeURIComponent(activeScope)},note.ilike.*%5BKho:%20${encodeURIComponent(activeScope)}%5D*)&select=code,quantity,type,quality,note,warehouse`, "GET")
             ]);
             if (requestId !== _invReqSeq) return [];
             if (Array.isArray(whStockList) && whStockList.length > 0) {
@@ -8096,7 +8120,9 @@ const ClientBackend = {
                 }
               });
             }
-          } catch(e) {}
+          } catch (err) {
+            throw new Error('Không thể cập nhật số lượng theo kho. ' + err.message);
+          }
         }
         if (requestId !== _invReqSeq) return [];
 
@@ -8152,8 +8178,8 @@ const ClientBackend = {
       // Tồn quá khứ
       const baseEp = "products?select=code,name,unit,pack_qty,pack_unit&order=code.asc";
       const [products, txs] = await Promise.all([
-        callSupabase_(baseEp, "GET").catch(() => []),
-        callSupabase_(`inventory_transactions?voucher_date=lte.${targetDateStr}&select=code,quantity,type,quality,note,warehouse`, "GET").catch(() => [])
+        callSupabase_(baseEp, "GET"),
+        callSupabase_(`inventory_transactions?voucher_date=lte.${targetDateStr}&select=code,quantity,type,quality,note,warehouse`, "GET")
       ]);
       if (requestId !== _invReqSeq) return [];
 
@@ -8987,9 +9013,9 @@ const ClientBackend = {
     try {
       const baseProds = "products?select=code,name,unit,pack_qty,pack_unit&order=code.asc";
       const [dayTxs, beforeTxs, prods] = await Promise.all([
-        callSupabaseSingle_(`inventory_transactions?voucher_date=eq.${targetDateStr}&select=id,voucher_no,type,code,name,unit,quantity,quality,note,warehouse&order=id.asc&limit=1000`, "GET").catch(() => []),
-        callSupabase_(`inventory_transactions?voucher_date=lt.${targetDateStr}&select=code,quantity,type,note,warehouse`, "GET").catch(() => []),
-        callSupabase_(baseProds, "GET").catch(() => [])
+        callSupabaseSingle_(`inventory_transactions?voucher_date=eq.${targetDateStr}&select=id,voucher_no,type,code,name,unit,quantity,quality,note,warehouse&order=id.asc&limit=1000`, "GET"),
+        callSupabase_(`inventory_transactions?voucher_date=lt.${targetDateStr}&select=code,quantity,type,note,warehouse`, "GET"),
+        callSupabase_(baseProds, "GET")
       ]);
 
       const prodMap = {};
@@ -9106,13 +9132,13 @@ const ClientBackend = {
       if (fromDate) invQuery += `&voucher_date=gte.${fromDate}`;
       if (toDate) invQuery += `&voucher_date=lte.${toDate}`;
 
-      let txs = (await callSupabase_(invQuery, "GET").catch(() => [])) || [];
+      let txs = (await callSupabase_(invQuery, "GET")) || [];
 
       if (!txs || txs.length === 0) {
         let dedQuery = `${dedicatedTable}?order=voucher_date.desc,id.desc&select=*`;
         if (fromDate) dedQuery += `&voucher_date=gte.${fromDate}`;
         if (toDate) dedQuery += `&voucher_date=lte.${toDate}`;
-        txs = (await callSupabase_(dedQuery, "GET").catch(() => [])) || [];
+        txs = (await callSupabase_(dedQuery, "GET")) || [];
       }
 
       const voucherMap = {};
@@ -9458,10 +9484,141 @@ window.google.script = {
     window._inventoryCacheVersion = window._inventoryCacheVersion || 0;
     let _authSessionSeq = 0;
     let _invReqSeq = 0;
-    let pendingInventory = null;
-    let _reportReqSeq = 0;
-    let _dailyReqSeq = 0;
-    let _dispatchReqSeq = 0;
+    const tabViews = new Map();
+    const tabScroll = new Map();
+    let detailProductCode = '';
+    let packagingView = null;
+
+    function tabSource_(tab) {
+      return tab === 'packaging' || tab === 'voucher' ? 'inventory' : tab;
+    }
+
+    function paintTabSync_() {
+      const el = document.getElementById('sb-tab-sync');
+      const view = tabViews.get(tabSource_(currentActiveTabId));
+      if (!el) return;
+      el.hidden = !view;
+      if (!view) return;
+      const time = view.updatedAt?.toLocaleTimeString('vi-VN', { hour12: false });
+      el.dataset.status = view.error ? 'error' : view.pending ? 'pending' : 'done';
+      el.textContent = view.error
+        ? (time ? 'Chưa cập nhật · Bản lúc ' + time : 'Chưa cập nhật được dữ liệu')
+        : view.pending ? (view.shown ? 'Đang kiểm tra cập nhật…' : 'Đang tải dữ liệu…')
+        : time ? 'Đã cập nhật lúc ' + time : 'Dữ liệu trên máy';
+      el.title = view.error || (STORAGE_MODE === 'CLOUD' ? 'Đồng bộ với đám mây' : 'Dữ liệu cục bộ');
+    }
+
+    function clearTabViews_() {
+      tabViews.clear();
+      tabScroll.clear();
+      inventoryView = packagingView = null;
+      detailProductCode = '';
+      document.getElementById('detail-search-input').value = '';
+      currentFilteredInventory = [];
+      currentFilteredPackaging = [];
+      currentReportData = dailyDataCached = currentTabDetailData = null;
+      auditLogsCached = [];
+      nhaptraVouchersCached = [];
+      dispatchListCached = [];
+      currentDispatchFilteredList = [];
+      kiemKeVouchersList = [];
+      window._currentKiemKeSelectedMonth = null;
+      window._selectedKiemKeVoucherIds?.clear();
+      clearTimeout(_packFilterDebounceTimer);
+      clearTimeout(_kiemKeFilterDebounceTimer);
+      for (const id of ['report-tbody-list', 'daily-tbody', 'audit-tbody', 'nhaptra-vouchers-tbody',
+        'dispatch-tbody', 'dispatch-summary-container', 'dispatch-staff-summary-container',
+        'kiemke-vouchers-tbody', 'packaging-tbody', 'tab-detail-tbody']) {
+        document.getElementById(id)?.replaceChildren();
+      }
+      document.getElementById('daily-recent-dates-box')?.classList.add('hidden');
+      document.getElementById('detail-content-area')?.classList.add('hidden');
+      document.getElementById('detail-empty-area')?.classList.remove('hidden');
+      document.querySelector('#detail-empty-area p').textContent = 'Chọn sản phẩm để xem tồn kho và lịch sử nhập, xuất.';
+      document.getElementById('report-row-count-badge').textContent = '';
+      paintTabSync_();
+    }
+
+    // Một thao tác ghi làm mất hiệu lực phản hồi đọc trước đó, giữ các dòng đã sửa trên màn hình.
+    function tabEdited_(tab) {
+      const view = tabViews.get(tab);
+      if (!view) return;
+      if (tab === 'inventory') {
+        _invReqSeq++;
+        bumpInventoryCacheVersion_();
+      }
+      tabViews.set(tab, { ...view, shown: true, pending: null, signature: null, updatedAt: null, error: '' });
+      paintTabSync_();
+    }
+
+    function syncTab_(tab, params, options) {
+      if (!currentAppUser) return Promise.resolve(null);
+      const scope = getActiveWarehouseScope();
+      const key = JSON.stringify([_authSessionSeq, currentAppUser.username, scope, STORAGE_MODE, params]);
+      const last = tabViews.get(tab);
+      const same = last?.key === key;
+      if (same && options.reuse && last.pending) return last.pending;
+
+      const view = same ? { ...last, error: '' } : { key, shown: false };
+      tabViews.set(tab, view);
+      const current = () => tabViews.get(tab) === view && currentAppUser && scope === getActiveWarehouseScope();
+      if (!same && options.restore) view.shown = options.restore();
+      if (!view.shown) options.loading?.();
+
+      view.pending = Promise.resolve().then(async () => {
+        if (!current()) return null;
+        try {
+          const value = await options.read();
+          if (!current()) return null;
+          if (value == null) throw new Error('Máy chủ không trả về dữ liệu.');
+          // Bảng tồn có bộ so sánh riêng để không phải mã hóa toàn bộ danh mục lần nữa.
+          const signature = tab === 'inventory' ? null : JSON.stringify(value);
+          if (!view.shown || signature === null || signature !== view.signature) {
+            options.render(value, view.shown);
+            view.signature = signature;
+          }
+          view.shown = true;
+          view.error = options.warning?.(value) || '';
+          if (view.error) return false;
+          view.updatedAt = new Date();
+          return true;
+        } catch (err) {
+          if (!current()) return null;
+          view.error = err.message || 'Không thể kết nối máy chủ.';
+          if (!view.shown) options.failure?.(view.error);
+          return false;
+        } finally {
+          view.pending = null;
+          if (current()) paintTabSync_();
+        }
+      });
+      paintTabSync_();
+      return view.pending;
+    }
+
+    function syncTable_(tab, params, tbody, columns, read, render, reuse, warning) {
+      const message = text => {
+        const cell = document.createElement('td');
+        cell.colSpan = columns;
+        cell.className = 'text-center py-8 text-slate-500';
+        cell.textContent = text;
+        tbody.replaceChildren(document.createElement('tr'));
+        tbody.firstElementChild.appendChild(cell);
+      };
+      return syncTab_(tab, params, {
+        reuse, read, render, warning,
+        loading() {
+          if (tab === 'report') {
+            currentReportData = null;
+            document.getElementById('report-row-count-badge').textContent = '';
+          }
+          if (tab === 'daily') dailyDataCached = null;
+          if (tab === 'history') auditLogsCached = [];
+          message('Đang tải dữ liệu…');
+        },
+        failure: error => message('Chưa tải được dữ liệu. ' + error)
+      });
+    }
     let fastConfigSession = -1;
 
     function clearProductSearchCache() {
@@ -9471,16 +9628,13 @@ window.google.script = {
     function bumpInventoryCacheVersion_() {
       window._inventoryCacheVersion = (window._inventoryCacheVersion || 0) + 1;
       clearProductSearchCache();
-      inventoryView = null;
     }
 
     function invalidateAsyncViewRequests_() {
       _authSessionSeq++;
       _invReqSeq++;
-      pendingInventory = null;
+      clearTabViews_();
       clearTimeout(_filterDebounceTimer);
-      _reportReqSeq++;
-      _dailyReqSeq++;
     }
 
     // Tách chỉ mục khỏi dữ liệu sản phẩm để không làm thay đổi phiếu và dữ liệu lưu trữ.
@@ -10467,14 +10621,10 @@ window.google.script = {
       if (typeof bumpInventoryCacheVersion_ === 'function') bumpInventoryCacheVersion_();
       try { localStorage.removeItem('CACHED_INVENTORY'); } catch(e) {}
 
-      if (typeof loadInventory === 'function') {
-        loadInventory();
-      }
-
       resetFastDispatchScope_();
-      if (currentActiveTabId === 'daily') loadDailyMovement();
-      if (currentActiveTabId === 'report') loadSummaryReport();
-      if (currentActiveTabId === 'dispatch') loadDailyDispatchTab();
+      updateDashboardCards();
+      loadInventory();
+      if (tabSource_(currentActiveTabId) !== 'inventory') syncActiveTab_();
     }
 
     function isUserAdmin() {
@@ -10757,6 +10907,7 @@ window.google.script = {
     }
 
     function startWarehouseSession_(user) {
+      modifiedPackMap = {};
       invalidateAsyncViewRequests_();
       inventoryList = [];
       inventoryMap = {};
@@ -11634,6 +11785,7 @@ window.google.script = {
       inventoryList = [];
       inventoryMap = {};
       window.masterProductList = [];
+      modifiedPackMap = {};
       window.masterProductMap = {};
       if (typeof bumpInventoryCacheVersion_ === 'function') bumpInventoryCacheVersion_();
       dispatchListCached = [];
@@ -13691,40 +13843,22 @@ window.google.script = {
       if (window._autoRefreshInitialized) return;
       window._autoRefreshInitialized = true;
       // Đặt chu kỳ làm mới định kỳ 15 phút (chỉ chạy khi dùng Cloud và tab đang hiển thị)
-      setInterval(() => {
-        if (pendingInventory || document.hidden || !currentAppUser || STORAGE_MODE !== 'CLOUD') return;
-        if (Swal.isVisible() || editingVoucherNo || editingNhapTraNo) return;
-        if (voucherRows.some(r => r.code || r.quantity)) return;
-
-        const reqSeq = ++_invReqSeq;
-        const reqSession = _authSessionSeq;
-        const reqScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
-
-        google.script.run
-          .withSuccessHandler(function(data) {
-            if (reqSeq !== _invReqSeq || reqSession !== _authSessionSeq) return;
-            const curScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
-            if (reqScope !== curScope) return;
-
-            if (!sameInventory_(inventoryList, data || [])) displayInventory_(data || []);
-            if (currentActiveTabId === 'packaging') {
-              filterPackagingTable();
-            } else if (currentActiveTabId === 'report') {
-              loadSummaryReport();
-            } else if (currentActiveTabId === 'daily') {
-              loadDailyMovement();
-            } else if (currentActiveTabId === 'history') {
-              loadTabAuditLogs();
-            } else if (currentActiveTabId === 'nhaptra') {
-              const createView = document.getElementById('nhaptra-create-view');
-              if (createView && createView.classList.contains('hidden')) {
-                loadNhapTraVouchersList();
-              }
-            }
-          })
-          .withFailureHandler(err => console.warn('Chưa cập nhật được tồn kho:', err))
-          .getInventoryData(document.getElementById('inventory-asof-date') ? document.getElementById('inventory-asof-date').value : '', reqSeq);
-      }, 15 * 60 * 1000);
+      function recheck() {
+        if (document.hidden || !currentAppUser || STORAGE_MODE !== 'CLOUD') return;
+        const view = tabViews.get(tabSource_(currentActiveTabId));
+        if (!view || view.pending || Swal.isVisible()) return;
+        syncActiveTab_();
+      }
+      let resumeTimer;
+      function resume() {
+        clearTimeout(resumeTimer);
+        if (currentAppUser && !document.hidden) resumeTimer = setTimeout(recheck, 150);
+      }
+      document.addEventListener('visibilitychange', resume);
+      window.addEventListener('focus', resume);
+      window.addEventListener('online', resume);
+      window.addEventListener('pageshow', e => { if (e.persisted) resume(); });
+      setInterval(recheck, 60000);
     }
 
     function toggleCollapseSidebar() {
@@ -13807,6 +13941,9 @@ window.google.script = {
     }
 
     function switchTab(tabId, loadData = true) {
+      const previousTab = currentActiveTabId;
+      const scroller = document.scrollingElement || document.documentElement;
+      if (loadData && tabId !== previousTab) tabScroll.set(previousTab, scroller.scrollTop);
       currentActiveTabId = tabId;
       const tabs = ['inventory', 'packaging', 'report', 'detail', 'voucher', 'nhaptra', 'dispatch', 'kiemke', 'daily', 'history'];
       tabs.forEach(t => {
@@ -13910,72 +14047,41 @@ window.google.script = {
         document.getElementById('sidebar-backdrop').classList.add('hidden');
       }
 
+      paintTabSync_();
       if (!loadData || !currentAppUser) return;
       if (tabId === 'voucher' && !document.getElementById('voucher-no').value) generateVoucherNo(currentVoucherType);
-      if (tabId === 'inventory') {
-        if (inventoryList && inventoryList.length > 0) filterInventoryTable();
-        else loadInventory(null, true);
-      }
-      if (tabId === 'packaging') loadPackagingTab();
-      if (tabId === 'nhaptra') loadNhapTraVouchersList();
-      if (tabId === 'dispatch') loadDailyDispatchTab();
-      if (tabId === 'kiemke') loadKiemKeTab();
-      if (tabId === 'daily') loadDailyMovement();
-      if (tabId === 'report') loadSummaryReport();
-      if (tabId === 'history') loadTabAuditLogs();
+      const result = syncActiveTab_();
+      if (tabId !== previousTab) scroller.scrollTop = tabScroll.get(tabId) || 0;
+      return result;
     }
 
-    function refreshCurrentTab() {
-      const sbStatus = document.getElementById('sb-system-status');
-      if (sbStatus) {
-        sbStatus.dataset.refreshing = "true";
-        sbStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#0D7A72] inline-block mr-1.5"></span><b class="text-[#0F766E] font-semibold">Đang nạp lại dữ liệu...</b>';
-      }
-      
-      const onFinished = (failed = false) => {
-        setTimeout(() => {
-          if (sbStatus) {
-            delete sbStatus.dataset.refreshing;
-            const now = new Date();
-            const t = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
-            sbStatus.innerHTML = failed
-              ? `<span class="w-2 h-2 rounded-full bg-[#AD2344] inline-block mr-1.5"></span><b class="text-[#AD2344] font-semibold">Lỗi tải dữ liệu (${t})</b>`
-              : `<span class="w-2 h-2 rounded-full bg-[#176538] inline-block mr-1.5"></span><b class="text-[#0F172A] font-semibold">Sẵn sàng (${t})</b>`;
-          }
-        }, 250);
-
-        if (typeof showAppToast === 'function') {
-          if (failed) showAppToast('Không thể nạp lại dữ liệu', 'Vui lòng kiểm tra kết nối và thử lại', 'error', 2200);
-          else showAppToast('Đã nạp lại dữ liệu thành công', '', 'success', 1400);
+    function syncActiveTab_(reuse = true) {
+      switch (currentActiveTabId) {
+        case 'inventory':
+          if (inventoryList.length) filterInventoryTable();
+          return loadInventory(null, reuse);
+        case 'packaging': return loadPackagingTab(reuse);
+        case 'voucher': return loadInventory(null, reuse);
+        case 'nhaptra': return loadNhapTraVouchersList(reuse);
+        case 'dispatch': return loadDailyDispatchTab(reuse);
+        case 'kiemke': return loadKiemKeTab(reuse);
+        case 'daily': return loadDailyMovement(null, reuse);
+        case 'report': return loadSummaryReport(reuse);
+        case 'history': return loadTabAuditLogs(reuse);
+        case 'detail': {
+          const code = detailProductCode;
+          if (code) return loadProductDetailView(code, reuse);
+          return;
         }
-      };
-
-      if (currentActiveTabId === 'inventory') {
-        loadInventory(onFinished);
-      } else if (currentActiveTabId === 'dispatch') {
-        loadDailyDispatchTab();
-        onFinished();
-      } else if (currentActiveTabId === 'packaging') {
-        loadPackagingTab();
-        onFinished();
-      } else if (currentActiveTabId === 'nhaptra') {
-        loadNhapTraVouchersList();
-        onFinished();
-      } else if (currentActiveTabId === 'kiemke') {
-        loadKiemKeTab();
-        onFinished();
-      } else if (currentActiveTabId === 'daily') {
-        loadDailyMovement();
-        onFinished();
-      } else if (currentActiveTabId === 'report') {
-        loadSummaryReport();
-        onFinished();
-      } else if (currentActiveTabId === 'history') {
-        loadTabAuditLogs();
-        onFinished();
-      } else {
-        onFinished();
       }
+    }
+
+    async function refreshCurrentTab() {
+      const tab = currentActiveTabId;
+      const ok = await syncActiveTab_(false);
+      if (tab !== currentActiveTabId || ok == null) return;
+      if (ok) showAppToast('Đã cập nhật dữ liệu', '', 'success', 1400);
+      else showAppToast('Chưa cập nhật được dữ liệu', 'Vui lòng kiểm tra kết nối và thử lại.', 'warning', 2200);
     }
 
     function startStatusBarClock() {
@@ -14236,12 +14342,18 @@ window.google.script = {
       return a.length === b.length && a.every((item, i) => {
         const next = b[i];
         return item === next || (item.code === next.code && item.name === next.name &&
-          item.unit === next.unit && item.pack_qty === next.pack_qty && item.pack_unit === next.pack_unit &&
+          item.unit === next.unit && (modifiedPackMap[item.code] || (item.pack_qty === next.pack_qty && item.pack_unit === next.pack_unit)) &&
           item.stockTP === next.stockTP && item.stockPP === next.stockPP && item.stock === next.stock);
       });
     }
 
     function displayInventory_(data) {
+      if (Object.keys(modifiedPackMap).length) {
+        data = data.map(item => {
+          const draft = modifiedPackMap[item.code];
+          return draft ? { ...item, pack_qty: draft.packQty, pack_unit: draft.packUnit } : item;
+        });
+      }
       inventoryList = data;
       inventoryMap = {};
       inventoryList.forEach(item => {
@@ -14250,76 +14362,43 @@ window.google.script = {
       bumpInventoryCacheVersion_();
       updateDashboardCards();
       if (currentActiveTabId === 'inventory') filterInventoryTable();
+      if (currentActiveTabId === 'packaging') filterPackagingTable();
     }
 
-    function loadInventory(callback, reusePending = false) {
-      if (!currentAppUser) return;
+    async function loadInventory(callback, reusePending = false) {
+      if (!currentAppUser) return null;
       const tbody = document.getElementById('inventory-tbody');
-
-      const activeScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
-      const cacheKey = 'CACHED_INVENTORY_' + activeScope;
-      restoreProductCatalog_();
+      const scope = getActiveWarehouseScope();
       const asOfDate = document.getElementById('inventory-asof-date')?.value || '';
-      if (reusePending && pendingInventory && pendingInventory.id === _invReqSeq &&
-          pendingInventory.scope === activeScope && pendingInventory.date === asOfDate) {
-        if (typeof callback === 'function') pendingInventory.callbacks.add(callback);
-        return;
-      }
-      const reqSeq = ++_invReqSeq;
-      const reqSession = _authSessionSeq;
-      const reqScope = activeScope;
-      const callbacks = new Set();
-      if (typeof callback === 'function') callbacks.add(callback);
-      pendingInventory = { id: reqSeq, scope: activeScope, date: asOfDate, callbacks };
-
-      // 1. Cache-first: Hien thi tuc thi tu bo nho dem LocalStorage rieng cua kho nay
-      if (inventoryList.length === 0) {
-        try {
-          const cachedStr = localStorage.getItem(cacheKey);
-          if (cachedStr) {
-            const cachedData = JSON.parse(cachedStr);
-            if (Array.isArray(cachedData) && cachedData.length > 0) {
-              displayInventory_(cachedData);
+      const historical = asOfDate && asOfDate < getTodayISO_();
+      const ok = await syncTab_('inventory', asOfDate, {
+        reuse: reusePending,
+        restore() {
+          restoreProductCatalog_();
+          if (historical) return false;
+          try {
+            const cached = JSON.parse(localStorage.getItem('CACHED_INVENTORY_' + scope) || 'null');
+            if (Array.isArray(cached) && cached.length) {
+              displayInventory_(cached);
+              return true;
             }
-          }
-        } catch (e) {}
-      }
-
-      if (tbody && inventoryList.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-blue-600 font-semibold"><span class="inline-block animate-spin mr-2">&#9203;</span> Đang đọc dữ liệu từ máy chủ...</td></tr>';
-      }
-
-
-      google.script.run
-        .withSuccessHandler(function(data) {
-          if (reqSeq !== _invReqSeq || reqSession !== _authSessionSeq) return;
-          pendingInventory = null;
-          const curScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
-          if (reqScope !== curScope) return;
-
-          if (!inventoryList.length || !sameInventory_(inventoryList, data || [])) {
-            displayInventory_(data || []);
-          }
-          if (currentActiveTabId === 'packaging' && !callbacks.size) filterPackagingTable();
-          callbacks.forEach(done => done(false));
-        })
-        .withFailureHandler(function(err) {
-          if (reqSeq !== _invReqSeq || reqSession !== _authSessionSeq) return;
-          pendingInventory = null;
-          const curScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
-          if (reqScope !== curScope) return;
-          if (tbody && inventoryList.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="9" class="text-center py-8 text-[#AD2344] font-semibold">
-              <i class="bi bi-exclamation-triangle mr-1"></i> Lỗi tải dữ liệu: ${err.message}<br>
-              <button onclick="loadInventory()" class="mt-2 px-3 py-1.5 bg-[#0D7A72] hover:bg-[#0B665F] text-white rounded-md text-[13px] font-semibold cursor-pointer">Thử lại</button>
-            </td></tr>`;
-          }
-          if (inventoryList.length && !callbacks.size) {
-            showAppToast('Chưa cập nhật được tồn kho', 'Đang hiển thị dữ liệu lần tải trước.', 'warning', 2600);
-          }
-          callbacks.forEach(done => done(true));
-        })
-        .getInventoryData(asOfDate, reqSeq);
+          } catch (err) {}
+          return false;
+        },
+        loading() {
+          tbody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-slate-500">Đang tải tồn kho…</td></tr>';
+        },
+        read: () => ClientBackend.getInventoryData(asOfDate, ++_invReqSeq),
+        render(data, shown) {
+          if (!Array.isArray(data)) throw new Error('Dữ liệu tồn kho không hợp lệ.');
+          if (!shown || !sameInventory_(inventoryList, data)) displayInventory_(data);
+        },
+        failure() {
+          tbody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-rose-600">Chưa tải được tồn kho. <button onclick="loadInventory()" class="pd-btn pd-btn-secondary">Thử lại</button></td></tr>';
+        }
+      });
+      if (ok != null && typeof callback === 'function') callback(!ok);
+      return ok;
     }
 
     // Chỉ cập nhật trạng thái. Không ghi đè kiểu của cả nút mỗi lần lọc.
@@ -14357,7 +14436,7 @@ window.google.script = {
       clearTimeout(_filterDebounceTimer);
       _filterDebounceTimer = null;
       const q = (document.getElementById('inventory-search')?.value || '').trim();
-      if (inventoryView && inventoryView.source === inventoryList &&
+      if (inventoryView && inventoryView.source === inventoryList && inventoryView.version === window._inventoryCacheVersion &&
           inventoryView.query === q && inventoryView.filter === currentStockFilterMode) return;
       let filtered = q ? rankProductMatches(inventoryList, q, 10000) : inventoryList;
 
@@ -14367,7 +14446,7 @@ window.google.script = {
       else if (currentStockFilterMode === 'NEGATIVE_STOCK') filtered = filtered.filter(i => i.stock < 0);
 
       renderInventoryTable(filtered);
-      inventoryView = { source: inventoryList, query: q, filter: currentStockFilterMode };
+      inventoryView = { version: window._inventoryCacheVersion, source: inventoryList, query: q, filter: currentStockFilterMode };
     }
 
     // BẢNG TỒN KHO: HIỂN THỊ QUY CÁCH BAO/CÂY & LẺ NGAY CẠNH SỐ TỒN
@@ -14552,7 +14631,8 @@ window.google.script = {
 
     function renderInventoryTable(items, updateCards = false) {
       currentFilteredInventory = items || [];
-      inventoryCurrentPage = 1;
+      const query = document.getElementById('inventory-search').value.trim();
+      if (inventoryView?.query !== query || inventoryView?.filter !== currentStockFilterMode) inventoryCurrentPage = 1;
       if (updateCards) updateDashboardCards();
       renderInventoryCurrentPage();
     }
@@ -14802,6 +14882,7 @@ window.google.script = {
                   setProductPrice(res.value.code, res.value.price);
                 }
                 Swal.fire('Thành công', resp.message, 'success');
+                invalidateVoucherViews_();
                 loadInventory();
               } else {
                 Swal.fire('Lỗi', resp.message, 'error');
@@ -14926,6 +15007,7 @@ window.google.script = {
                   setProductPrice(res.value.newCode, res.value.newPrice);
                 }
                 Swal.fire('Thành công', resp.message, 'success');
+                invalidateVoucherViews_();
                 loadInventory();
               } else {
                 Swal.fire('Lỗi', resp.message, 'error');
@@ -15027,14 +15109,9 @@ window.google.script = {
 
     // ==================== LOGIC TAB BAO GÓI & CÂY MÉT ====================
 
-    function loadPackagingTab() {
-      if (inventoryList && inventoryList.length > 0) {
-        filterPackagingTable();
-      } else {
-        loadInventory(() => {
-          filterPackagingTable();
-        }, true);
-      }
+    function loadPackagingTab(reuse = true) {
+      if (inventoryList.length || tabViews.get('inventory')?.shown) filterPackagingTable();
+      return loadInventory(null, reuse);
     }
 
     // ĐÃ SỬA: CHỈ CÔNG NHẬN "ĐÃ CÀI QUY CÁCH" KHI PACK_QTY LỚN HƠN 1 (> 1). NẾU <= 1 HOẶC 1/BAO LÀ CHƯA CÀI QUY CÁCH
@@ -15056,6 +15133,8 @@ window.google.script = {
 
     function filterPackagingTable() {
       const q = (document.getElementById('packaging-search')?.value || '').trim();
+      const version = window._inventoryCacheVersion;
+      if (packagingView?.version === version && packagingView.query === q && packagingView.filter === currentPackFilterMode) return;
       let filtered = q ? rankProductMatches(inventoryList, q, 10000) : [...inventoryList];
 
       if (currentPackFilterMode === 'IN_STOCK') filtered = filtered.filter(i => (i.stockTP || i.stock) > 0);
@@ -15063,6 +15142,7 @@ window.google.script = {
       else if (currentPackFilterMode === 'UNCONFIGURED') filtered = filtered.filter(i => !i.pack_qty || Number(i.pack_qty) <= 1);
 
       renderPackagingTable(filtered);
+      packagingView = { version, query: q, filter: currentPackFilterMode };
     }
 
     // BẢNG QUY CÁCH: CHỈ HIỂN THỊ ĐÚNG STT - MÃ SỐ - MẶT HÀNG - ĐVT LẺ - QUY CÁCH BAO GÓI (PHÂN TRANG TỐI ƯU 0MS TRỄ)
@@ -15085,8 +15165,18 @@ window.google.script = {
 
     function renderPackagingTable(items) {
       currentFilteredPackaging = items || [];
-      packagingCurrentPage = 1;
+      const query = document.getElementById('packaging-search').value.trim();
+      if (packagingView?.query !== query || packagingView?.filter !== currentPackFilterMode) packagingCurrentPage = 1;
+      const field = document.activeElement;
+      const editing = field?.id && field.closest('#packaging-tbody');
+      const draft = editing && { id: field.id, value: field.value, start: field.selectionStart, end: field.selectionEnd };
       renderPackagingCurrentPage();
+      const next = draft && document.getElementById(draft.id);
+      if (next) {
+        next.value = draft.value;
+        next.focus({preventScroll: true});
+        if (draft.start != null) next.setSelectionRange(draft.start, draft.end);
+      }
     }
 
     function renderPackagingCurrentPage() {
@@ -15256,6 +15346,7 @@ window.google.script = {
             item.pack_qty = packQty;
             item.pack_unit = packUnit;
             delete modifiedPackMap[code];
+                tabEdited_('inventory');
             showAppToast('Thành công', res.message, 'success', 1800);
             filterPackagingTable();
           } else {
@@ -15288,6 +15379,7 @@ window.google.script = {
             .withSuccessHandler(function(res) {
               if (res.success) {
                 modifiedPackMap = {};
+                tabEdited_('inventory');
                 Swal.fire('Thành công', res.message, 'success');
                 filterPackagingTable();
               } else {
@@ -16501,26 +16593,20 @@ window.google.script = {
       loadSummaryReport();
     }
 
-    function loadSummaryReport() {
+    function invalidateVoucherViews_() {
+      for (const name of ['detail', 'daily', 'report', 'history', 'nhaptra']) {
+        const view = tabViews.get(name);
+        if (view?.pending) tabViews.set(name, { ...view, pending: null, updatedAt: null });
+      }
+    }
+
+    function loadSummaryReport(reuse = false) {
       const fromDate = document.getElementById('report-from-date').value;
       const toDate = document.getElementById('report-to-date').value;
       const keyword = document.getElementById('report-keyword').value.trim();
       const tbodyList = document.getElementById('report-tbody-list');
-      tbodyList.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-slate-400">Đang tải phiếu từ máy chủ...</td></tr>';
-
-      const reqSeq = ++_reportReqSeq;
-      const reqSession = _authSessionSeq;
-      const reqScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
-
-      google.script.run
-        .withSuccessHandler(function(res) {
-          if (reqSeq !== _reportReqSeq || reqSession !== _authSessionSeq) return;
-          const curScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
-          if (reqScope !== curScope) return;
-          if (!res) {
-            tbodyList.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-slate-400">Không có dữ liệu phản hồi từ máy chủ</td></tr>';
-            return;
-          }
+      const params = { type: currentReportType, fromDate, toDate, keyword };
+      return syncTable_('report', params, tbodyList, 7, () => ClientBackend.getSummaryReport(params), res => {
           currentReportData = res;
           const vList = res.voucherList || [];
           document.getElementById('report-row-count-badge').innerText = `${res.totalVouchers || vList.length} số phiếu / Tổng SL: ${formatNumber(res.totalQty || 0)}`;
@@ -16570,14 +16656,7 @@ window.google.script = {
               `;
             }).join('');
           }
-        })
-        .withFailureHandler(function(err) {
-          if (reqSeq !== _reportReqSeq || reqSession !== _authSessionSeq) return;
-          const curScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
-          if (reqScope !== curScope) return;
-          tbodyList.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-rose-500 font-semibold">Lỗi: ${err.message}</td></tr>`;
-        })
-        .getSummaryReport({ type: currentReportType, fromDate: fromDate, toDate: toDate, keyword: keyword });
+      }, reuse);
     }
 
     function openEditReportVoucher(voucherNo, dateVal, itemsJson, noteEncoded, type) {
@@ -16653,6 +16732,7 @@ window.google.script = {
             .withSuccessHandler(function(res) {
               if (res.success) {
                 Swal.fire('Đã xóa', res.message, 'success');
+                invalidateVoucherViews_();
                 loadInventory();
                 loadSummaryReport();
               } else {
@@ -16762,18 +16842,27 @@ window.google.script = {
     }
 
     function openProductDetailTab(code) {
-      switchTab('detail');
       document.getElementById('detail-search-input').value = code;
-      loadProductDetailView(code);
+      detailProductCode = code;
+      return switchTab('detail');
     }
 
-    function loadProductDetailView(code) {
+    function loadProductDetailView(code, reuse = false) {
       if (!code) return;
-      Swal.fire({ title: 'Đang tải thẻ kho...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-
-      google.script.run
-        .withSuccessHandler(function(res) {
-          Swal.close();
+      detailProductCode = code;
+      const empty = document.getElementById('detail-empty-area');
+      const message = empty.querySelector('p');
+      return syncTab_('detail', code, {
+        reuse,
+        loading() {
+          currentTabDetailData = null;
+          document.getElementById('detail-content-area').classList.add('hidden');
+          empty.classList.remove('hidden');
+          message.textContent = 'Đang tải thẻ kho…';
+        },
+        read: () => ClientBackend.getProductDetail(code),
+        failure(error) { message.textContent = error; },
+        render(res, shown) {
           currentTabDetailData = res;
           document.getElementById('tab-detail-code').innerText = res.product.code;
           document.getElementById('tab-detail-name').innerText = res.product.name;
@@ -16787,6 +16876,7 @@ window.google.script = {
 
           document.getElementById('detail-content-area').classList.remove('hidden');
           document.getElementById('detail-empty-area').classList.add('hidden');
+          if (shown) return applyDetailDateFilter();
 
           // TỰ ĐỘNG CHỌN KHOẢNG THỜI GIAN THÔNG MINH:
           // Nếu 7 ngày gần nhất có phát sinh thì chọn 7 ngày, nếu không thì hiển thị tất cả lịch sử để người dùng thấy ngay dữ liệu
@@ -16802,12 +16892,8 @@ window.google.script = {
           } else {
             setDetailQuickRange(7);
           }
-        })
-        .withFailureHandler(function(err) {
-          Swal.close();
-          Swal.fire('Lỗi', err.message, 'error');
-        })
-        .getProductDetail(code);
+        }
+      });
     }
 
     // ĐÃ SỬA: HIỂN THỊ ĐỦ THÔNG TIN BAO GÓI Ở CẢ CỘT NHẬP VÀ XUẤT THEO TỪNG NGÀY
@@ -17543,6 +17629,7 @@ window.google.script = {
           if (isEditing) cancelVoucherEditMode();
           else resetVoucherForm();
 
+          invalidateVoucherViews_();
           loadInventory();
 
           Swal.fire({
@@ -18305,6 +18392,7 @@ window.google.script = {
       function handleNhapTraSuccess(res) {
         if (res.success) {
           const savedData = Object.assign({}, payload);
+          invalidateVoucherViews_();
           closeCreateNhapTraForm();
           loadInventory();
 
@@ -18325,12 +18413,9 @@ window.google.script = {
       }
     }
 
-    function loadNhapTraVouchersList() {
+    function loadNhapTraVouchersList(reuse = false) {
       const tbody = document.getElementById('nhaptra-vouchers-tbody');
-      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-slate-400">Đang tải danh sách...</td></tr>';
-
-      google.script.run
-        .withSuccessHandler(function(list) {
+      return syncTable_('nhaptra', null, tbody, 6, () => ClientBackend.getNhapTraVouchersList(), list => {
           nhaptraVouchersCached = Array.isArray(list) ? list : (list && list.voucherList ? list.voucherList : []);
           if (nhaptraVouchersCached.length === 0) {
             tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-slate-400">Chưa có phiếu nhập trả nào</td></tr>';
@@ -18372,11 +18457,7 @@ window.google.script = {
               </tr>
             `;
           }).join('');
-        })
-        .withFailureHandler(err => {
-          tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-rose-500 font-semibold">Lỗi: ${err.message}</td></tr>`;
-        })
-        .getNhapTraVouchersList();
+      }, reuse);
     }
 
     function transferNhapTraToImport(voucherNo) {
@@ -18519,6 +18600,7 @@ window.google.script = {
             .withSuccessHandler(function(res) {
               if (res.success) {
                 Swal.fire('Đã xóa', res.message, 'success');
+                invalidateVoucherViews_();
                 loadNhapTraVouchersList();
                 loadInventory();
               } else {
@@ -18573,19 +18655,14 @@ window.google.script = {
       }
     }
 
-    async function loadDailyDispatchTab() {
+    function loadDailyDispatchTab(reuse = false) {
       if (!currentAppUser) return;
       const session = _authSessionSeq;
-      const request = ++_dispatchReqSeq;
       if (fastConfigSession !== session) {
         fastConfigSession = session;
         reloadWarehouseFastItems();
       }
       const tbody = document.getElementById('dispatch-tbody');
-      if (tbody) {
-        tbody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-slate-400"><i class="bi bi-arrow-repeat animate-spin mr-1"></i> Đang nạp dữ liệu phát hàng...</td></tr>';
-      }
-
       // Khởi tạo ngày lọc mặc định: từ ngày hôm nay đến hôm nay
       const fromEl = document.getElementById('dispatch-filter-from');
       const toEl = document.getElementById('dispatch-filter-to');
@@ -18596,18 +18673,27 @@ window.google.script = {
         markQuickRange('dispatch', 'today');
       }
 
-      try {
-        const [phatHangRes, staffRes, vehiclesRes] = await Promise.allSettled([
+      return syncTable_('dispatch', null, tbody, 9, async () => {
+        if (dispatchSaving) throw new Error('Đang lưu phiếu phát hàng.');
+        const [deliveries, staff, vehicles] = await Promise.all([
           callSupabaseSingle_('phat_hang?order=created_at.desc', 'GET'),
           callSupabaseSingle_('warehouse_staff?order=name.asc', 'GET'),
           callSupabaseSingle_('vehicles?order=plate.asc', 'GET')
         ]);
-        if (session !== _authSessionSeq || request !== _dispatchReqSeq) return;
-
-        warehouseStaffListCached = (staffRes.status === 'fulfilled' && Array.isArray(staffRes.value)) ? staffRes.value : [];
-        if (!warehouseStaffListCached.length) warehouseStaffListCached = localWarehouseStaff_();
-        vehiclesListCached = (vehiclesRes.status === 'fulfilled' && Array.isArray(vehiclesRes.value)) ? vehiclesRes.value : [];
-        const rawDispatches = (phatHangRes.status === 'fulfilled' && Array.isArray(phatHangRes.value)) ? phatHangRes.value : [];
+        if (![deliveries, staff, vehicles].every(Array.isArray)) throw new Error('Dữ liệu phát hàng không hợp lệ.');
+        const queue = JSON.parse(localStorage.getItem(OFFLINE_DISPATCH_QUEUE_KEY) || '[]');
+        let rows = deliveries;
+        for (const batch of queue) {
+          const local = batch.payload?.filter(isDispatchInCurrentWarehouse);
+          if (!local?.length) continue;
+          const numbers = new Set([...local.map(item => item.voucher_no), batch.editContext?.voucher_no].filter(n => n && n !== '-'));
+          const ids = new Set((batch.editContext?.originalIds || []).map(String));
+          rows = [...local, ...rows.filter(item => !numbers.has(item.voucher_no) && !ids.has(String(item.id)))];
+        }
+        return { deliveries: rows, staff, vehicles, queued: rows !== deliveries };
+      }, ({ deliveries: rawDispatches, staff, vehicles }, shown) => {
+        warehouseStaffListCached = staff.length ? staff : localWarehouseStaff_();
+        vehiclesListCached = vehicles;
         if (typeof autoHealWarehouseStaffAndDispatches === 'function') {
           autoHealWarehouseStaffAndDispatches(warehouseStaffListCached, rawDispatches);
         }
@@ -18617,25 +18703,15 @@ window.google.script = {
           normalizeDispatchDailySeqs(dispatchListCached);
         }
 
-        populateWarehouseStaffUI(false);
-        populateVehiclesUI();
+        const creating = !document.getElementById('dispatch-create-view').classList.contains('hidden');
+        if (!creating || !shown) {
+          populateWarehouseStaffUI(false);
+          populateVehiclesUI();
+        }
         populateDispatchFilterDropdowns();
         filterDailyDispatchTable();
 
-        const createViewEl = document.getElementById('dispatch-create-view');
-        if (createViewEl && !createViewEl.classList.contains('hidden')) {
-          const isEditMode = !!(editingDispatchContext && editingDispatchContext.isEdit);
-          if (!isEditMode && typeof updateDailyVehicleSeqInput === 'function') {
-            updateDailyVehicleSeqInput();
-          }
-        }
-      } catch (err) {
-        if (session !== _authSessionSeq || request !== _dispatchReqSeq) return;
-        console.error('Lỗi nạp dữ liệu phát hàng:', err);
-        if (tbody) {
-          tbody.innerHTML = `<tr><td colspan="9" class="text-center py-8 text-rose-500 font-semibold">Lỗi tải dữ liệu: ${err.message}</td></tr>`;
-        }
-      }
+      }, reuse, value => value.queued ? 'Còn phiếu phát hàng đang chờ đồng bộ.' : '');
     }
 
     // HÀM KHÔI PHỤC VÀ GIẢI MÃ CHUỖI TIẾNG VIỆT BỊ LỖI FONT MOJIBAKE (UTF-8 BỊ ĐỌC DƯỚI DẠNG ISO-8859-1 / WINDOWS-1252)
@@ -21652,6 +21728,7 @@ window.google.script = {
 
         // 2. Cập nhật cache cục bộ (không ghi đè dữ liệu của các kho khác)
         const idSet = new Set(ids);
+        tabEdited_('dispatch');
         dispatchListCached = dispatchListCached.filter(x => !idSet.has(x.id));
         removeDispatchesFromLocalDB_(ids);
 
@@ -21710,6 +21787,7 @@ window.google.script = {
       try {
         await callSupabaseSingle_(`phat_hang?id=eq.${itemId}`, 'DELETE');
 
+        tabEdited_('dispatch');
         dispatchListCached = dispatchListCached.filter(x => x.id !== itemId);
         removeDispatchesFromLocalDB_([itemId]);
 
@@ -23534,6 +23612,7 @@ window.google.script = {
     }
 
     // HÀNG ĐỢI ĐỒNG BỘ NGOẠI TUYẾN CHO PHIẾU PHÁT HÀNG (BẢO VỆ DỮ LIỆU TUYỆT ĐỐI, CHỐNG NGHẼN MẠNG)
+    let dispatchSaving = 0;
     const OFFLINE_DISPATCH_QUEUE_KEY = 'wh_offline_dispatch_queue';
 
     function enqueueOfflineDispatchSync(payload, editContext = null) {
@@ -23591,6 +23670,7 @@ window.google.script = {
           localStorage.setItem(OFFLINE_DISPATCH_QUEUE_KEY, JSON.stringify(remaining));
         } else {
           localStorage.removeItem(OFFLINE_DISPATCH_QUEUE_KEY);
+          if (currentActiveTabId === 'dispatch' && currentAppUser) loadDailyDispatchTab();
         }
       } catch (e) {
         console.warn('Lỗi xử lý hàng đợi phiếu phát hàng:', e);
@@ -23852,6 +23932,7 @@ window.google.script = {
       }
 
       // Thêm ngay các dòng phát hàng mới vào đầu danh sách cache
+      tabEdited_('dispatch');
       dispatchListCached = [...payload, ...dispatchListCached];
 
       const removedLocalIds = (isEditing && editingContextCopy) ? (editingContextCopy.originalIds || []) : [];
@@ -23908,6 +23989,7 @@ window.google.script = {
       // 4. TIẾN TRÌNH ĐỒNG BỘ NGẦM LÊN ĐÁM MÂY (ASYNCHRONOUS BACKGROUND SYNC - KHÔNG CHẶN GIAO DIỆN)
       (async () => {
         if (STORAGE_MODE !== 'CLOUD') return;
+          dispatchSaving++;
         try {
           if (isEditing && editingContextCopy) {
             if (editingContextCopy.voucher_no && editingContextCopy.voucher_no !== '-') {
@@ -23955,7 +24037,9 @@ window.google.script = {
         } catch (syncErr) {
           console.warn('Đồng bộ ngầm phiếu phát lên Supabase gặp lỗi, tự động lưu hàng đợi ngoại tuyến:', syncErr);
           enqueueOfflineDispatchSync(payload, isEditing ? editingContextCopy : null);
-        }
+          } finally {
+            dispatchSaving--;
+          }
       })();
     }
 
@@ -24038,6 +24122,7 @@ window.google.script = {
       try {
         await callSupabaseSingle_(`phat_hang?id=eq.${id}`, 'PATCH', { status: newStatus });
         const item = dispatchListCached.find(x => x.id === id);
+        tabEdited_('dispatch');
         if (item) item.status = newStatus;
         filterDailyDispatchTable();
       } catch (err) {
@@ -24163,6 +24248,7 @@ window.google.script = {
         }
 
         Swal.fire({ icon: 'success', title: 'Đã cập nhật!', timer: 1500, showConfirmButton: false });
+        tabEdited_('dispatch');
         filterDailyDispatchTable();
         if (typeof autoRefreshReconciliationIfActive_ === 'function') {
           autoRefreshReconciliationIfActive_();
@@ -24195,6 +24281,7 @@ window.google.script = {
       Swal.fire({ title: 'Đang xóa...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         await callSupabaseSingle_(`phat_hang?id=eq.${id}`, 'DELETE');
+        tabEdited_('dispatch');
         dispatchListCached = dispatchListCached.filter(x => x.id !== id);
         removeDispatchesFromLocalDB_([id]);
         Swal.fire({ icon: 'success', title: 'Đã xóa!', timer: 1500, showConfirmButton: false });
@@ -32117,7 +32204,7 @@ window.google.script = {
 
       // Nếu autoPickBest = true hoặc activeKey đang là tháng không có phiếu nào:
       // Tự động ưu tiên chọn THÁNG GẦN NHẤT CÓ PHIẾU KIỂM KÊ để người dùng thấy thông tin ngay!
-      if (autoPickBest || !activeKey || (!monthsMap[activeKey] && activeKey !== 'all' && activeKey !== 'custom')) {
+      if (autoPickBest || !activeKey) {
         if (availableMonths.length > 0) {
           if (monthsMap[currentKey]) {
             activeKey = currentKey;
@@ -32269,24 +32356,36 @@ window.google.script = {
       filterKiemKeTable();
     }
 
-    async function loadKiemKeTab() {
-      // 1. Nạp danh sách kho vào bộ lọc và form
-      populateKiemKeWarehouseDropdowns();
-
-      // 2. Nạp bảng giá sản phẩm trước
-      loadProductPrices();
-
-      // 3. Nạp dữ liệu phiếu kiểm kê từ Supabase / LocalDB
+    function loadKiemKeTab(reuse = false) {
       const tbody = document.getElementById('kiemke-vouchers-tbody');
-      if (tbody) {
-        tbody.innerHTML = '<tr><td colspan="10" class="text-center py-8 text-[#64748B] font-medium">Đang nạp danh sách phiếu tính tiền chênh lệch...</td></tr>';
-      }
-
-      await fetchKiemKeVouchersFromCloud_();
-
-      // 4. Tự động chọn tháng gần nhất CÓ PHIẾU KIỂM KÊ và lọc ngay ra thông tin ở trên
-      populateKiemKeMonthDropdown(null, true);
-      filterKiemKeTable();
+      if (!tabViews.has('kiemke')) populateKiemKeWarehouseDropdowns();
+      loadProductPrices();
+      const render = list => {
+        kiemKeVouchersList = list;
+        populateKiemKeMonthDropdown(window._currentKiemKeSelectedMonth, !window._currentKiemKeSelectedMonth);
+        filterKiemKeTable();
+      };
+      return syncTab_('kiemke', null, {
+        reuse,
+        restore() {
+          const local = readLocalKiemKe_();
+          if (!local.length) return false;
+          render(local);
+          return true;
+        },
+        loading() {
+          tbody.innerHTML = '<tr><td colspan="10" class="text-center py-8 text-slate-500">Đang tải danh sách phiếu…</td></tr>';
+        },
+        read: fetchKiemKeVouchersFromCloud_,
+        warning: result => result.unconfirmed ? 'Có thay đổi kiểm kê chưa đồng bộ.' : '',
+        render({list}) {
+          render(list);
+          saveKiemKeCacheLocally_();
+        },
+        failure() {
+          tbody.innerHTML = '<tr><td colspan="10" class="text-center py-8 text-rose-600">Chưa tải được danh sách phiếu.</td></tr>';
+        }
+      });
     }
 
     function getKiemKeStorageScope() {
@@ -32392,88 +32491,85 @@ window.google.script = {
       }
     }
 
-    async function fetchKiemKeVouchersFromCloud_() {
+    function readLocalKiemKe_() {
       const scope = getKiemKeStorageScope();
-      const isAdmin = (typeof isUserAdmin === 'function' && isUserAdmin());
-      const localKey = 'wh_kiemke_vouchers_' + scope;
-
-      // 1. Đọc từ localStorage theo đúng phạm vi tài khoản hiện tại
       try {
-        let cachedStr = localStorage.getItem(localKey);
-        if (!cachedStr && isAdmin) {
-          cachedStr = localStorage.getItem('wh_kiemke_vouchers');
+        const cached = LocalDB.cache?.['warehouse_kiemke_' + scope] ||
+          JSON.parse(localStorage.getItem('wh_kiemke_vouchers_' + scope) ||
+            (isUserAdmin() && getActiveWarehouseScope() === 'all' && localStorage.getItem('wh_kiemke_vouchers')) || '[]');
+        return Array.isArray(cached) ? cached.filter(isKiemKeInCurrentWarehouse) : [];
+      } catch (err) { return []; }
+    }
+
+    let kiemKeSaving = 0;
+    const unconfirmedKey = 'wh_kiemke_unconfirmed';
+    function pendingKiemKe_() {
+      try { return JSON.parse(localStorage.getItem(unconfirmedKey) || '[]'); }
+      catch (err) { return []; }
+    }
+
+    async function fetchKiemKeVouchersFromCloud_() {
+      if (kiemKeSaving) throw new Error('Đang lưu phiếu kiểm kê.');
+      if (!SUPABASE_CLOUD_URL || !SUPABASE_KEY) return {list: readLocalKiemKe_(), unconfirmed: true};
+      const scope = getKiemKeStorageScope();
+      const all = isUserAdmin() && getActiveWarehouseScope() === 'all';
+      const filter = all ? 'like.KK_*' : 'eq.KK_' + encodeURIComponent(scope.toUpperCase());
+      const url = SUPABASE_CLOUD_URL + '/rest/v1/warehouse_configs?warehouse=' + filter + '&select=warehouse,items_json';
+      const response = await fetch(url, {
+        cache: 'no-store', signal: AbortSignal.timeout?.(15000),
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+      });
+      if (!response.ok) throw new Error('Không tải được phiếu kiểm kê (' + response.status + ').');
+      const rows = await response.json();
+      const vouchers = new Map();
+      for (const row of rows) {
+        const list = typeof row.items_json === 'string' ? JSON.parse(row.items_json) : row.items_json;
+        if (!Array.isArray(list)) throw new Error('Dữ liệu kiểm kê không hợp lệ.');
+        for (const voucher of list) {
+          if (voucher?.id && isKiemKeInCurrentWarehouse(voucher)) vouchers.set(voucher.id, voucher);
         }
-        if (cachedStr) {
-          const cached = JSON.parse(cachedStr);
-          if (Array.isArray(cached)) {
-            kiemKeVouchersList = isAdmin ? cached : cached.filter(v => isKiemKeInCurrentWarehouse(v));
-          }
-        } else {
-          kiemKeVouchersList = [];
-        }
-      } catch (e) {
-        kiemKeVouchersList = [];
       }
-
-      // 2. Đọc từ LocalDB
-      if (typeof LocalDB !== 'undefined' && LocalDB.cache && LocalDB.cache['warehouse_kiemke_' + scope]) {
-        const cachedLdb = LocalDB.cache['warehouse_kiemke_' + scope];
-        if (Array.isArray(cachedLdb)) {
-          kiemKeVouchersList = isAdmin ? cachedLdb : cachedLdb.filter(v => isKiemKeInCurrentWarehouse(v));
+      // Chỉ giữ thay đổi chưa gửi được của từng phiếu, các phiếu khác vẫn cập nhật bình thường.
+      const pending = pendingKiemKe_().filter(item => all || item.scope === scope);
+      for (const item of pending) {
+        if (item.removed) vouchers.delete(item.id);
+        else {
+          const local = kiemKeVouchersList.find(v => v.id === item.id);
+          if (local) vouchers.set(item.id, local);
         }
       }
+      return {list: Array.from(vouchers.values()), unconfirmed: !!pending.length};
+    }
 
-      // 3. Đọc từ Supabase Cloud cấu hình warehouse_configs chuẩn
-      if (!SUPABASE_CLOUD_URL || !SUPABASE_KEY) return;
-
+    async function writeKiemKeScope_(url, payload, scope, id, removed = false) {
+      tabEdited_('kiemke');
+      const view = tabViews.get('kiemke');
+      kiemKeSaving++;
+      let saved = false;
       try {
-        let queryUrl = '';
-        if (isAdmin && (typeof getActiveWarehouseScope === 'function' ? getActiveWarehouseScope() : 'all') === 'all') {
-          // Admin xem tất cả kho: Tải tất cả các bản ghi kiểm kê (bắt đầu bằng KK_)
-          queryUrl = `${SUPABASE_CLOUD_URL}/rest/v1/warehouse_configs?warehouse=like.KK_*&select=*`;
-        } else {
-          // Thành viên kho: CHỈ tải bản ghi của chính tài khoản mình
-          queryUrl = `${SUPABASE_CLOUD_URL}/rest/v1/warehouse_configs?warehouse=eq.KK_${encodeURIComponent(scope.toUpperCase())}&select=*`;
-        }
-
-        const res = await fetch(queryUrl, {
-          method: 'GET',
+        const response = await fetch(url, {
+          method: 'POST',
           headers: {
-            'apikey': SUPABASE_KEY,
-            'Authorization': `Bearer ${SUPABASE_KEY}`
-          }
-        }).then(r => r.ok ? r.json() : []).catch(() => []);
-
-        if (Array.isArray(res) && res.length > 0) {
-          let allCloudVouchers = [];
-          res.forEach(row => {
-            if (row && row.items_json) {
-              try {
-                const list = JSON.parse(row.items_json);
-                if (Array.isArray(list)) allCloudVouchers.push(...list);
-              } catch(e) {}
-            }
-          });
-
-          if (!isAdmin) {
-            // Thành viên kho: Chỉ nhận các phiếu của chính mình
-            kiemKeVouchersList = allCloudVouchers.filter(v => isKiemKeInCurrentWarehouse(v));
-          } else {
-            // Admin: Hợp nhất danh sách
-            const vMap = new Map();
-            allCloudVouchers.forEach(v => {
-              if (v && v.id) vMap.set(v.id, v);
-            });
-            kiemKeVouchersList.forEach(v => {
-              if (v && v.id && !vMap.has(v.id)) vMap.set(v.id, v);
-            });
-            kiemKeVouchersList = Array.from(vMap.values());
-          }
-
-          saveKiemKeCacheLocally_();
+            'Content-Type': 'application/json', apikey: SUPABASE_KEY,
+            Authorization: 'Bearer ' + SUPABASE_KEY, Prefer: 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error('Máy chủ chưa xác nhận phiếu kiểm kê.');
+        saved = true;
+      } finally {
+        kiemKeSaving--;
+        if (view && view === tabViews.get('kiemke')) {
+          view.error = saved ? '' : 'Có thay đổi kiểm kê chưa đồng bộ.';
+          paintTabSync_();
         }
-      } catch (err) {
-        console.warn('Lỗi tải phiếu kiểm kê từ Supabase Cloud:', err);
+        try {
+          // Mỗi lần ghi thành công đã gửi toàn bộ phiếu thuộc kho này.
+          const pending = pendingKiemKe_().filter(item => item.scope !== scope || (!saved && item.id !== id));
+          if (!saved) pending.push({scope, id, removed});
+          if (pending.length) localStorage.setItem(unconfirmedKey, JSON.stringify(pending));
+          else localStorage.removeItem(unconfirmedKey);
+        } catch (err) { console.warn('Không lưu được trạng thái đồng bộ kiểm kê:', err); }
       }
     }
 
@@ -34556,6 +34652,7 @@ window.google.script = {
         saveKiemKeCacheLocally_();
 
         // 2. Đồng bộ lên Supabase Cloud theo đúng schema warehouse_configs (tránh lỗi 400 config_key)
+        let confirmed = false;
         try {
           if (SUPABASE_CLOUD_URL && SUPABASE_KEY) {
             const targetScope = voucherObj.warehouse_scope || scope;
@@ -34568,16 +34665,8 @@ window.google.script = {
               updated_at: nowIso
             };
             const url = `${SUPABASE_CLOUD_URL}/rest/v1/warehouse_configs?on_conflict=warehouse`;
-            await fetch(url, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
-                'Prefer': 'resolution=merge-duplicates'
-              },
-              body: JSON.stringify(payload)
-            }).catch(err => console.warn('Lỗi đồng bộ phiếu kiểm kê lên cloud:', err));
+            await writeKiemKeScope_(url, payload, targetScope, voucherObj.id);
+            confirmed = true;
           }
         } catch (cloudErr) {
           console.warn('Lỗi kết nối Supabase Cloud khi lưu phiếu kiểm kê:', cloudErr);
@@ -34597,8 +34686,8 @@ window.google.script = {
           printKiemKeVoucher(voucherObj);
         } else {
           Swal.fire({
-            icon: 'success',
-            title: 'Lưu phiếu kiểm kê thành công!',
+            icon: confirmed ? 'success' : 'warning',
+            title: confirmed ? 'Lưu phiếu kiểm kê thành công!' : 'Đã lưu trên máy, chưa đồng bộ lên đám mây',
             text: `Số phiếu: ${voucherCode} - Tổng tiền kiểm kê: ${formatCurrency(totalAmount)}`,
             timer: 1800,
             showConfirmButton: false
@@ -34661,6 +34750,7 @@ window.google.script = {
         kiemKeVouchersList = kiemKeVouchersList.filter(x => x.id !== voucherId);
         saveKiemKeCacheLocally_();
 
+        let confirmed = false;
         if (SUPABASE_CLOUD_URL && SUPABASE_KEY) {
           const remainingScopeVouchers = kiemKeVouchersList.filter(it => (it.warehouse_scope || '').toLowerCase() === targetScope.toLowerCase());
           const payload = {
@@ -34669,16 +34759,12 @@ window.google.script = {
             updated_at: new Date().toISOString()
           };
           const url = `${SUPABASE_CLOUD_URL}/rest/v1/warehouse_configs?on_conflict=warehouse`;
-          await fetch(url, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'apikey': SUPABASE_KEY,
-              'Authorization': `Bearer ${SUPABASE_KEY}`,
-              'Prefer': 'resolution=merge-duplicates'
-            },
-            body: JSON.stringify(payload)
-          }).catch(err => console.warn('Lỗi đồng bộ xóa phiếu kiểm kê lên cloud:', err));
+          try {
+            await writeKiemKeScope_(url, payload, targetScope, voucherId, true);
+            confirmed = true;
+          } catch (err) {
+            console.warn('Chưa đồng bộ thao tác xóa:', err);
+          }
         }
 
         if (typeof logUserAction === 'function') {
@@ -34686,8 +34772,8 @@ window.google.script = {
         }
 
         Swal.fire({
-          icon: 'success',
-          title: 'Đã xóa phiếu kiểm kê!',
+          icon: confirmed ? 'success' : 'warning',
+          title: confirmed ? 'Đã xóa phiếu kiểm kê!' : 'Đã xóa trên máy, chưa đồng bộ lên đám mây',
           timer: 1400,
           showConfirmButton: false
         });
@@ -35276,7 +35362,7 @@ window.google.script = {
 
 
         // ĐÃ SỬA: BẢNG BIẾN ĐỘNG TRONG NGÀY THU GỌN VỪA MẶT BẰNG MÀN HÌNH + HIỂN THỊ ĐỦ THÔNG TIN BAO GÓI
-    function loadDailyMovement(forcedDate) {
+    function loadDailyMovement(forcedDate, reuse = false) {
       let dateVal = forcedDate || document.getElementById('daily-filter-date').value;
       if (!dateVal) {
         dateVal = getLocalTodayISO();
@@ -35284,17 +35370,7 @@ window.google.script = {
       }
 
       const tbody = document.getElementById('daily-tbody');
-      tbody.innerHTML = '<tr><td colspan="10" class="text-center py-6 text-slate-400">Đang tổng hợp dữ liệu ngày ' + formatDateVN(dateVal) + '...</td></tr>';
-
-      const reqSeq = ++_dailyReqSeq;
-      const reqSession = _authSessionSeq;
-      const reqScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
-
-      google.script.run
-        .withSuccessHandler(function(data) {
-          if (reqSeq !== _dailyReqSeq || reqSession !== _authSessionSeq) return;
-          const curScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
-          if (reqScope !== curScope) return;
+      return syncTable_('daily', dateVal, tbody, 10, () => ClientBackend.getDailyMovement(dateVal), data => {
           dailyDataCached = data;
 
           const recentBox = document.getElementById('daily-recent-dates-box');
@@ -35353,14 +35429,7 @@ window.google.script = {
               </tr>
             `;
           }).join('');
-        })
-        .withFailureHandler(function(err) {
-          if (reqSeq !== _dailyReqSeq || reqSession !== _authSessionSeq) return;
-          const curScope = (typeof getActiveWarehouseScope === 'function') ? getActiveWarehouseScope() : 'all';
-          if (reqScope !== curScope) return;
-          tbody.innerHTML = `<tr><td colspan="10" class="text-center py-6 text-rose-500 font-semibold">Lỗi: ${err.message}</td></tr>`;
-        })
-        .getDailyMovement(dateVal);
+      }, reuse);
     }
 
     function viewDailyDetailModal(code) {
@@ -35414,12 +35483,8 @@ window.google.script = {
 
     // ================= 7. TAB NHẬT KÝ THAO TÁC =================
 
-    function loadTabAuditLogs() {
+    function loadTabAuditLogs(reuse = false) {
       const tbody = document.getElementById('audit-tbody');
-      if (tbody) {
-        tbody.innerHTML = '<tr><td colspan="11" class="text-center py-8 text-slate-600 font-medium"><i class="bi bi-arrow-repeat inline-block animate-spin mr-1.5 text-[#0F766E]"></i>Đang tải nhật ký từ máy chủ...</td></tr>';
-      }
-
       const params = {
         keyword: (document.getElementById('audit-keyword').value || '').trim(),
         action: document.getElementById('audit-action-filter').value,
@@ -35428,20 +35493,10 @@ window.google.script = {
         toDate: document.getElementById('audit-to-date').value
       };
 
-      google.script.run
-        .withSuccessHandler(function(logs) {
+      return syncTable_('history', params, tbody, 11, () => ClientBackend.getAllVoucherAuditLogs(params), logs => {
           auditLogsCached = logs || [];
           renderAuditTable(auditLogsCached);
-        })
-        .withFailureHandler(function(err) {
-          if (tbody) {
-            tbody.innerHTML = `<tr><td colspan="11" class="text-center py-8 text-rose-600 font-bold">
-              <i class="bi bi-exclamation-triangle mr-1"></i> Lỗi tải dữ liệu: ${err.message}<br>
-              <button type="button" onclick="loadTabAuditLogs()" class="pd-btn pd-btn-primary mt-2">Thử lại</button>
-            </td></tr>`;
-          }
-        })
-        .getAllVoucherAuditLogs(params);
+      }, reuse);
     }
 
     function renderAuditTable(logs) {
@@ -35745,6 +35800,7 @@ window.google.script = {
                   html: `Đã nạp mới <b>${productsList.length} sản phẩm</b> vào hệ thống.` + 
                         (skippedExistingCount > 0 ? `<br><span class="text-xs text-slate-500 italic mt-1 block">Đã bỏ qua ${skippedExistingCount} sản phẩm do đã có sẵn trên hệ thống.</span>` : '')
                 });
+                invalidateVoucherViews_();
                 loadInventory();
               } else {
                 Swal.fire('Lỗi', res.message, 'error');
