@@ -2851,6 +2851,141 @@
     }
   }
 
+  /* Nhập nhanh dùng chung cho nhập, xuất, nhập trả, phát hàng và kiểm kê. */
+  .qe-panel { min-width: 0; container-type: inline-size; }
+  .qe-panel [hidden], .qe-pop[hidden] { display: none !important; }
+  .qe-head, .qe-list { background: var(--surface-paper); border: 1px solid var(--line-default); border-radius: 12px; overflow: hidden; }
+  .qe-head { margin-bottom: 14px; box-shadow: 0 2px 5px #19365306; }
+  .qe-toolbar, .qe-list-head, .qe-help, .qe-help > div, .qe-guide, .qe-title {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+  .qe-toolbar, .qe-list-head, .qe-help { justify-content: space-between; }
+  .qe-toolbar, .qe-list-head { padding: 12px 18px; }
+  .qe-toolbar { padding-bottom: 0; }
+  .qe-toolbar .pd-btn { height: 36px; min-height: 36px; font-size: 13px; }
+  .qe-title { margin: 0; font-size: 15px; font-weight: 630; letter-spacing: -.015em; color: var(--text-heading); }
+  .qe-entry { padding: 14px 18px 13px; }
+  .qe-grid { display: grid; gap: 14px; align-items: end; grid-template-columns: minmax(220px, 2fr) minmax(140px, .8fr) minmax(170px, 1.15fr) auto; }
+  .qe-typed .qe-grid { grid-template-columns: minmax(220px, 2fr) minmax(142px, .78fr) minmax(130px, .75fr) minmax(164px, 1fr) auto; }
+  .qe-dispatch .qe-grid { grid-template-columns: minmax(220px, 1fr) minmax(160px, .36fr) auto; }
+  .qe-grid > div, .qe-panel .pd-actions { min-width: 0; }
+  .qe-entry label { display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 580; line-height: 20px; margin: 0 0 6px; color: var(--text-body); }
+  .qe-grid small, .qe-tip { color: var(--text-muted); font-size: 12px; font-weight: 430; }
+  .qe-panel kbd { display:inline-flex; align-items:center; justify-content:center; height: 20px; min-width: 20px; padding: 0 5px; font: 550 11px var(--font-ui); background: var(--surface-subtle); border: 1px solid var(--line-default); border-radius: 5px; color: var(--text-secondary); }
+  .qe-control {
+    display: flex; align-items: center; min-width: 0; height: 42px; padding: 0 11px; gap: 8px; background: #fff;
+    border: 1px solid var(--line-control); border-radius: 8px; color: var(--text-muted); transition: border-color .15s, box-shadow .15s;
+  }
+  .qe-control:focus-within { border-color: var(--jade-deep); box-shadow: 0 0 0 3px #0a8a791a; }
+  .qe-control:focus-within > i, .qe-control button:hover { color: var(--jade-deep); }
+  .qe-control:has([aria-invalid="true"]) { border-color: #c63b56; box-shadow: 0 0 0 3px #c63b5610; }
+  #main-wrapper main .qe-entry .qe-control :is(input, select) {
+    flex: 1; min-width: 0; width: 100%; height: 100%; padding: 0 !important; outline: none !important; border: 0 !important;
+    background: transparent; box-shadow: none !important; font: 480 14px/1.4 var(--font-ui); color: var(--text-heading); text-overflow: ellipsis;
+  }
+  #main-wrapper main .qe-entry .qe-control input[id$="-qty"] { font-weight: 610; font-variant-numeric: tabular-nums; }
+  #main-wrapper main .qe-entry .qe-control input::placeholder { font-size: 14px; font-style: normal; font-weight: 420; color: #778599; }
+  .qe-control > span { font-size: 13px; }
+  .qe-control button { font-size: 12px; width: 24px; height: 28px; }
+  #main-wrapper .qe-entry .qe-add { height: 42px; border-radius: 8px; padding: 0 16px; font-size: 14px; font-weight: 590; white-space: nowrap; }
+  .qe-add kbd { background: #ffffff18; border-color: #ffffff45; color: #fff; }
+  .qe-help { margin-top: 10px; font-size: 12.5px; min-height: 21px; color: var(--text-muted); }
+  .qe-help i { color: var(--jade-deep); }
+  .qe-help .qe-error, .qe-help .qe-error i { color: var(--sem-danger-text); }
+  .qe-guide { margin-left: auto; gap: 5px; }
+  .qe-guide kbd:last-child { margin-left: 6px; }
+  .qe-help button, .qe-undo { color: var(--jade-deep); font-size: 13px; font-weight: 550; }
+  .qe-help button:hover, .qe-undo:enabled:hover { text-decoration: underline; }
+  .qe-undo { display: inline-flex; gap: 6px; align-items: center; padding: 4px; }
+  .qe-undo:disabled { color: var(--text-muted); opacity: .58; cursor: default; }
+  .qe-list-head { border-bottom: 1px solid var(--line-default); }
+  .qe-list-head .pd-actions { gap: 16px; }
+  .qe-empty { padding: 28px 12px; text-align: center; color: var(--text-muted); font-size: 14px; }
+  .qe-empty i { margin-right: 6px; color: var(--jade-deep); }
+  @media screen {
+    .qe-list > .overflow-x-auto { max-height: clamp(240px, 44vh, 560px); overflow-y: auto; }
+    .qe-dispatch .qe-list > .overflow-x-auto { max-height: 300px; }
+    .qe-list table { position: relative; }
+    .qe-list table th { position: sticky; top: 0; }
+    .qe-list td:nth-child(2) input { text-overflow: ellipsis; }
+    .qe-list td select { max-width: 135px; font-size: 13px !important; }
+    .qe-list td input:is(.row-note,[id*="_note_"]) { text-overflow: ellipsis; min-width: 104px; }
+    .qe-entry .qe-control > span { white-space: nowrap; }
+    .qe-entry .qe-control:focus-within > input { text-overflow: clip; }
+    .qe-list .row-kk-positive input.row-actual-qty { color: #116545; }
+    .qe-list .row-kk-negative input.row-actual-qty { color: #ac2746; }
+  }
+  .qe-totals { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:flex-end; gap:12px; padding:13px 18px; background:var(--surface-subtle); font-size:13px; color:var(--text-secondary); }
+  .qe-totals strong { color:var(--text-heading); font-size:15px; font-weight:620; font-variant-numeric:tabular-nums; }
+  .qe-list table td :is(input,select) { scroll-margin-block: 90px 150px; }
+  .qe-entry input { scroll-margin-block: 100px 170px; }
+  .qe-pop { position: fixed; z-index: 990; font: 450 14px/1.45 var(--font-ui); color: var(--text-body); background: white; border: 1px solid var(--line-default); border-radius: 10px; box-shadow: 0 10px 32px #0f2e4526; overflow: auto; overscroll-behavior: contain; padding: 5px; }
+  .qe-options [role="option"], .qe-menu button, .qe-options p { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: 6px; width: 100%; text-align: left; }
+  .qe-options [role="option"] { cursor: pointer; }
+  .qe-options [aria-selected="true"], .qe-menu button:enabled:focus { background: #e6f6f2; }
+  .qe-options [role="option"]:hover, .qe-menu button:enabled:hover { background: #f0f6f9; }
+  .qe-options b { font-weight: 630; flex: 0 0 115px; color: var(--jade-deep); }
+  .qe-options :is(b, span) { overflow-wrap: anywhere; }
+  .qe-menu small, .qe-options small { margin-left: auto; color: var(--text-muted); }
+  .qe-menu button:disabled { opacity: .4; cursor: default; }
+  .qe-menu [data-action="delete"] { color: var(--sem-danger-text); border-top: 1px solid var(--line-subtle); }
+  .qe-status { display: inline-block; border-radius: 6px; padding: 2px 9px; font-size: 12px; font-weight: 580; background: #f0f3f7; color: #50627a; }
+  .row-kk-positive .qe-status { background: #def6ec; color: #116545; }
+  .row-kk-negative .qe-status { background: #ffe9ed; color: #a52644; }
+
+  @media screen {
+    #main-wrapper main .qe-list table { width: 100%; }
+    #main-wrapper main .qe-list table th:last-child { min-width: 68px; width: 72px; }
+    #main-wrapper main .qe-list table td:not([colspan]) { padding: 6px 8px; height: 46px; font-variant-numeric: tabular-nums; }
+    #main-wrapper main .qe-list tbody td:first-child { color: var(--text-muted); font-weight: 480; }
+    #main-wrapper main .qe-list tbody td:nth-child(3) { min-width: 195px; white-space: normal !important; }
+    #main-wrapper main .qe-list tbody tr:not(.row-error-highlight) td:nth-child(3) :is(span, .row-name-display) { font-size: 14px; font-weight: 500; line-height: 20px; }
+    #main-wrapper main .qe-list tbody td:nth-child(2) { min-width: 140px; }
+    #main-wrapper main .qe-list tbody td:nth-child(4) span { font-size: 13px; background: transparent; color: var(--text-secondary); }
+    #main-wrapper main .qe-list table td :is(input:not([type="hidden"]),select) {
+      font: 480 14px/1.4 var(--font-ui); min-width: 0; padding: 0 7px; font-variant-numeric: tabular-nums;
+      border: 1px solid transparent; border-radius: 6px; box-shadow: none;
+    }
+    #main-wrapper main .qe-list table td input:not([type="hidden"]) { background: transparent; width: 100%; }
+    #main-wrapper main .qe-list table td input[id*="_code_"] { color: var(--jade-deep); text-align: left; font-weight: 600; padding-left: 0; }
+    #main-wrapper main .qe-list table td input[id*="_qty_"] { text-align: right; font-weight: 620; min-width: 88px; }
+    #main-wrapper main .qe-list table td select { cursor: pointer; font-size: 12px; font-weight: 570; }
+    #main-wrapper main .qe-list table td input::placeholder { font-style: normal; font-size: 13px; }
+    #main-wrapper main .qe-list table td input:not([type="hidden"]):is(:hover,:focus) { background: #fff; border-color: var(--line-control); }
+    #main-wrapper main .qe-list table td input:not([type="hidden"]):focus { outline: 2px solid var(--jade-deep) !important; outline-offset: 0; }
+    #main-wrapper main .qe-list table td .qe-more { width: 32px; height: 30px; font-size: 17px; color: var(--text-secondary); }
+    .qe-more:is(:hover,:focus-visible,[aria-expanded="true"]) { color: var(--jade-deep); background: #e9f6f4; }
+    #kiemke-items-table tbody tr:is(.row-kk-negative, .row-kk-positive):not(.row-kk-error) { background: white !important; }
+    #kiemke-items-table tbody tr:is(.row-kk-negative, .row-kk-positive):not(.row-kk-error):hover { background: var(--surface-subtle) !important; }
+    #kiemke-items-table tbody tr.row-kk-negative :is(.row-actual-qty, .row-diff-amount) { color: #ac2746; font-weight: 620; }
+    #kiemke-items-table tbody tr.row-kk-positive :is(.row-actual-qty, .row-diff-amount) { color: #116545; font-weight: 620; }
+    .qe-list tr[data-qe-target] { box-shadow: inset 3px 0 var(--jade-deep); }
+    .qe-list tr[data-qe-target="edit"] td { background: #ecf9f7; }
+    body.compact-mode #main-wrapper main .qe-list tbody td:not([colspan]) { height: 30px; }
+    body.compact-mode #main-wrapper main .qe-list tbody td :is(.qe-more,input,select) { height: 24px; }
+  }
+  @container (max-width: 940px) {
+    .qe-typed .qe-grid { grid-template-columns: minmax(150px,1fr) 146px 146px; }
+    .qe-typed .qe-note { grid-column: span 2; }
+    .qe-tip, .qe-help .qe-guide { display: none; }
+  }
+  @container (max-width: 790px) {
+    .qe-panel:not(.qe-typed) .qe-grid { grid-template-columns: minmax(0,1fr) 158px; }
+    .qe-dispatch .qe-add { grid-column: 1 / -1; }
+    .qe-typed .qe-grid { grid-template-columns: minmax(0,1fr) 150px; }
+    .qe-typed .qe-note { grid-column: auto; }
+  }
+  @container (max-width: 560px) {
+    .qe-panel .qe-entry .qe-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .qe-grid .qe-search, .qe-grid .qe-note, .qe-grid .qe-add, .qe-panel:not(.qe-typed) .qe-grid > div { grid-column: 1 / -1; }
+    .qe-entry, .qe-list-head, .qe-toolbar { padding-inline: 12px; }
+    .qe-panel .pd-actions { gap: 6px; flex-wrap: wrap; }
+    .qe-toolbar .pd-btn { padding-inline: 8px; }
+  }
+  @container (max-width: 340px) {
+    .qe-grid > div { grid-column: 1 / -1; }
+  }
+
   /* Respect Reduced Motion globally */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -3723,20 +3858,20 @@
               </div>
             </div>
 
-            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
-              <div class="pd-subhead no-print">
+            <div class="qe-panel qe-voucher qe-typed">
+              <div class="qe-head no-print">
+                <div class="qe-toolbar">
                 <div class="flex items-center space-x-3">
                   <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" id="barcode-mode-toggle" class="sr-only peer">
+                    <input type="checkbox" aria-label="Quét mã vạch, số lượng 1" id="barcode-mode-toggle" class="sr-only peer">
                     <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
                   </label>
-                  <span class="font-bold text-slate-700 flex items-center space-x-1.5">
-                    <i class="bi bi-upc-scan text-sm text-blue-600"></i>
+                  <span class="font-medium text-slate-700 flex items-center space-x-1.5">
+                    <i class="bi bi-upc-scan text-sm text-teal-700"></i>
                     <span>Quét mã vạch (SL = 1)</span>
                   </span>
                 </div>
-
-                <div class="pd-actions">
+                  <div class="pd-actions">
                   <input type="file" id="voucher-excel-file" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleVoucherExcelUpload(event)">
                   <button type="button" onclick="downloadVoucherTemplate()" class="pd-btn pd-btn-secondary">
                     <i class="bi bi-file-earmark-arrow-down"></i>
@@ -3748,39 +3883,40 @@
                   </button>
                   <button type="button" onclick="openQuickPasteModal()" class="pd-btn pd-btn-secondary">
                     <i class="bi bi-clipboard-data"></i>
-                    <span>Dán mã và số lượng</span>
+                    <span>Dán từ Excel</span>
                   </button>
-                  <button type="button" onclick="addRowToVoucher(null, true)" class="pd-btn pd-btn-primary">
-                    <i class="bi bi-plus-lg"></i>
-                    <span>Thêm dòng (F2)</span>
-                  </button>
+                  </div>
                 </div>
+                <div class="qe-entry" role="group" aria-label="Nhập nhanh mặt hàng"></div>
               </div>
-
+              <div class="qe-list">
+                <div class="qe-list-head">
+                  <h3 class="qe-title">Mặt hàng đã nhập <span class="pd-count qe-count">0 dòng</span></h3>
+                  <div class="pd-actions no-print">
+                    <span class="qe-tip">Nhấp vào số lượng để sửa trực tiếp</span>
+                    <button type="button" class="qe-undo" disabled><i class="bi bi-arrow-counterclockwise"></i>Hoàn tác</button>
+                  </div>
+                </div>
               <div class="overflow-x-auto w-full">
                 <table class="min-w-full divide-y divide-[#E2E8F0]">
                   <thead class="sticky top-0 z-20">
                     <tr>
                       <th class="px-2 py-2 text-center w-11 col-center">STT</th>
-                      <th class="px-2 py-2 text-left w-36">Mã hàng <span class="text-[#AD2344]">*</span></th>
+                      <th class="px-2 py-2 text-left w-36">Mã hàng</th>
                       <th class="px-2.5 py-2 text-left min-w-[180px] col-item-name">Tên mặt hàng</th>
                       <th class="px-2 py-2 text-center w-14 col-center">ĐVT</th>
                       <th class="px-2 py-2 text-center w-32 col-center">Phân loại</th>
-                      <th class="px-2 py-2 text-right w-20 col-num">Tồn kho</th>
-                      <th class="px-2 py-2 text-right w-28 col-num">Số lượng <span class="text-[#AD2344]">*</span></th>
-                      <th class="px-2 py-2 text-left min-w-[120px]">Ghi chú dòng</th>
+                      <th class="px-2 py-2 text-right w-28 col-num">Tồn theo loại</th>
+                      <th class="px-2 py-2 text-right w-28 col-num">Số lượng</th>
+                      <th class="px-2 py-2 text-left min-w-[120px]">Ghi chú</th>
                       <th class="px-2 py-2 text-center w-24 no-print">Thao tác</th>
                     </tr>
                   </thead>
                   <tbody id="voucher-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
                 </table>
               </div>
-
-              <div class="p-2.5 bg-slate-50/40 border-t border-slate-100 no-print">
-                <button type="button" onclick="addRowToVoucher(null, true)" class="pd-add-row">
-                  <i class="bi bi-plus-circle text-blue-600"></i>
-                  <span>Thêm dòng mặt hàng mới (F2)</span>
-                </button>
+                <div class="qe-empty no-print"><i class="bi bi-inbox"></i> Chưa có mặt hàng. Nhấn <kbd>F2</kbd> để nhập hoặc dán danh sách từ Excel.</div>
+                <div id="qe-voucher-totals" class="qe-totals" hidden>Tổng số lượng <strong></strong></div>
               </div>
             </div>
           </div>
@@ -3893,42 +4029,46 @@
               </div>
             </div>
 
-            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
-              <div class="pd-subhead no-print">
-                <span class="font-semibold text-purple-900 tracking-wide flex items-center space-x-1.5">
-                  <i class="bi bi-card-list text-teal-700"></i>
-                  <span>Danh sách mặt hàng trả lại</span>
-                </span>
-                <button type="button" onclick="addNhapTraRow(null, true)" class="pd-btn pd-btn-primary">
-                  <i class="bi bi-plus-lg"></i>
-                  <span>Thêm dòng (F2)</span>
-                </button>
+            <div class="qe-panel qe-nhaptra qe-typed">
+              <div class="qe-head no-print">
+                <div class="qe-toolbar">
+                  <h3 class="qe-title">Nhập hàng trả lại</h3>
+                  <div class="pd-actions">
+                    <button type="button" onclick="openQuickPasteModal('nhaptra')" class="pd-btn pd-btn-secondary">
+                      <i class="bi bi-clipboard-data"></i> Dán từ Excel
+                    </button>
+                  </div>
+                </div>
+                <div class="qe-entry" role="group" aria-label="Nhập nhanh mặt hàng"></div>
               </div>
-
+              <div class="qe-list">
+                <div class="qe-list-head">
+                  <h3 class="qe-title">Mặt hàng đã nhập <span class="pd-count qe-count">0 dòng</span></h3>
+                  <div class="pd-actions no-print">
+                    <span class="qe-tip">Nhấp vào số lượng để sửa trực tiếp</span>
+                    <button type="button" class="qe-undo" disabled><i class="bi bi-arrow-counterclockwise"></i>Hoàn tác</button>
+                  </div>
+                </div>
               <div class="overflow-x-auto w-full">
                 <table class="min-w-full divide-y divide-slate-200 text-xs">
                   <thead class="bg-slate-100/90 text-slate-600 font-bold text-[11px] sticky top-0 z-10 border-b border-slate-200">
                     <tr>
                       <th class="px-3.5 py-2.5 text-center w-12 col-center">STT</th>
-                      <th class="px-3.5 py-2.5 text-left w-44">Mã hàng <span class="text-rose-500">*</span></th>
-                      <th class="px-3.5 py-2.5 text-left min-w-[300px] col-item-name">Tên mặt hàng</th>
+                      <th class="px-3.5 py-2.5 text-left w-44">Mã hàng</th>
+                      <th class="px-3.5 py-2.5 text-left min-w-[200px] col-item-name">Tên mặt hàng</th>
                       <th class="px-3.5 py-2.5 text-center w-20 col-center">ĐVT</th>
-                      <th class="px-3.5 py-2.5 text-center w-36 col-center">Phân loại hàng</th>
-                      <th class="px-3.5 py-2.5 text-right w-28 col-num">Tồn hiện tại</th>
-                      <th class="px-3.5 py-2.5 text-right w-40 text-purple-800 font-bold col-num font-mono">SL Nhập trả <span class="text-rose-500">*</span></th>
-                      <th class="px-3.5 py-2.5 text-left min-w-[160px]">Lý do / Ghi chú dòng</th>
+                      <th class="px-3.5 py-2.5 text-center w-36 col-center">Phân loại</th>
+                      <th class="px-3.5 py-2.5 text-right w-28 col-num">Tồn theo loại</th>
+                      <th class="px-3.5 py-2.5 text-right w-32 col-num font-mono">Số lượng trả</th>
+                      <th class="px-3.5 py-2.5 text-left min-w-[160px]">Lý do trả</th>
                       <th class="px-2 py-2.5 text-center w-28 no-print">Thao tác</th>
                     </tr>
                   </thead>
                   <tbody id="nhaptra-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
                 </table>
               </div>
-
-              <div class="p-2.5 bg-slate-50/40 border-t border-slate-100 no-print">
-                <button type="button" onclick="addNhapTraRow(null, true)" class="pd-add-row">
-                  <i class="bi bi-plus-circle text-purple-600"></i>
-                  <span>Thêm dòng hàng trả mới (F2)</span>
-                </button>
+                <div class="qe-empty no-print"><i class="bi bi-inbox"></i> Chưa có mặt hàng. Nhấn <kbd>F2</kbd> để nhập hoặc dán danh sách từ Excel.</div>
+                <div id="qe-nhaptra-totals" class="qe-totals" hidden>Tổng số lượng <strong></strong></div>
               </div>
             </div>
 
@@ -4446,22 +4586,11 @@
             <!-- ======================================================== -->
             <!-- PHẦN 2: MẶT HÀNG BỔ SUNG KHÁC (NGOÀI BẢNG NHẬP NHANH) -->
             <!-- ======================================================== -->
-            <div class="space-y-2 pt-3 border-t-2 border-dashed border-slate-200">
-              <div class="pd-row">
-                <div class="flex items-center space-x-2">
-                  <div class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs">
-                    <i class="bi bi-plus-circle"></i>
-                  </div>
-                  <div>
-                    <h3 class="text-xs font-semibold text-slate-800 tracking-wide flex items-center space-x-1.5">
-                      <span>Mặt hàng bổ sung</span>
-                      <span class="text-[10px] text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200 font-mono font-bold" id="dispatch-form-row-badge">0 dòng</span>
-                    </h3>
-                    <p class="text-[11px] text-slate-500">Nhập các mặt hàng ngoài danh sách chọn nhanh.</p>
-                  </div>
-                </div>
-
-                <div class="pd-actions">
+            <div class="qe-panel qe-dispatch">
+              <div class="qe-head no-print">
+                <div class="qe-toolbar">
+                  <h3 class="qe-title">Mặt hàng bổ sung</h3>
+                  <div class="pd-actions">
                   <input type="file" id="dispatch-excel-file" accept=".xlsx,.xls,.csv" onchange="handleDispatchExcelUpload(event)" class="hidden">
                   <button type="button" onclick="downloadDispatchTemplate()" class="pd-btn pd-btn-secondary" title="Tải file Excel mẫu để phát hàng">
                     <i class="bi bi-file-earmark-arrow-down"></i>
@@ -4473,25 +4602,29 @@
                   </button>
                   <button type="button" onclick="openDispatchQuickPasteModal()" class="pd-btn pd-btn-secondary" title="Dán trực tiếp 2 cột Mã hàng - Số lượng từ Excel/Sheets">
                     <i class="bi bi-clipboard-data"></i>
-                    <span>Dán mã và số lượng</span>
+                    <span>Dán từ Excel</span>
                   </button>
-                  <button type="button" onclick="addDispatchFormRow(null, true)" class="pd-btn pd-btn-primary" title="Thêm dòng sản phẩm mới (Phím tắt: F2)">
-                    <i class="bi bi-plus-circle-fill text-sm"></i>
-                    <span>Thêm sản phẩm (F2)</span>
-                  </button>
+                  </div>
                 </div>
+                <div class="qe-entry" role="group" aria-label="Nhập nhanh mặt hàng"></div>
               </div>
-
-              <!-- Bảng mặt hàng bổ sung thủ công -->
-              <div class="border border-slate-200 rounded-xl overflow-x-auto max-h-[300px] custom-scroll shadow-2xs bg-white">
+              <div class="qe-list">
+                <div class="qe-list-head">
+                  <h3 class="qe-title">Mặt hàng đã bổ sung <span id="dispatch-form-row-badge" class="pd-count qe-count">0 dòng</span></h3>
+                  <div class="pd-actions no-print">
+                    <span class="qe-tip">Nhấp vào số lượng để sửa trực tiếp</span>
+                    <button type="button" class="qe-undo" disabled><i class="bi bi-arrow-counterclockwise"></i>Hoàn tác</button>
+                  </div>
+                </div>
+              <div class="overflow-x-auto max-h-[300px] custom-scroll">
                 <table class="min-w-full divide-y divide-slate-200 text-xs">
                   <thead class="bg-slate-50 text-slate-700 font-bold text-[11px] sticky top-0 z-10 tracking-wider border-b border-slate-200">
                     <tr>
                       <th class="px-3 py-2.5 text-center w-12 col-center">STT</th>
-                      <th class="px-3 py-2.5 text-left w-52 font-mono">Mã sản phẩm (Kho) <span class="text-rose-500">*</span></th>
-                      <th class="px-3 py-2.5 text-left col-item-name">Tên mặt hàng phát</th>
+                      <th class="px-3 py-2.5 text-left w-52 font-mono">Mã hàng</th>
+                      <th class="px-3 py-2.5 text-left col-item-name">Tên mặt hàng</th>
                       <th class="px-3 py-2.5 text-center w-20 col-center">ĐVT</th>
-                      <th class="px-3 py-2.5 text-right w-36 col-num font-mono text-slate-700">Số lượng phát <span class="text-rose-500">*</span></th>
+                      <th class="px-3 py-2.5 text-right w-36 col-num font-mono text-slate-700">Số lượng phát</th>
                       <th class="px-2 py-2.5 text-center w-28 no-print">Thao tác</th>
                     </tr>
                   </thead>
@@ -4499,11 +4632,8 @@
                   </tbody>
                 </table>
               </div>
-              <div class="pt-1">
-                <button type="button" onclick="addDispatchFormRow(null, true)" class="pd-add-row" title="Thêm dòng sản phẩm mới (Phím tắt: F2)">
-                  <i class="bi bi-plus-circle-fill text-teal-600 text-sm"></i>
-                  <span>Thêm sản phẩm (F2)</span>
-                </button>
+                <div class="qe-empty no-print"><i class="bi bi-inbox"></i> Chưa có mặt hàng. Nhấn <kbd>F2</kbd> để nhập hoặc dán danh sách từ Excel.</div>
+                <div id="qe-dispatch-totals" class="qe-totals" hidden>Tổng hàng bổ sung <strong></strong></div>
               </div>
             </div>
 
@@ -4775,62 +4905,55 @@
             </div>
 
             <!-- CARD 2: BẢNG DANH SÁCH MẶT HÀNG KIỂM KÊ -->
-            <div class="pd-card overflow-hidden w-full">
-              <div class="pd-subhead no-print">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-[14px] font-semibold text-[#0F766E]">Danh sách mặt hàng kiểm kê</span>
-                  <span id="kiemke-count-total-pill" class="px-2 py-0.5 rounded-md text-[12px] font-semibold num-tabular bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4]">0 dòng</span>
-                  <span id="kiemke-count-pos-pill" class="hidden px-2 py-0.5 rounded-md text-[12px] font-semibold num-tabular bg-[#E7F5EA] text-[#176538] border border-[#B8DFC2]">+0 thừa</span>
-                  <span id="kiemke-count-neg-pill" class="hidden px-2 py-0.5 rounded-md text-[12px] font-semibold num-tabular bg-[#FCEBF0] text-[#AD2344] border border-[#E3B4C0]">−0 thiếu</span>
+            <div class="qe-panel qe-kiemke">
+              <div class="qe-head no-print">
+                <div class="qe-toolbar">
+                  <h3 class="qe-title">Nhập chênh lệch kiểm kê</h3>
+                  <div class="pd-actions">
                   <button type="button" onclick="clearKiemKeRows()" class="h-8 px-2.5 bg-transparent hover:bg-[#FCEBF0] hover:text-[#AD2344] text-[#64748B] rounded-md text-[12.5px] font-medium transition-colors flex items-center gap-1 cursor-pointer ml-1" title="Xóa toàn bộ các dòng kiểm kê trong bảng">
                     <i class="bi bi-trash3"></i>
-                    <span>Xóa trắng</span>
+                    <span>Xóa tất cả</span>
                   </button>
-                </div>
-
-                <div class="pd-actions">
-                  <button type="button" onclick="openPasteKiemKeModal()" class="pd-btn pd-btn-secondary" title="Dán nhanh danh sách Mã và SL thực tế từ Excel hoặc bản kiểm đếm">
+                  <button type="button" onclick="openPasteKiemKeModal()" class="pd-btn pd-btn-secondary" title="Dán nhanh danh sách Mã và SL chênh lệch từ Excel hoặc bản kiểm đếm">
                     <i class="bi bi-clipboard-data text-[#475569]"></i>
-                    <span>Dán mã và số lượng</span>
+                    <span>Dán từ Excel</span>
                   </button>
-                  <button type="button" onclick="addKiemKeRow(null, true)" class="pd-btn pd-btn-primary">
-                    <i class="bi bi-plus-lg"></i>
-                    <span>Thêm sản phẩm (F2)</span>
-                  </button>
+                  </div>
                 </div>
+                <div class="qe-entry" role="group" aria-label="Nhập nhanh mặt hàng"></div>
               </div>
-
+              <div class="qe-list">
+                <div class="qe-list-head">
+                  <h3 class="qe-title">Mặt hàng đã nhập <span id="kiemke-count-total-pill" class="pd-count qe-count">0 dòng</span>
+                  <span id="kiemke-count-pos-pill" class="hidden px-2 py-0.5 rounded-md text-[12px] font-semibold num-tabular bg-[#E7F5EA] text-[#176538] border border-[#B8DFC2]">+0 thừa</span>
+                  <span id="kiemke-count-neg-pill" class="hidden px-2 py-0.5 rounded-md text-[12px] font-semibold num-tabular bg-[#FCEBF0] text-[#AD2344] border border-[#E3B4C0]">−0 thiếu</span></h3>
+                  <div class="pd-actions no-print">
+                    <span class="qe-tip">Nhấp vào số lượng để sửa trực tiếp</span>
+                    <button type="button" class="qe-undo" disabled><i class="bi bi-arrow-counterclockwise"></i>Hoàn tác</button>
+                  </div>
+                </div>
               <div class="overflow-x-auto max-h-[560px] custom-scroll w-full">
                 <table id="kiemke-items-table" class="min-w-full divide-y divide-[#E2E8F0]">
                   <thead class="sticky top-0 z-20">
                     <tr>
                       <th class="text-center w-10 min-w-[40px]">STT</th>
-                      <th class="text-left w-32 min-w-[116px]">Mã SP <span class="text-[#AD2344]">*</span></th>
+                      <th class="text-left w-32 min-w-[116px]">Mã hàng</th>
                       <th class="kk-col-name text-left min-w-[240px]">Tên mặt hàng / Quy cách</th>
                       <th class="text-center w-14 min-w-[52px]">ĐVT</th>
-                      <th class="text-right w-[132px] min-w-[120px]">SL thực tế <span class="text-[#AD2344]">*</span></th>
+                      <th class="text-right w-[132px] min-w-[120px]">SL chênh lệch</th>
                       <th class="text-right w-24 min-w-[92px]">Đơn giá</th>
                       <th class="text-right w-28 min-w-[108px]">Thành tiền</th>
+                      <th class="text-center w-24">Kết quả</th>
                       <th class="text-left w-32 min-w-[116px]">Ghi chú</th>
-                      <th class="text-center w-[124px] min-w-[124px] no-print">Thao tác</th>
+                      <th class="text-center w-16 no-print">Thao tác</th>
                     </tr>
                   </thead>
                   <tbody id="kiemke-items-tbody" class="divide-y divide-[#E2E8F0] bg-white">
-                    <tr>
-                      <td colspan="9" class="text-center py-12 text-[#64748B]">
-                        <i class="bi bi-clipboard2-plus text-3xl block mb-2 text-[#73817C]"></i>
-                        <span>Bảng kiểm kê đang trống. Bấm <b>"Thêm sản phẩm (F2)"</b> hoặc <b>"Dán nhanh (Mã - SL)"</b> để bắt đầu.</span>
-                      </td>
-                    </tr>
+
                   </tbody>
                 </table>
               </div>
-
-              <div class="p-2.5 bg-[#F8FAFC] border-t border-[#E2E8F0] no-print">
-                <button type="button" onclick="addKiemKeRow(null, true)" class="pd-add-row">
-                  <i class="bi bi-plus-circle"></i>
-                  <span>Thêm dòng kiểm kê mới (F2)</span>
-                </button>
+                <div class="qe-empty no-print"><i class="bi bi-inbox"></i> Chưa có mặt hàng. Nhấn <kbd>F2</kbd> để nhập hoặc dán danh sách từ Excel.</div>
               </div>
             </div>
 
@@ -6381,7 +6504,7 @@
           <div class="py-2 flex items-center justify-between">
             <div class="flex items-center space-x-2">
               <kbd class="px-2 py-1 bg-white border border-slate-300 rounded font-mono font-bold text-blue-700 shadow-2xs">F2</kbd>
-              <span class="text-slate-700 font-medium">Thêm dòng mới / Lập phiếu mới</span>
+              <span class="text-slate-700 font-medium">Chọn sản phẩm / Lập phiếu mới</span>
             </div>
             <span class="text-slate-400 text-[11px]">Thao tác nhanh</span>
           </div>
@@ -6587,7 +6710,7 @@
     </div>
   </div>
 
-  <!-- MODAL: DÁN NHANH DANH SÁCH KIỂM KÊ (MÃ - SL THỰC TẾ) -->
+  <!-- Dán chênh lệch kiểm kê -->
   <div id="kiemke-paste-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 flex items-center justify-center p-3 sm:p-4" style="display: none;" onclick="if(event.target === this) closePasteKiemKeModal();">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/90 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
       <!-- Header -->
@@ -6598,7 +6721,7 @@
           </div>
           <div>
             <h3 class="flex items-center flex-wrap gap-2">Dán dữ liệu kiểm kê</h3>
-            <p class="text-[11px] text-slate-400">Copy từ bảng Excel hoặc file ghi chép kiểm đếm rồi dán vào đây</p>
+            <p class="text-xs text-slate-500">Dán từ Excel, mỗi dòng một mã hàng.</p>
           </div>
         </div>
         <button aria-label="Đóng" type="button" onclick="closePasteKiemKeModal()" class="pd-close"><i class="bi bi-x-lg text-sm"></i></button>
@@ -6607,28 +6730,26 @@
       <!-- Body -->
       <div class="p-4 space-y-3 text-xs">
         <div class="p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-[11.5px] space-y-1">
-          <div class="font-bold flex items-center space-x-1"><i class="bi bi-info-circle-fill"></i><span>Định dạng hỗ trợ mỗi dòng:</span></div>
+            <div class="font-semibold">Mã hàng · SL chênh lệch · Ghi chú (nếu có)</div>
           <div class="font-mono text-[11px] bg-white/80 p-1.5 rounded border border-amber-200">
-            Mã_SP [Tab hoặc Dấu phẩy hoặc Khoảng trắng] Số_Lượng_Thực_Tế<br>
-            <span class="text-slate-400 text-[10.5px]">Ví dụ: SP001  120</span><br>
-            <span class="text-slate-400 text-[10.5px]">Ví dụ: SP002, 85</span>
+              Số dương là thừa, số âm là thiếu, 0 là khớp. Phân cách các cột bằng phím Tab.
           </div>
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Dán dữ liệu kiểm kê vào ô bên dưới:</label>
-          <textarea id="kiemke-paste-textarea" rows="8" placeholder="Dán các dòng Mã SP và Số lượng kiểm kê thực tế vào đây..." 
+            <label for="kiemke-paste-textarea" class="font-semibold">Danh sách kiểm kê</label>
+          <textarea id="kiemke-paste-textarea" rows="8" placeholder="Mã hàng&#9;SL chênh lệch&#9;Ghi chú" 
                     class="w-full p-2.5 border border-slate-300 rounded-xl font-mono text-xs focus:ring-2 focus:ring-purple-500 bg-slate-50/40"></textarea>
         </div>
 
         <div class="flex items-center justify-between text-slate-600">
           <label class="flex items-center space-x-2 cursor-pointer select-none">
             <input type="radio" name="kiemke-paste-mode" value="replace" checked class="text-purple-600 focus:ring-purple-500">
-            <span>Ghi đè số lượng thực tế</span>
+            <span>Thay chênh lệch của mã trùng</span>
           </label>
           <label class="flex items-center space-x-2 cursor-pointer select-none">
             <input type="radio" name="kiemke-paste-mode" value="append" class="text-purple-600 focus:ring-purple-500">
-            <span>Cộng dồn vào số lượng đã có</span>
+            <span>Cộng dồn chênh lệch</span>
           </label>
         </div>
       </div>
@@ -9586,7 +9707,7 @@ window.google.script = {
     }
 
     function onRowQtyInput(rowId, el) {
-      let raw = el.value.replace(/[^0-9.]/g, '');
+      let raw = el.value.replace(',', '.').replace(/[^0-9.]/g, '');
       const parts = raw.split('.');
       if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
       el.value = raw;
@@ -9613,7 +9734,7 @@ window.google.script = {
     }
 
     function onNhapTraQtyInput(rowId, el) {
-      let raw = el.value.replace(/[^0-9.]/g, '');
+      let raw = el.value.replace(',', '.').replace(/[^0-9.]/g, '');
       const parts = raw.split('.');
       if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
       el.value = raw;
@@ -9653,6 +9774,7 @@ window.google.script = {
         onRowQtyChange(rowId, parsedNum);
         updateRowPackCalc(rowId);
       }
+      event.target.dispatchEvent(new Event('change', {bubbles:true}));
     }
 
     function generateVoucherNo(type) {
@@ -11403,6 +11525,7 @@ window.google.script = {
       customFastItemsList = null;
       checkedFastGroupsList = null;
       kiemKeVouchersList = [];
+      Object.values(quickEntry).forEach(entry => entry.reset());
       currentKiemKeItems = [];
       currentEditingKiemKeId = null;
 
@@ -13271,105 +13394,19 @@ window.google.script = {
         loadProductPrices();
       }
 
-      loadInventory(() => {
-        addRowToVoucher();
-      });
+      loadInventory();
 
       initAutoRefresh();
 
       document.addEventListener('keydown', function(e) {
-        // Phím Alt + ArrowUp / Alt + ArrowDown: Di chuyển dòng lên trên hoặc xuống dưới
-        if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
-          const isUp = (e.key === 'ArrowUp');
-          const activeEl = document.activeElement;
-          if (activeEl) {
-            // 1. Phiếu Nhập / Xuất kho
-            const voucherTr = activeEl.closest('#voucher-tbody tr');
-            if (voucherTr && voucherTr.id && voucherTr.id.startsWith('tr_')) {
-              e.preventDefault();
-              const rowId = voucherTr.id.replace('tr_', '');
-              if (isUp) moveVoucherRowUp(rowId);
-              else moveVoucherRowDown(rowId);
-              activeEl.focus();
-              return;
-            }
 
-            // 2. Phiếu Hàng Nhập Trả
-            const nhapTraTr = activeEl.closest('#nhaptra-tbody tr');
-            if (nhapTraTr && nhapTraTr.id && nhapTraTr.id.startsWith('nt_tr_')) {
-              e.preventDefault();
-              const rowId = nhapTraTr.id.replace('nt_tr_', '');
-              if (isUp) moveNhapTraRowUp(rowId);
-              else moveNhapTraRowDown(rowId);
-              activeEl.focus();
-              return;
-            }
-
-            // 3. Phiếu Phát Hàng
-            const dispatchTr = activeEl.closest('#dispatch-form-tbody tr');
-            if (dispatchTr && dispatchTr.id && dispatchTr.id.startsWith('tr_')) {
-              e.preventDefault();
-              const rowId = dispatchTr.id.replace('tr_', '');
-              if (isUp) moveDispatchFormRowUp(rowId);
-              else moveDispatchFormRowDown(rowId);
-              activeEl.focus();
-              return;
-            }
-
-            // 4. Phiếu Kiểm Kê
-            const kiemKeTr = activeEl.closest('#kiemke-items-tbody tr[data-kiemke-row]');
-            if (kiemKeTr) {
-              e.preventDefault();
-              if (isUp) moveKiemKeRowUp(kiemKeTr);
-              else moveKiemKeRowDown(kiemKeTr);
-              activeEl.focus();
-              return;
-            }
-          }
-        }
-
-        // Phím Insert hoặc Shift+Enter: Chèn 1 dòng lên trên dòng đang chọn
-        if (e.key === 'Insert' || (e.key === 'Enter' && e.shiftKey)) {
-          const activeEl = document.activeElement;
-          if (activeEl) {
-            // 1. Kiểm tra Phiếu Nhập / Xuất kho
-            const voucherTr = activeEl.closest('#voucher-tbody tr');
-            if (voucherTr && voucherTr.id && voucherTr.id.startsWith('tr_')) {
-              e.preventDefault();
-              const rowId = voucherTr.id.replace('tr_', '');
-              insertVoucherRowBefore(rowId);
-              return;
-            }
-
-            // 2. Kiểm tra Phiếu Hàng Nhập Trả
-            const nhapTraTr = activeEl.closest('#nhaptra-tbody tr');
-            if (nhapTraTr && nhapTraTr.id && nhapTraTr.id.startsWith('nt_tr_')) {
-              e.preventDefault();
-              const rowId = nhapTraTr.id.replace('nt_tr_', '');
-              insertNhapTraRowBefore(rowId);
-              return;
-            }
-
-            // 3. Kiểm tra Phiếu Phát Hàng
-            const dispatchTr = activeEl.closest('#dispatch-form-tbody tr');
-            if (dispatchTr && dispatchTr.id && dispatchTr.id.startsWith('tr_')) {
-              e.preventDefault();
-              const rowId = dispatchTr.id.replace('tr_', '');
-              insertDispatchFormRowBefore(rowId);
-              return;
-            }
-
-            // 4. Kiểm tra Phiếu Kiểm Kê / Tính tiền chênh lệch
-            const kiemKeTr = activeEl.closest('#kiemke-items-tbody tr[data-kiemke-row]');
-            if (kiemKeTr) {
-              e.preventDefault();
-              insertKiemKeRowBefore(kiemKeTr);
-              return;
-            }
-          }
-        }
 
         // Chặn toàn bộ phím tắt nghiệp vụ khi chưa đăng nhập
+        if (document.getElementById('kiemke-paste-modal')?.style.display === 'flex' || document.querySelector('.swal2-container .swal2-modal')) {
+          if (e.key === 'Escape') closePasteKiemKeModal();
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') e.preventDefault();
+          return;
+        }
         if (!currentAppUser) {
           return;
         }
@@ -13386,33 +13423,34 @@ window.google.script = {
           e.preventDefault();
           openShortcutsModal();
         }
-        // F2: Thêm mới dòng / phiếu
+        // F2: Tìm sản phẩm / lập phiếu
         else if (e.key === 'F2') {
           e.preventDefault();
           if (currentActiveTabId === 'dispatch') {
             const createView = document.getElementById('dispatch-create-view');
             if (createView && createView.classList.contains('hidden')) {
               openCreateDispatchForm();
+
             } else {
-              addDispatchFormRow(null, true);
+              quickEntry.dispatch.focus();
             }
           } else if (currentActiveTabId === 'nhaptra') {
             const createView = document.getElementById('nhaptra-create-view');
             if (createView && createView.classList.contains('hidden')) {
               openCreateNhapTraForm();
             } else {
-              addNhapTraRow(null, true);
+              quickEntry.nhaptra.focus();
             }
           } else if (currentActiveTabId === 'kiemke') {
             const createView = document.getElementById('kiemke-create-view');
             if (createView && createView.classList.contains('hidden')) {
               openCreateKiemKeForm();
             } else {
-              addKiemKeRow(null, true);
+              quickEntry.kiemke.focus();
             }
           } else {
             switchTab('voucher');
-            addRowToVoucher(null, true);
+            quickEntry.voucher.focus();
           }
         }
         // F5 hoặc Ctrl+R: Nạp lại dữ liệu mượt mà (không nháy màn hình, chuẩn phần mềm)
@@ -15756,7 +15794,7 @@ window.google.script = {
             onRowQtyChange(rowId, 1); 
             updateRowPackCalc(rowId);
           }
-          addRowToVoucher(null, true);
+          quickEntry.voucher.focus();
         } else {
           const qtyInput = document.getElementById(`input_qty_${rowId}`);
           if (qtyInput) { qtyInput.focus(); qtyInput.select(); }
@@ -16402,6 +16440,7 @@ window.google.script = {
       document.getElementById('voucher-date').value = dateVal.includes('/') ? dateVal.split('/').reverse().join('-') : dateVal;
       document.getElementById('voucher-note').value = cleanGeneral;
 
+      quickEntry.voucher.reset();
       voucherRows = [];
       document.getElementById('voucher-tbody').innerHTML = '';
 
@@ -16794,7 +16833,9 @@ window.google.script = {
       if (!currentTabDetailData || !currentTabDetailData.product) return;
       const code = currentTabDetailData.product.code;
       switchTab('voucher');
-      addRowToVoucher({ code: code, quantity: 1, quality: 'TP', note: '' }, true);
+      quickEntry.voucher.beforeBatch();
+      addRowToVoucher({ code: code, quantity: 1, quality: 'TP', note: '' }, false);
+      calculateVoucherSummary();
     }
 
     function onVoucherTypeChange() {
@@ -16806,6 +16847,7 @@ window.google.script = {
         }
       }
       const isNhap = currentVoucherType === 'NHAP';
+      quickEntry.voucher.refreshType();
       const submitBtnText = document.getElementById('btn-submit-voucher-text');
 
       if (!editingVoucherNo) submitBtnText.innerText = isNhap ? 'Lưu phiếu nhập kho' : 'Lưu phiếu xuất kho';
@@ -16821,7 +16863,7 @@ window.google.script = {
         <td class="px-2 py-1.5 text-center text-[#64748B] num-tabular row-index col-center">${voucherRows.length}</td>
         <td class="px-2 py-1.5">
           <div class="relative autocomplete-container">
-            <input type="text" id="input_code_${rowId}" value="${rowObj.code}" autocomplete="off"
+            <input aria-label="Mã hàng" type="text" size="10" id="input_code_${rowId}" value="${escapeHtml(rowObj.code || '')}" autocomplete="off"
                    oninput="handleCodeInput('${rowId}', this.value)"
                    onfocus="handleCodeInput('${rowId}', this.value)"
                    onblur="onRowCodeBlur('${rowId}', this.value)"
@@ -16833,7 +16875,7 @@ window.google.script = {
         <td class="px-2.5 py-1.5 text-[#0F172A] font-medium col-item-name" id="name_${rowId}">—</td>
         <td class="px-2 py-1.5 text-center text-[#64748B] col-center" id="unit_${rowId}">—</td>
         <td class="px-2 py-1.5 text-center col-center">
-          <select id="input_quality_${rowId}" onchange="onRowQualityChange('${rowId}', this.value)" 
+          <select aria-label="Phân loại" id="input_quality_${rowId}" onchange="onRowQualityChange('${rowId}', this.value)" 
                   class="px-2 py-1 border rounded-md font-semibold transition-colors cursor-pointer ${qualityClass}">
             <option value="TP" ${rowObj.quality === 'PP' ? '' : 'selected'} class="bg-white text-[#176538] font-semibold">Thành phẩm</option>
             <option value="PP" ${rowObj.quality === 'PP' ? 'selected' : ''} class="bg-white text-[#874900] font-semibold">Phế phẩm</option>
@@ -16841,7 +16883,7 @@ window.google.script = {
         </td>
         <td class="px-2 py-1.5 text-right font-medium text-[#475569] col-num num-tabular" id="stock_${rowId}">—</td>
         <td class="px-2 py-1.5">
-          <input type="text" inputmode="decimal" id="input_qty_${rowId}" 
+          <input aria-label="Số lượng" type="text" size="10" inputmode="decimal" id="input_qty_${rowId}" 
                  value="${rowObj.quantity !== '' && rowObj.quantity !== undefined && rowObj.quantity !== 0 ? formatNumber(rowObj.quantity) : ''}"
                  oninput="onRowQtyInput('${rowId}', this)"
                  onblur="onRowQtyBlur('${rowId}', this)"
@@ -16853,27 +16895,14 @@ window.google.script = {
           <div id="pack_calc_${rowId}" class="text-right"></div>
         </td>
         <td class="px-2 py-1.5">
-          <input type="text" id="input_note_${rowId}" value="${rowObj.note}"
+          <input aria-label="Ghi chú" type="text" size="10" id="input_note_${rowId}" value="${escapeHtml(rowObj.note || '')}"
                  oninput="onRowNoteChange('${rowId}', this.value)"
-                 onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); addRowToVoucher(null, true);}"
-                 placeholder="Ghi chú dòng..." 
+                 onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); quickEntry.voucher.focus();}"
+                 placeholder="—" 
                  class="w-full px-2 py-1 border border-[#7E8FA4] rounded-md text-[#0F172A] placeholder:text-[#64748B] bg-white">
         </td>
         <td class="px-2 py-2 text-center no-print">
-          <div class="flex items-center justify-center space-x-0.5">
-            <button type="button" onclick="moveVoucherRowUp('${rowId}')" title="Di chuyển dòng lên trên (Alt + ↑)" class="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded transition cursor-pointer">
-              <i class="bi bi-chevron-up text-xs font-bold"></i>
-            </button>
-            <button type="button" onclick="moveVoucherRowDown('${rowId}')" title="Di chuyển dòng xuống dưới (Alt + ↓)" class="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded transition cursor-pointer">
-              <i class="bi bi-chevron-down text-xs font-bold"></i>
-            </button>
-            <button type="button" onclick="insertVoucherRowBefore('${rowId}')" title="Chèn 1 dòng lên trên (Phím tắt: Insert hoặc Shift+Enter)" class="p-1 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded transition cursor-pointer">
-              <i class="bi bi-arrow-bar-up text-xs font-bold"></i>
-            </button>
-            <button type="button" onclick="removeVoucherRow('${rowId}')" title="Xóa dòng này" class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded transition cursor-pointer">
-              <i class="bi bi-x-circle text-sm"></i>
-            </button>
-          </div>
+          <button class="qe-more" type="button" aria-label="Thao tác dòng" aria-expanded="false" title="Thao tác dòng"><i class="bi bi-three-dots"></i></button>
         </td>
       `;
     }
@@ -16907,7 +16936,7 @@ window.google.script = {
       tr.innerHTML = buildVoucherRowInnerHtml(rowId, rowObj, isPP, qualityClass);
 
       tbody.appendChild(tr);
-      updateVoucherRowIndexes();
+
 
       if (rowObj.code) onRowCodeSelect(rowId, rowObj.code, false);
       updateRowPackCalc(rowId);
@@ -16921,50 +16950,6 @@ window.google.script = {
       }
     }
 
-    // CHỨC NĂNG CHÈN DÒNG LÊN TRÊN VỊ TRÍ CHỌN TRONG PHIẾU NHẬP / XUẤT KHO
-    function insertVoucherRowBefore(targetRowId) {
-      const targetIdx = voucherRows.findIndex(r => r.id === targetRowId);
-      if (targetIdx === -1) {
-        addRowToVoucher(null, true);
-        return;
-      }
-
-      const rowId = 'row_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4);
-      const rowObj = {
-        id: rowId,
-        code: '',
-        name: '',
-        unit: '',
-        quantity: '',
-        quality: 'TP',
-        note: ''
-      };
-
-      voucherRows.splice(targetIdx, 0, rowObj);
-
-      const targetTr = document.getElementById(`tr_${targetRowId}`);
-      const tbody = document.getElementById('voucher-tbody');
-      if (!targetTr || !tbody) return;
-
-      const tr = document.createElement('tr');
-      tr.id = `tr_${rowId}`;
-      tr.className = "hover:bg-slate-50 transition border-b border-slate-100";
-      const qualityClass = "bg-emerald-50 text-emerald-800 border-emerald-300 focus:ring-emerald-500";
-      tr.innerHTML = buildVoucherRowInnerHtml(rowId, rowObj, false, qualityClass);
-
-      targetTr.parentNode.insertBefore(tr, targetTr);
-      updateVoucherRowIndexes();
-      calculateVoucherSummary();
-      if (typeof validateAndHighlightVoucherRow === 'function') validateAndHighlightVoucherRow(rowId);
-
-      setTimeout(() => {
-        const codeInp = document.getElementById(`input_code_${rowId}`);
-        if (codeInp) {
-          codeInp.focus();
-          codeInp.select();
-        }
-      }, 50);
-    }
 
     // =========================================================================
     // QUẢN LÝ ĐỔI MÀU NHẬN DIỆN DÒNG VỪA DI CHUYỂN (TỒN TẠI ĐẾN KHI THAO TÁC KHÁC)
@@ -17012,54 +16997,6 @@ window.google.script = {
     }, true);
 
     // CHỨC NĂNG DI CHUYỂN DÒNG LÊN TRÊN VÀ XUỐNG DƯỚI (PHIẾU NHẬP / XUẤT KHO)
-    function moveVoucherRowUp(rowId) {
-      const idx = voucherRows.findIndex(r => r.id === rowId);
-      if (idx <= 0) return;
-      const temp = voucherRows[idx];
-      voucherRows[idx] = voucherRows[idx - 1];
-      voucherRows[idx - 1] = temp;
-
-      const tr = document.getElementById(`tr_${rowId}`);
-      const prevTr = tr ? tr.previousElementSibling : null;
-      if (tr && prevTr) {
-        tr.parentNode.insertBefore(tr, prevTr);
-        highlightMovedRow(tr);
-      }
-      updateVoucherRowIndexes();
-    }
-
-    function moveVoucherRowDown(rowId) {
-      const idx = voucherRows.findIndex(r => r.id === rowId);
-      if (idx === -1 || idx >= voucherRows.length - 1) return;
-      const temp = voucherRows[idx];
-      voucherRows[idx] = voucherRows[idx + 1];
-      voucherRows[idx + 1] = temp;
-
-      const tr = document.getElementById(`tr_${rowId}`);
-      const nextTr = tr ? tr.nextElementSibling : null;
-      if (tr && nextTr) {
-        tr.parentNode.insertBefore(nextTr, tr);
-        highlightMovedRow(tr);
-      }
-      updateVoucherRowIndexes();
-    }
-
-    function removeVoucherRow(rowId) {
-      if (voucherRows.length <= 1) {
-        resetVoucherForm();
-        return;
-      }
-      voucherRows = voucherRows.filter(r => r.id !== rowId);
-      const el = document.getElementById(`tr_${rowId}`);
-      if (el) el.remove();
-      updateVoucherRowIndexes();
-      calculateVoucherSummary();
-    }
-
-    function updateVoucherRowIndexes() {
-      const rows = document.querySelectorAll('#voucher-tbody .row-index');
-      rows.forEach((td, idx) => { td.innerText = idx + 1; });
-    }
 
     /** Áp dụng đồng nhất trạng thái kiểm lỗi / khôi phục sạch sẽ trên 1 dòng lập phiếu */
     function applyVoucherRowErrorVisuals_(tr, opts) {
@@ -17123,7 +17060,7 @@ window.google.script = {
           if (itemInMap) {
             nameEl.innerHTML = `<span class="text-slate-900 font-medium">${escapeHtml(itemInMap.name)}</span>`;
             if (unitEl) unitEl.innerText = itemInMap.unit || '-';
-            if (stockEl) stockEl.innerText = formatNumber(itemInMap.stock);
+            if (stockEl) stockEl.innerText = formatNumber(entryStock(itemInMap, tr.querySelector('select')?.value));
           } else if (!hasCode) {
             nameEl.innerHTML = emptyNameHtml;
             if (unitEl) unitEl.innerText = '-';
@@ -17233,7 +17170,7 @@ window.google.script = {
       if (item) {
         if (nameEl) nameEl.innerHTML = `<span class="text-slate-900 font-medium">${escapeHtml(item.name)}</span>`;
         if (unitEl) unitEl.innerText = item.unit || '-';
-        if (stockEl) stockEl.innerText = formatNumber(item.stock);
+        if (stockEl) stockEl.innerText = formatNumber(entryStock(item, r?.quality));
       } else {
         if (cleanCode) {
           if (nameEl) nameEl.innerHTML = `<span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300"><i class="bi bi-exclamation-triangle-fill text-rose-600"></i><span>MÃ CHƯA CÓ TRONG KHO</span></span>`;
@@ -17279,6 +17216,7 @@ window.google.script = {
           sel.className = "px-2 py-1 border rounded-lg text-xs font-bold transition cursor-pointer bg-emerald-50 text-emerald-800 border-emerald-300 focus:ring-emerald-500";
         }
       }
+      validateAndHighlightVoucherRow(rowId);
     }
 
     function onRowNoteChange(rowId, val) {
@@ -17287,6 +17225,7 @@ window.google.script = {
     }
 
     function calculateVoucherSummary() {
+      updateEntryUnits('voucher', voucherRows);
       const totalRows = voucherRows.length;
       const validRows = voucherRows.filter(r => r.code && parseSmartNumber(r.quantity) > 0);
       const totalQty = validRows.reduce((sum, r) => sum + parseSmartNumber(r.quantity), 0);
@@ -17304,9 +17243,10 @@ window.google.script = {
 
     function resetVoucherForm() {
       convertingFromNhapTraNo = null;
+      quickEntry.voucher.reset();
       voucherRows = [];
       document.getElementById('voucher-tbody').innerHTML = '';
-      addRowToVoucher();
+
       generateVoucherNo(currentVoucherType);
       document.getElementById('voucher-note').value = '';
       const submitBtnText = document.getElementById('btn-submit-voucher-text');
@@ -17317,6 +17257,7 @@ window.google.script = {
     }
 
     function submitVoucher() {
+      if (!quickEntry.voucher.finish()) return;
       const type = currentVoucherType;
       const voucherNo = document.getElementById('voucher-no').value.trim();
       const date = document.getElementById('voucher-date').value;
@@ -17477,6 +17418,7 @@ window.google.script = {
     }
 
     function handleVoucherExcelUpload(event) {
+      if (!quickEntry.voucher.canChangeRows()) return;
       const file = event.target.files[0];
       if (!file) return;
 
@@ -17494,6 +17436,7 @@ window.google.script = {
             return;
           }
 
+          quickEntry.voucher.beforeBatch();
           voucherRows = [];
           document.getElementById('voucher-tbody').innerHTML = '';
 
@@ -17598,20 +17541,21 @@ window.google.script = {
       reader.readAsArrayBuffer(file);
     }
 
-    function openQuickPasteModal() {
+    function openQuickPasteModal(kind = 'voucher') {
+      if (!quickEntry[kind].canChangeRows()) return;
       Swal.fire({
-        title: '<span class="text-base font-bold text-slate-800 flex items-center justify-center space-x-2"><i class="bi bi-clipboard-data text-amber-600"></i><span>Dán Nhanh Dữ Liệu (Mã - Số Lượng)</span></span>',
+        title: 'Dán từ Excel',
         width: '620px',
         html: `
           <div class="text-left text-xs space-y-2.5 pt-1 text-slate-700">
             <p class="text-slate-500">
-              Sao chép trực tiếp 2 cột <b>Mã hàng</b> và <b>Số lượng</b> từ Excel / Google Sheets rồi dán vào khung bên dưới:
+              Dán hai cột <b>Mã hàng</b> và <b>Số lượng</b>. Có thể thêm cột <b>Ghi chú</b> phía sau. Phân loại áp dụng cho cả danh sách là <b>${document.getElementById("qe-" + kind + "-quality").value === "PP" ? "Phế phẩm" : "Thành phẩm"}</b>.
             </p>
             <textarea id="quick-paste-input" rows="8" placeholder="SP001	14,380.00&#10;o1102	25.5&#10;sp_moi_99	5,000" 
-                      class="w-full p-3 border border-slate-300 rounded-xl font-mono text-xs focus:ring-2 focus:ring-amber-500 bg-slate-50/50 custom-scroll"></textarea>
+                      class="w-full p-3 border border-slate-300 rounded-xl font-mono text-xs focus:ring-2 focus:ring-teal-500 bg-slate-50/50 custom-scroll"></textarea>
             
             <div class="flex items-center space-x-2 pt-1">
-              <input type="checkbox" id="quick-paste-overwrite" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500 w-4 h-4 cursor-pointer" checked>
+              <input type="checkbox" id="quick-paste-overwrite" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500 w-4 h-4 cursor-pointer">
               <label for="quick-paste-overwrite" class="text-xs font-semibold text-slate-700 cursor-pointer select-none">
                 Xóa các dòng hiện có trong phiếu trước khi đưa dữ liệu mới vào
               </label>
@@ -17619,115 +17563,50 @@ window.google.script = {
           </div>
         `,
         showCancelButton: true,
-        confirmButtonText: '<i class="bi bi-check2-circle mr-1"></i> Đọc và hiển thị dữ liệu',
+        confirmButtonText: 'Đưa vào bảng',
         cancelButtonText: 'Hủy bỏ',
-        confirmButtonColor: '#d97706',
+        confirmButtonColor: '#0f766e',
         cancelButtonColor: '#64748b',
         didOpen: () => {
           const textarea = document.getElementById('quick-paste-input');
           if (textarea) textarea.focus();
         },
         preConfirm: () => {
-          const rawText = document.getElementById('quick-paste-input').value.trim();
+          const rawText = document.getElementById('quick-paste-input').value;
           const overwrite = document.getElementById('quick-paste-overwrite').checked;
           if (!rawText) {
             Swal.showValidationMessage('Vui lòng dán dữ liệu vào khung trước khi bấm!');
+            return false;
+          }
+          const result = parseEntryPaste(rawText, kind);
+          if (result.error) {
+            Swal.showValidationMessage(result.error);
             return false;
           }
           return { rawText, overwrite };
         }
       }).then((result) => {
         if (result.isConfirmed) {
-          processQuickPasteData(result.value.rawText, result.value.overwrite);
+          processQuickPasteData(result.value.rawText, result.value.overwrite, kind);
         }
       });
     }
 
-    function processQuickPasteData(rawText, overwrite) {
-      const lines = rawText.split(/\r?\n/);
-      const parsedItems = [];
-      const newCodesFound = [];
-      const notFoundRows = [];
-      const isNhap = (currentVoucherType === 'NHAP');
-      let skippedHeader = false;
-
-      lines.forEach((line, lineIdx) => {
-        const trimmed = line.trim();
-        if (!trimmed) return;
-
-        let parts = [];
-        if (trimmed.includes('\t')) parts = trimmed.split('\t');
-        else if (trimmed.includes(',')) parts = trimmed.split(',');
-        else if (trimmed.includes(';')) parts = trimmed.split(';');
-        else parts = trimmed.split(/\s+/);
-
-        if (parts.length >= 2) {
-          const rawCode = String(parts[0] || '').trim();
-          const rawQty = String(parts[1] || '').trim();
-
-          const isHeader = ['mã', 'ma', 'mã hàng', 'mã số', 'code', 'item'].includes(rawCode.toLowerCase());
-          if (isHeader) {
-            skippedHeader = true;
-            return;
-          }
-
-          const qty = parseSmartNumber(rawQty);
-
-          if (rawCode && qty > 0) {
-            const matchedMaster = inventoryMap[rawCode.toLowerCase()] || (window.masterProductMap && window.masterProductMap[rawCode.toLowerCase()]);
-            let finalCode = rawCode.toUpperCase();
-            let itemName = "";
-            let itemUnit = "Cái";
-            let isNotFound = false;
-
-            if (matchedMaster) {
-              finalCode = matchedMaster.code;
-              itemName = matchedMaster.name;
-              itemUnit = matchedMaster.unit;
-            } else {
-              isNotFound = true;
-              itemName = `Sản phẩm ${finalCode}`;
-              notFoundRows.push({ lineIndex: lineIdx + 1, code: finalCode, qty: qty });
-              if (!newCodesFound.includes(finalCode)) newCodesFound.push(finalCode);
-            }
-
-            // Kể cả khi mã không tồn tại trong kho, VẪN THỰC HIỆN DÁN vào bảng
-            parsedItems.push({
-              code: finalCode,
-              name: itemName,
-              unit: itemUnit,
-              quantity: qty,
-              quality: 'TP',
-              note: ''
-            });
-          }
-        }
-      });
-
-      if (parsedItems.length === 0) {
-        Swal.fire('Chú ý', 'Không thể bóc tách được dòng nào hợp lệ. Đảm bảo dữ liệu gồm 2 cột: Cột 1 là Mã, Cột 2 là Số lượng > 0.', 'warning');
-        return;
-      }
-
+    function processQuickPasteData(rawText, overwrite, kind = 'voucher') {
+      const { error, parsedItems, notFoundRows, skippedHeader } = parseEntryPaste(rawText, kind);
+      if (error) return Swal.fire('Kiểm tra dữ liệu', error, 'warning');
+      const returning = kind === 'nhaptra';
+      quickEntry[kind].beforeBatch();
+      const targetBody = document.getElementById(kind + '-tbody');
+      const items = returning ? nhaptraRows : voucherRows;
       if (overwrite) {
-        voucherRows = [];
-        document.getElementById('voucher-tbody').innerHTML = '';
-      } else {
-        if (voucherRows.length === 1 && !voucherRows[0].code) {
-          voucherRows = [];
-          document.getElementById('voucher-tbody').innerHTML = '';
-        }
+        items.length = 0;
+        targetBody.replaceChildren();
       }
-
-      parsedItems.forEach(item => {
-        addRowToVoucher(item, false);
-      });
-
-      calculateVoucherSummary();
-      voucherRows.forEach(r => {
-        updateRowPackCalc(r.id);
-        validateAndHighlightVoucherRow(r.id, true);
-      });
+      const append = returning ? addNhapTraRow : addRowToVoucher;
+      for (const item of parsedItems) append(item, false);
+      if (returning) calculateNhapTraSummary();
+      else calculateVoucherSummary();
 
       if (notFoundRows.length > 0) {
         Swal.fire({
@@ -17758,7 +17637,7 @@ window.google.script = {
           confirmButtonText: 'Đã hiểu, tôi sẽ sửa lại mã',
           confirmButtonColor: '#e11d48'
         }).then(() => {
-          const firstErrTr = document.querySelector('#voucher-tbody tr[data-has-error="true"]');
+          const firstErrTr = targetBody.querySelector('tr[data-has-error="true"]');
           if (firstErrTr) {
             firstErrTr.scrollIntoView({ behavior: 'smooth', block: 'center' });
             const inp = firstErrTr.querySelector('input');
@@ -17796,11 +17675,12 @@ window.google.script = {
       document.getElementById('btn-submit-nhaptra-text').innerText = "Lưu phiếu nhập trả";
       document.getElementById('btn-nhaptra-new-no').classList.remove('hidden');
 
+      quickEntry.nhaptra.reset();
       nhaptraRows = [];
       document.getElementById('nhaptra-tbody').innerHTML = '';
       document.getElementById('nhaptra-voucher-note').value = '';
       document.getElementById('nhaptra-voucher-date').value = getLocalTodayISO();
-      addNhapTraRow(null, true);
+      quickEntry.nhaptra.focus();
       calculateNhapTraSummary();
     }
 
@@ -17856,6 +17736,7 @@ window.google.script = {
       }
       document.getElementById('nhaptra-voucher-note').value = latestGeneralReason;
 
+      quickEntry.nhaptra.reset();
       nhaptraRows = [];
       document.getElementById('nhaptra-tbody').innerHTML = '';
 
@@ -17907,7 +17788,7 @@ window.google.script = {
         <td class="px-3 py-2 text-center text-slate-400 font-mono nt-row-index col-center">${nhaptraRows.length}</td>
         <td class="px-3 py-2">
           <div class="relative autocomplete-container">
-            <input type="text" id="input_nt_code_${rowId}" value="${rowObj.code}" autocomplete="off"
+            <input aria-label="Mã hàng" type="text" size="10" id="input_nt_code_${rowId}" value="${escapeHtml(rowObj.code || '')}" autocomplete="off"
                    oninput="handleNhapTraCodeInput('${rowId}', this.value)"
                    onfocus="handleNhapTraCodeInput('${rowId}', this.value)"
                    onblur="onNhapTraCodeBlur('${rowId}', this.value)"
@@ -17919,15 +17800,15 @@ window.google.script = {
         <td class="px-3 py-2 text-slate-800 font-medium col-item-name" id="nt_name_${rowId}">-</td>
         <td class="px-3 py-2 text-center text-slate-500 font-semibold col-center" id="nt_unit_${rowId}">-</td>
         <td class="px-2 py-2 text-center col-center">
-          <select id="input_nt_quality_${rowId}" onchange="onNhapTraQualityChange('${rowId}', this.value)" 
+          <select aria-label="Phân loại" id="input_nt_quality_${rowId}" onchange="onNhapTraQualityChange('${rowId}', this.value)" 
                   class="px-2 py-1 border rounded-lg text-xs font-bold transition cursor-pointer ${qualityClass}">
-            <option value="TP" ${rowObj.quality === 'PP' ? '' : 'selected'} class="bg-white text-emerald-800 font-bold">🟢 Thành phẩm</option>
-            <option value="PP" ${rowObj.quality === 'PP' ? 'selected' : ''} class="bg-white text-amber-800 font-bold">🟠 Phế phẩm</option>
+            <option value="TP" ${rowObj.quality === 'PP' ? '' : 'selected'} class="bg-white text-emerald-800 font-bold">Thành phẩm</option>
+            <option value="PP" ${rowObj.quality === 'PP' ? 'selected' : ''} class="bg-white text-amber-800 font-bold">Phế phẩm</option>
           </select>
         </td>
         <td class="px-3 py-2 text-right font-bold text-slate-600 col-num font-mono" id="nt_stock_${rowId}">-</td>
         <td class="px-3 py-2">
-          <input type="text" inputmode="decimal" id="input_nt_qty_${rowId}" 
+          <input aria-label="Số lượng" type="text" size="10" inputmode="decimal" id="input_nt_qty_${rowId}" 
                  value="${rowObj.quantity !== '' && rowObj.quantity !== undefined && rowObj.quantity !== 0 ? formatNumber(rowObj.quantity) : ''}"
                  oninput="onNhapTraQtyInput('${rowId}', this)"
                  onblur="onNhapTraQtyBlur('${rowId}', this)"
@@ -17939,27 +17820,14 @@ window.google.script = {
           <div id="nt_pack_calc_${rowId}" class="text-right"></div>
         </td>
         <td class="px-3 py-2">
-          <input type="text" id="input_nt_note_${rowId}" value="${rowObj.note}"
+          <input aria-label="Ghi chú" type="text" size="10" id="input_nt_note_${rowId}" value="${escapeHtml(rowObj.note || '')}"
                  oninput="onNhapTraNoteChange('${rowId}', this.value)"
-                 onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); addNhapTraRow(null, true);}"
-                 placeholder="Lý do hoàn trả..." 
+                 onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); quickEntry.nhaptra.focus();}"
+                 placeholder="—" 
                  class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 text-xs">
         </td>
         <td class="px-2 py-2 text-center no-print">
-          <div class="flex items-center justify-center space-x-0.5">
-            <button type="button" onclick="moveNhapTraRowUp('${rowId}')" title="Di chuyển dòng lên trên (Alt + ↑)" class="p-1 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded transition cursor-pointer">
-              <i class="bi bi-chevron-up text-xs font-bold"></i>
-            </button>
-            <button type="button" onclick="moveNhapTraRowDown('${rowId}')" title="Di chuyển dòng xuống dưới (Alt + ↓)" class="p-1 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded transition cursor-pointer">
-              <i class="bi bi-chevron-down text-xs font-bold"></i>
-            </button>
-            <button type="button" onclick="insertNhapTraRowBefore('${rowId}')" title="Chèn 1 dòng lên trên (Phím tắt: Insert hoặc Shift+Enter)" class="p-1 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded transition cursor-pointer">
-              <i class="bi bi-arrow-bar-up text-xs font-bold"></i>
-            </button>
-            <button type="button" onclick="removeNhapTraRow('${rowId}')" title="Xóa dòng này" class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded transition cursor-pointer">
-              <i class="bi bi-x-circle text-sm"></i>
-            </button>
-          </div>
+          <button class="qe-more" type="button" aria-label="Thao tác dòng" aria-expanded="false" title="Thao tác dòng"><i class="bi bi-three-dots"></i></button>
         </td>
       `;
     }
@@ -17991,7 +17859,7 @@ window.google.script = {
       tr.innerHTML = buildNhapTraRowInnerHtml(rowId, rowObj, isPP, qualityClass);
 
       tbody.appendChild(tr);
-      updateNhapTraRowIndexes();
+
 
       if (rowObj.code) onNhapTraCodeSelect(rowId, rowObj.code, false);
       updateNhapTraRowPackCalc(rowId);
@@ -18005,98 +17873,6 @@ window.google.script = {
       }
     }
 
-    // CHỨC NĂNG CHÈN DÒNG LÊN TRÊN VỊ TRÍ CHỌN TRONG PHIẾU HÀNG NHẬP TRẢ
-    function insertNhapTraRowBefore(targetRowId) {
-      const targetIdx = nhaptraRows.findIndex(r => r.id === targetRowId);
-      if (targetIdx === -1) {
-        addNhapTraRow(null, true);
-        return;
-      }
-
-      const rowId = 'nt_row_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4);
-      const rowObj = {
-        id: rowId,
-        code: '',
-        quantity: '',
-        quality: 'TP',
-        note: ''
-      };
-
-      nhaptraRows.splice(targetIdx, 0, rowObj);
-
-      const targetTr = document.getElementById(`nt_tr_${targetRowId}`);
-      const tbody = document.getElementById('nhaptra-tbody');
-      if (!targetTr || !tbody) return;
-
-      const tr = document.createElement('tr');
-      tr.id = `nt_tr_${rowId}`;
-      tr.className = "hover:bg-purple-50/50 transition border-b border-slate-100";
-      const qualityClass = "bg-emerald-50 text-emerald-800 border-emerald-300 focus:ring-emerald-500";
-      tr.innerHTML = buildNhapTraRowInnerHtml(rowId, rowObj, false, qualityClass);
-
-      targetTr.parentNode.insertBefore(tr, targetTr);
-      updateNhapTraRowIndexes();
-      calculateNhapTraSummary();
-      if (typeof validateAndHighlightNhapTraRow === 'function') validateAndHighlightNhapTraRow(rowId);
-
-      setTimeout(() => {
-        const codeInp = document.getElementById(`input_nt_code_${rowId}`);
-        if (codeInp) {
-          codeInp.focus();
-          codeInp.select();
-        }
-      }, 50);
-    }
-
-    // CHỨC NĂNG DI CHUYỂN DÒNG LÊN TRÊN VÀ XUỐNG DƯỚI (PHIẾU HÀNG NHẬP TRẢ)
-    function moveNhapTraRowUp(rowId) {
-      const idx = nhaptraRows.findIndex(r => r.id === rowId);
-      if (idx <= 0) return;
-      const temp = nhaptraRows[idx];
-      nhaptraRows[idx] = nhaptraRows[idx - 1];
-      nhaptraRows[idx - 1] = temp;
-
-      const tr = document.getElementById(`nt_tr_${rowId}`);
-      const prevTr = tr ? tr.previousElementSibling : null;
-      if (tr && prevTr) {
-        tr.parentNode.insertBefore(tr, prevTr);
-        highlightMovedRow(tr);
-      }
-      updateNhapTraRowIndexes();
-    }
-
-    function moveNhapTraRowDown(rowId) {
-      const idx = nhaptraRows.findIndex(r => r.id === rowId);
-      if (idx === -1 || idx >= nhaptraRows.length - 1) return;
-      const temp = nhaptraRows[idx];
-      nhaptraRows[idx] = nhaptraRows[idx + 1];
-      nhaptraRows[idx + 1] = temp;
-
-      const tr = document.getElementById(`nt_tr_${rowId}`);
-      const nextTr = tr ? tr.nextElementSibling : null;
-      if (tr && nextTr) {
-        tr.parentNode.insertBefore(nextTr, tr);
-        highlightMovedRow(tr);
-      }
-      updateNhapTraRowIndexes();
-    }
-
-    function removeNhapTraRow(rowId) {
-      if (nhaptraRows.length <= 1) {
-        resetNhapTraForm();
-        return;
-      }
-      nhaptraRows = nhaptraRows.filter(r => r.id !== rowId);
-      const el = document.getElementById(`nt_tr_${rowId}`);
-      if (el) el.remove();
-      updateNhapTraRowIndexes();
-      calculateNhapTraSummary();
-    }
-
-    function updateNhapTraRowIndexes() {
-      const rows = document.querySelectorAll('#nhaptra-tbody .nt-row-index');
-      rows.forEach((td, idx) => { td.innerText = idx + 1; });
-    }
 
     // HÀM KIỂM TRA & ĐÁNH DẤU CẢNH BÁO DÒNG PHIẾU HÀNG NHẬP TRẢ
     function validateAndHighlightNhapTraRow(rowId, strict = false) {
@@ -18197,7 +17973,7 @@ window.google.script = {
       if (item) {
         if (nameEl) nameEl.innerHTML = `<span class="text-slate-900 font-medium">${escapeHtml(item.name)}</span>`;
         if (unitEl) unitEl.innerText = item.unit || '-';
-        if (stockEl) stockEl.innerText = formatNumber(item.stock);
+        if (stockEl) stockEl.innerText = formatNumber(entryStock(item, r?.quality));
       } else {
         if (cleanCode) {
           if (nameEl) nameEl.innerHTML = `<span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300"><i class="bi bi-exclamation-triangle-fill text-rose-600"></i><span>MÃ CHƯA CÓ TRONG KHO</span></span>`;
@@ -18233,6 +18009,7 @@ window.google.script = {
           sel.className = "px-2 py-1 border rounded-lg text-xs font-bold transition cursor-pointer bg-emerald-50 text-emerald-800 border-emerald-300 focus:ring-emerald-500";
         }
       }
+      validateAndHighlightNhapTraRow(rowId);
     }
 
     function onNhapTraNoteChange(rowId, val) {
@@ -18241,12 +18018,14 @@ window.google.script = {
     }
 
     function calculateNhapTraSummary() {
+      updateEntryUnits('nhaptra', nhaptraRows);
       const validRows = nhaptraRows.filter(r => r.code && parseSmartNumber(r.quantity) > 0);
       const totalQty = validRows.reduce((sum, r) => sum + parseSmartNumber(r.quantity), 0);
       document.getElementById('nhaptra-total-qty').innerText = formatNumber(totalQty);
     }
 
     function submitNhapTraVoucher() {
+      if (!quickEntry.nhaptra.finish()) return;
       const voucherNo = document.getElementById('nhaptra-voucher-no').value.trim();
       const date = document.getElementById('nhaptra-voucher-date').value;
       const generalNote = cleanNoteContent(document.getElementById('nhaptra-voucher-note').value);
@@ -18464,6 +18243,7 @@ window.google.script = {
 
           document.getElementById('voucher-note').value = cleanNoteContent(v.note || '');
 
+          quickEntry.voucher.reset();
           voucherRows = [];
           document.getElementById('voucher-tbody').innerHTML = '';
 
@@ -23126,6 +22906,7 @@ window.google.script = {
       const dNoteEl = document.getElementById('dispatch-input-general-note');
       if (dNoteEl) dNoteEl.value = '';
 
+      quickEntry.dispatch.reset();
       dispatchFormRows = [];
       const tbody = document.getElementById('dispatch-form-tbody');
       if (tbody) tbody.innerHTML = '';
@@ -23294,10 +23075,11 @@ window.google.script = {
       renderFastGroupCheckboxes();
       renderFastItemsTable('');
 
+      quickEntry.dispatch.reset();
       dispatchFormRows = [];
       const tbody = document.getElementById('dispatch-form-tbody');
       tbody.innerHTML = '';
-      addDispatchFormRow(null, false);
+
       calculateDispatchFormSummary();
       setFastDispatchSectionCollapsed(true);
 
@@ -23353,7 +23135,7 @@ window.google.script = {
         <td class="px-3 py-2 text-center text-slate-400 font-mono dp-row-index col-center">${dispatchFormRows.length}</td>
         <td class="px-3 py-2">
           <div class="relative autocomplete-container">
-            <input type="text" id="input_dp_code_${rowId}" value="${rowObj.code}" autocomplete="off"
+            <input aria-label="Mã hàng" type="text" size="10" id="input_dp_code_${rowId}" value="${escapeHtml(rowObj.code || '')}" autocomplete="off"
                    oninput="handleDispatchCodeInput('${rowId}', this.value)"
                    onfocus="handleDispatchCodeInput('${rowId}', this.value)"
                    onblur="onDispatchCodeBlur('${rowId}', this.value)"
@@ -23365,30 +23147,17 @@ window.google.script = {
         <td class="px-3 py-2 text-slate-800 font-semibold text-xs col-item-name" id="dp_name_${rowId}">-</td>
         <td class="px-3 py-2 text-center text-slate-500 font-semibold col-center text-xs" id="dp_unit_${rowId}">-</td>
         <td class="px-3 py-2">
-          <input type="text" inputmode="decimal" id="input_dp_qty_${rowId}" 
+          <input aria-label="Số lượng" type="text" size="10" inputmode="decimal" id="input_dp_qty_${rowId}" 
                  value="${rowObj.quantity !== '' && rowObj.quantity !== undefined && rowObj.quantity !== 0 ? formatNumber(rowObj.quantity) : ''}"
                  oninput="onDispatchQtyInput('${rowId}', this)"
                  onblur="onDispatchQtyBlur('${rowId}', this)"
                  onfocus="onDispatchQtyFocus('${rowId}', this)"
-                 onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); addDispatchFormRow(null, true);}"
+                 onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); quickEntry.dispatch.focus();}"
                  placeholder="SL phát"
                  class="w-full px-2.5 py-1.5 border-2 border-teal-400 rounded-lg text-right font-black text-teal-900 focus:ring-2 focus:ring-teal-500 text-xs font-mono bg-teal-50/40">
         </td>
         <td class="px-2 py-2 text-center no-print">
-          <div class="flex items-center justify-center space-x-0.5">
-            <button type="button" onclick="moveDispatchFormRowUp('${rowId}')" title="Di chuyển dòng lên trên (Alt + ↑)" class="p-1 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded transition cursor-pointer">
-              <i class="bi bi-chevron-up text-xs font-bold"></i>
-            </button>
-            <button type="button" onclick="moveDispatchFormRowDown('${rowId}')" title="Di chuyển dòng xuống dưới (Alt + ↓)" class="p-1 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded transition cursor-pointer">
-              <i class="bi bi-chevron-down text-xs font-bold"></i>
-            </button>
-            <button type="button" onclick="insertDispatchFormRowBefore('${rowId}')" title="Chèn 1 dòng lên trên (Phím tắt: Insert hoặc Shift+Enter)" class="p-1 text-slate-400 hover:text-teal-600 hover:bg-teal-50 rounded transition cursor-pointer">
-              <i class="bi bi-arrow-bar-up text-xs font-bold"></i>
-            </button>
-            <button type="button" onclick="removeDispatchFormRow('${rowId}')" class="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-rose-50 transition cursor-pointer" title="Xóa dòng này">
-              <i class="bi bi-trash3 text-sm"></i>
-            </button>
-          </div>
+          <button class="qe-more" type="button" aria-label="Thao tác dòng" aria-expanded="false" title="Thao tác dòng"><i class="bi bi-three-dots"></i></button>
         </td>
       `;
     }
@@ -23413,7 +23182,7 @@ window.google.script = {
       tr.innerHTML = buildDispatchRowInnerHtml(rowId, rowObj);
 
       tbody.appendChild(tr);
-      updateDispatchRowIndexes();
+
 
       if (rowObj.code) onDispatchRowCodeSelect(rowId, rowObj.code, false);
       if (typeof validateAndHighlightDispatchRow === 'function') validateAndHighlightDispatchRow(rowId);
@@ -23427,114 +23196,6 @@ window.google.script = {
       return rowId;
     }
 
-    // CHỨC NĂNG CHÈN DÒNG LÊN TRÊN VỊ TRÍ CHỌN TRONG PHIẾU PHÁT HÀNG
-    function insertDispatchFormRowBefore(targetRowId) {
-      const targetIdx = dispatchFormRows.findIndex(r => r.id === targetRowId);
-      if (targetIdx === -1) {
-        addDispatchFormRow(null, true);
-        return;
-      }
-
-      const rowId = 'dp_row_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4);
-      const rowObj = {
-        id: rowId,
-        code: '',
-        name: '',
-        unit: '',
-        quantity: '',
-        note: ''
-      };
-
-      dispatchFormRows.splice(targetIdx, 0, rowObj);
-
-      const targetTr = document.getElementById(`tr_${targetRowId}`);
-      const tbody = document.getElementById('dispatch-form-tbody');
-      if (!targetTr || !tbody) return;
-
-      const tr = document.createElement('tr');
-      tr.id = `tr_${rowId}`;
-      tr.className = "hover:bg-teal-50/30 transition border-b border-slate-100";
-      tr.innerHTML = buildDispatchRowInnerHtml(rowId, rowObj);
-
-      targetTr.parentNode.insertBefore(tr, targetTr);
-      updateDispatchRowIndexes();
-      calculateDispatchFormSummary();
-      if (typeof validateAndHighlightDispatchRow === 'function') validateAndHighlightDispatchRow(rowId);
-
-      setTimeout(() => {
-        const codeInp = document.getElementById(`input_dp_code_${rowId}`);
-        if (codeInp) {
-          codeInp.focus();
-          codeInp.select();
-        }
-      }, 50);
-    }
-
-    // CHỨC NĂNG DI CHUYỂN DÒNG LÊN TRÊN VÀ XUỐNG DƯỚI (PHIẾU PHÁT HÀNG)
-    function moveDispatchFormRowUp(rowId) {
-      const idx = dispatchFormRows.findIndex(r => r.id === rowId);
-      if (idx <= 0) return;
-      const temp = dispatchFormRows[idx];
-      dispatchFormRows[idx] = dispatchFormRows[idx - 1];
-      dispatchFormRows[idx - 1] = temp;
-
-      const tr = document.getElementById(`tr_${rowId}`);
-      const prevTr = tr ? tr.previousElementSibling : null;
-      if (tr && prevTr) {
-        tr.parentNode.insertBefore(tr, prevTr);
-        highlightMovedRow(tr);
-      }
-      updateDispatchRowIndexes();
-    }
-
-    function moveDispatchFormRowDown(rowId) {
-      const idx = dispatchFormRows.findIndex(r => r.id === rowId);
-      if (idx === -1 || idx >= dispatchFormRows.length - 1) return;
-      const temp = dispatchFormRows[idx];
-      dispatchFormRows[idx] = dispatchFormRows[idx + 1];
-      dispatchFormRows[idx + 1] = temp;
-
-      const tr = document.getElementById(`tr_${rowId}`);
-      const nextTr = tr ? tr.nextElementSibling : null;
-      if (tr && nextTr) {
-        tr.parentNode.insertBefore(nextTr, tr);
-        highlightMovedRow(tr);
-      }
-      updateDispatchRowIndexes();
-    }
-
-    function removeDispatchFormRow(rowId) {
-      if (dispatchFormRows.length <= 1) {
-        const r = dispatchFormRows[0];
-        r.code = ''; r.name = ''; r.unit = ''; r.quantity = ''; r.note = '';
-        const cInp = document.getElementById(`input_dp_code_${r.id}`);
-        if (cInp) cInp.value = '';
-        const qInp = document.getElementById(`input_dp_qty_${r.id}`);
-        if (qInp) qInp.value = '';
-        const nInp = document.getElementById(`input_dp_note_${r.id}`);
-        if (nInp) nInp.value = '';
-        const nEl = document.getElementById(`dp_name_${r.id}`);
-        if (nEl) nEl.innerText = '-';
-        const uEl = document.getElementById(`dp_unit_${r.id}`);
-        if (uEl) uEl.innerText = '-';
-        const sEl = document.getElementById(`dp_stock_${r.id}`);
-        if (sEl) sEl.innerText = '-';
-        calculateDispatchFormSummary();
-        return;
-      }
-      dispatchFormRows = dispatchFormRows.filter(r => r.id !== rowId);
-      const el = document.getElementById(`tr_${rowId}`);
-      if (el) el.remove();
-      updateDispatchRowIndexes();
-      calculateDispatchFormSummary();
-    }
-
-    function updateDispatchRowIndexes() {
-      const rows = document.querySelectorAll('#dispatch-form-tbody .dp-row-index');
-      rows.forEach((td, idx) => { td.innerText = idx + 1; });
-      const rowBadge = document.getElementById('dispatch-form-row-badge');
-      if (rowBadge) rowBadge.innerText = `${dispatchFormRows.length} dòng`;
-    }
 
     // HÀM KIỂM TRA & ĐÁNH DẤU CẢNH BÁO DÒNG PHIẾU PHÁT HÀNG
     function validateAndHighlightDispatchRow(rowId, strict = false) {
@@ -23678,6 +23339,7 @@ window.google.script = {
     }
 
     function calculateDispatchFormSummary() {
+      updateEntryUnits('dispatch', dispatchFormRows);
       let count = 0;
       let total = 0;
 
@@ -23778,6 +23440,7 @@ window.google.script = {
     setInterval(flushOfflineDispatchQueue, 45000);
 
     async function submitDispatchVoucher(andAddNew = false) {
+      if (!quickEntry.dispatch.finish()) return;
       const voucherNo = document.getElementById('dispatch-input-voucherno').value.trim() || generateDispatchVoucherNo();
       const date = document.getElementById('dispatch-input-date').value;
       const time = document.getElementById('dispatch-input-time').value;
@@ -24185,10 +23848,11 @@ window.google.script = {
       updateDailyVehicleSeqInput();
 
       // Xóa trắng bảng danh sách mặt hàng và tạo 1 dòng trống mới
+      quickEntry.dispatch.reset();
       dispatchFormRows = [];
       const tbody = document.getElementById('dispatch-form-tbody');
       if (tbody) tbody.innerHTML = '';
-      addDispatchFormRow(null, false);
+
       resetFastItemsQuantities();
       renderFastItemsTable('');
       calculateDispatchFormSummary();
@@ -27147,6 +26811,7 @@ window.google.script = {
           }
 
           // Xóa các dòng rỗng mặc định nếu có
+          quickEntry.dispatch.reset();
           dispatchFormRows = [];
           const tbody = document.getElementById('dispatch-form-tbody');
           if (tbody) tbody.innerHTML = '';
@@ -28599,6 +28264,7 @@ window.google.script = {
     }
 
     function handleDispatchExcelUpload(event) {
+      if (!quickEntry.dispatch.canChangeRows()) return;
       const file = event.target.files[0];
       if (!file) return;
 
@@ -28662,6 +28328,7 @@ window.google.script = {
             return;
           }
 
+          quickEntry.dispatch.beforeBatch();
           if (dispatchFormRows.length === 1 && !dispatchFormRows[0].code) {
             dispatchFormRows = [];
             const tbody = document.getElementById('dispatch-form-tbody');
@@ -28691,19 +28358,20 @@ window.google.script = {
     }
 
     function openDispatchQuickPasteModal() {
+      if (!quickEntry.dispatch.canChangeRows()) return;
       Swal.fire({
-        title: '<span class="text-base font-bold text-slate-800 flex items-center justify-center space-x-2"><i class="bi bi-clipboard-data text-amber-600"></i><span>Dán Nhanh Mặt Hàng Phát Cho Xe</span></span>',
+        title: 'Dán từ Excel',
         width: '620px',
         html: `
           <div class="text-left text-xs space-y-2.5 pt-1 text-slate-700">
             <p class="text-slate-500">
-              Sao chép trực tiếp 2 cột <b>Mã sản phẩm</b> và <b>Số lượng</b> từ Excel / Google Sheets rồi dán vào khung bên dưới:
+              Dán hai cột <b>Mã hàng</b> và <b>Số lượng</b>. Có thể thêm cột <b>Ghi chú</b> phía sau.
             </p>
             <textarea id="dispatch-quick-paste-input" rows="8" placeholder="L21	500&#10;O110	30&#10;M20	200" 
                       class="w-full p-3 border border-slate-300 rounded-xl font-mono text-xs focus:ring-2 focus:ring-teal-500 bg-slate-50/50 custom-scroll"></textarea>
             
             <div class="flex items-center space-x-2 pt-1">
-              <input type="checkbox" id="dispatch-quick-paste-overwrite" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500 w-4 h-4 cursor-pointer" checked>
+              <input type="checkbox" id="dispatch-quick-paste-overwrite" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500 w-4 h-4 cursor-pointer">
               <label for="dispatch-quick-paste-overwrite" class="text-xs font-semibold text-slate-700 cursor-pointer select-none">
                 Xóa các dòng hiện có trong phiếu trước khi đưa dữ liệu mới vào
               </label>
@@ -28714,7 +28382,7 @@ window.google.script = {
           </div>
         `,
         showCancelButton: true,
-        confirmButtonText: '<i class="bi bi-check2-circle mr-1"></i> Đọc và hiển thị dữ liệu',
+        confirmButtonText: 'Đưa vào bảng',
         cancelButtonText: 'Hủy bỏ',
         confirmButtonColor: '#0d9488',
         cancelButtonColor: '#64748b',
@@ -28723,10 +28391,15 @@ window.google.script = {
           if (textarea) textarea.focus();
         },
         preConfirm: () => {
-          const rawText = document.getElementById('dispatch-quick-paste-input').value.trim();
+          const rawText = document.getElementById('dispatch-quick-paste-input').value;
           const overwrite = document.getElementById('dispatch-quick-paste-overwrite').checked;
           if (!rawText) {
             Swal.showValidationMessage('Vui lòng dán dữ liệu vào khung trước khi bấm!');
+            return false;
+          }
+          const result = parseEntryPaste(rawText, 'dispatch');
+          if (result.error) {
+            Swal.showValidationMessage(result.error);
             return false;
           }
           return { rawText, overwrite };
@@ -28739,77 +28412,14 @@ window.google.script = {
     }
 
     function processDispatchQuickPasteData(rawText, overwrite) {
-      const lines = rawText.split(/\r?\n/);
-      const parsedItems = [];
-      const notFoundRows = [];
-      let skippedHeader = false;
-
-      lines.forEach((line, lineIdx) => {
-        const trimmed = line.trim();
-        if (!trimmed) return;
-
-        let parts = [];
-        if (trimmed.includes('\t')) parts = trimmed.split('\t');
-        else if (trimmed.includes(',')) parts = trimmed.split(',');
-        else if (trimmed.includes(';')) parts = trimmed.split(';');
-        else parts = trimmed.split(/\s+/);
-
-        if (parts.length >= 2) {
-          const rawCode = String(parts[0] || '').trim();
-          const rawQty = String(parts[1] || '').trim();
-          const rawNote = parts.length >= 3 ? String(parts.slice(2).join(' ')).trim() : '';
-
-          const isHeader = ['mã', 'ma', 'mã hàng', 'mã số', 'mã sản phẩm', 'code', 'item'].includes(rawCode.toLowerCase());
-          if (isHeader) {
-            skippedHeader = true;
-            return;
-          }
-
-          const qty = parseSmartNumber(rawQty);
-
-          if (rawCode && qty > 0) {
-            const matchedMaster = inventoryMap[rawCode.toLowerCase()] || (window.masterProductMap && window.masterProductMap[rawCode.toLowerCase()]);
-            let finalCode = rawCode.toUpperCase();
-            let itemName = `Sản phẩm ${finalCode}`;
-            let itemUnit = 'Cái';
-            let isNotFound = false;
-
-            if (matchedMaster) {
-              finalCode = matchedMaster.code;
-              itemName = matchedMaster.name;
-              itemUnit = matchedMaster.unit;
-            } else {
-              isNotFound = true;
-              notFoundRows.push({ lineIndex: lineIdx + 1, code: finalCode, qty: qty });
-            }
-
-            // Kể cả khi mã chưa tồn tại, VẪN THỰC HIỆN DÁN vào phiếu phát hàng
-            parsedItems.push({
-              code: finalCode,
-              name: itemName,
-              unit: itemUnit,
-              quantity: qty,
-              note: rawNote || ''
-            });
-          }
-        }
-      });
-
-      if (parsedItems.length === 0) {
-        Swal.fire('Chú ý', 'Không thể bóc tách được dòng nào hợp lệ. Đảm bảo dữ liệu gồm 2 cột: Cột 1 là Mã sản phẩm, Cột 2 là Số lượng phát > 0.', 'warning');
-        return;
-      }
-
+      const { error, parsedItems, notFoundRows, skippedHeader } = parseEntryPaste(rawText, 'dispatch');
+      if (error) return Swal.fire('Kiểm tra dữ liệu', error, 'warning');
+      quickEntry.dispatch.beforeBatch();
       if (overwrite) {
         dispatchFormRows = [];
         const tbody = document.getElementById('dispatch-form-tbody');
         if (tbody) tbody.innerHTML = '';
-      } else {
-        if (dispatchFormRows.length === 1 && !dispatchFormRows[0].code) {
-          dispatchFormRows = [];
-          const tbody = document.getElementById('dispatch-form-tbody');
-          if (tbody) tbody.innerHTML = '';
-        }
+
       }
 
       parsedItems.forEach(item => {
@@ -30115,13 +29725,7 @@ window.google.script = {
         } else if (currentIndex === allInputs.length - 1) {
           // Ô cuối cùng trong bảng phát nhanh -> Tự động chuyển xuống ô của Mặt hàng bổ sung khác
           setTimeout(() => {
-            const nextRowInp = document.querySelector('#dispatch-form-tbody input[id^="input_dp_qty_"]') ||
-                               document.querySelector('#dispatch-form-tbody input[id^="input_dp_code_"]');
-            if (nextRowInp) {
-              nextRowInp.focus();
-              nextRowInp.select();
-              nextRowInp.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
+            quickEntry.dispatch.focus();
           }, 15);
         }
       } else if (event.key === 'ArrowDown') {
@@ -33618,6 +33222,7 @@ window.google.script = {
       const creatorInp = document.getElementById('kiemke-input-creator');
       const whInp = document.getElementById('kiemke-input-warehouse');
 
+      quickEntry.kiemke.reset();
       if (voucherToEdit) {
         currentEditingKiemKeId = voucherToEdit.id;
         document.getElementById('kiemke-form-title').innerText = 'Chỉnh sửa phiếu tính tiền chênh lệch';
@@ -33638,7 +33243,7 @@ window.google.script = {
         }
         if (creatorInp) creatorInp.value = curFullName || '';
         document.getElementById('kiemke-input-notes').value = '';
-        currentKiemKeItems = [{ code: '', name: '', unit: '', book_qty: 0, actual_qty: '', price: 0, note: '' }];
+        currentKiemKeItems = [];
       }
 
       if (!isAdmin) {
@@ -33665,18 +33270,12 @@ window.google.script = {
       renderKiemKeFormItems();
       calculateKiemKeSummary();
 
-      setTimeout(() => {
-        const firstCodeInp = document.querySelector('#kiemke-items-tbody input.row-code');
-        if (firstCodeInp) {
-          firstCodeInp.focus();
-          firstCodeInp.select();
-        }
-      }, 150);
+      if (!voucherToEdit) quickEntry.kiemke.focus();
     }
 
     function closeCreateKiemKeForm() {
       const rows = document.querySelectorAll('#kiemke-items-tbody tr[data-kiemke-row]');
-      if (rows.length > 0) {
+      if (rows.length > 0 || quickEntry.kiemke.pending()) {
         Swal.fire({
           title: 'Quay lại danh sách?',
           text: 'Các thông tin kiểm kê chưa lưu sẽ bị hủy bỏ. Bạn có chắc muốn quay lại?',
@@ -33700,6 +33299,7 @@ window.google.script = {
       const stickyBar = document.getElementById('sticky-kiemke-bar');
       if (stickyBar) stickyBar.classList.add('hidden');
       currentEditingKiemKeId = null;
+      quickEntry.kiemke.reset();
       currentKiemKeItems = [];
     }
 
@@ -33722,6 +33322,7 @@ window.google.script = {
     }
 
     function populateKiemKeFromInventory(mode) {
+      if (!quickEntry.kiemke.canChangeRows()) return;
       const sourceCatalog = getFullProductCatalogList();
       if (!sourceCatalog || sourceCatalog.length === 0) {
         Swal.fire('Thông báo', 'Dữ liệu bảng tồn kho hiện đang được tải hoặc trống. Vui lòng thử lại sau giây lát!', 'info');
@@ -33738,6 +33339,7 @@ window.google.script = {
         return;
       }
 
+      quickEntry.kiemke.beforeBatch();
       currentKiemKeItems = sourceItems.map(it => {
         const bookQty = Number(it.stock) || 0;
         const price = getProductPrice(it.code);
@@ -33767,14 +33369,7 @@ window.google.script = {
       if (!tbody) return;
 
       if (!currentKiemKeItems || currentKiemKeItems.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="9" class="text-center py-12 text-slate-400">
-              <i class="bi bi-clipboard2-plus text-3xl block mb-2 opacity-50 text-amber-500"></i>
-              <span>Bảng kiểm kê đang trống. Hãy bấm <b>"Thêm Sản Phẩm (F2)"</b> hoặc <b>"Dán Nhanh (Mã - SL)"</b> để bắt đầu kiểm kê.</span>
-            </td>
-          </tr>
-        `;
+        tbody.replaceChildren();
         return;
       }
 
@@ -33814,6 +33409,10 @@ window.google.script = {
       };
     }
 
+    function kiemKeStatusText(value) {
+      return value === '' ? 'Chưa nhập' : Number(value) > 0 ? 'Thừa' : Number(value) < 0 ? 'Thiếu' : 'Khớp';
+    }
+
     function buildKiemKeRowHtml(item, stt) {
       const rowId = item.rowId || ('kkr_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7));
       const actualVal = (item.actual_qty !== undefined && item.actual_qty !== null && item.actual_qty !== '') ? item.actual_qty : '';
@@ -33844,13 +33443,13 @@ window.google.script = {
       const v = getKiemKeQtyVisualState_(actualVal);
 
       return `
-        <tr data-kiemke-row="true" data-row-id="${rowId}" class="${v.rowClass}">
+        <tr data-kiemke-row="true" data-book-qty="${Number(item.book_qty) || 0}" data-row-id="${rowId}" class="${v.rowClass}">
           <!-- 1. STT -->
           <td class="px-2 py-2 text-center font-mono font-bold text-slate-400 row-stt align-middle">${stt}</td>
 
           <!-- 2. MÃ SP -->
           <td class="px-2 py-2 text-center relative align-middle min-w-[118px] w-32">
-            <input type="text" size="8" id="input_kk_code_${rowId}" value="${escapeHtml(item.code || '')}" 
+            <input aria-label="Mã hàng" type="text" size="8" id="input_kk_code_${rowId}" value="${escapeHtml(item.code || '')}" 
                    data-last-selected-code="${escapeHtml(item.code || '')}"
                    oninput="handleKiemKeCodeInput('${rowId}', this.value)"
                    onkeydown="handleKiemKeCodeKeydown(event, '${rowId}')"
@@ -33878,7 +33477,7 @@ window.google.script = {
 
           <!-- 5. KIỂM KÊ THỰC TẾ -->
           <td class="px-2 py-2 text-right align-middle min-w-[118px] w-[124px]">
-            <input type="number" step="any" id="input_kk_qty_${rowId}" value="${actualVal}" 
+            <input aria-label="SL chênh lệch" type="number" step="any" id="input_kk_qty_${rowId}" value="${escapeHtml(String(actualVal))}" 
                    oninput="onKiemKeActualQtyChange(this)" 
                    onwheel="this.blur()"
                    onkeydown="handleKiemKeQtyKeydown(event, '${rowId}')"
@@ -33899,29 +33498,17 @@ window.google.script = {
             ${amountDisplay}
           </td>
 
+          <td class="text-center"><span class="qe-status">${kiemKeStatusText(actualVal)}</span></td>
           <!-- 8. GHI CHÚ -->
           <td class="px-2 py-2 text-left align-middle w-32 min-w-[116px]">
-            <input type="text" size="10" value="${escapeHtml(item.note || '')}" 
-                   placeholder="Ghi chú..." 
+            <input aria-label="Ghi chú" type="text" size="10" value="${escapeHtml(item.note || '')}" 
+                   placeholder="—" 
                    class="row-note w-full min-w-[104px] h-[34px] px-2.5 text-left text-xs text-slate-700 border border-slate-200 hover:border-slate-300 focus:border-blue-500 rounded-lg bg-white/90 transition placeholder:text-slate-400 placeholder:italic placeholder:text-[11px]">
           </td>
 
           <!-- 9. THAO TÁC -->
-          <td class="px-1.5 py-1.5 text-center align-middle no-print min-w-[124px]">
-            <div class="kk-actions">
-              <button type="button" onclick="moveKiemKeRowUp(this)" title="Di chuyển dòng lên trên (Alt + ↑)" class="kk-icon-btn" aria-label="Di chuyển lên">
-                <i class="bi bi-chevron-up text-xs"></i>
-              </button>
-              <button type="button" onclick="moveKiemKeRowDown(this)" title="Di chuyển dòng xuống dưới (Alt + ↓)" class="kk-icon-btn" aria-label="Di chuyển xuống">
-                <i class="bi bi-chevron-down text-xs"></i>
-              </button>
-              <button type="button" onclick="insertKiemKeRowBefore(this)" title="Chèn 1 dòng lên trên (Phím tắt: Insert hoặc Shift+Enter)" class="kk-icon-btn" aria-label="Chèn dòng lên trên">
-                <i class="bi bi-arrow-bar-up text-xs"></i>
-              </button>
-              <button type="button" onclick="removeKiemKeRow(this)" class="kk-icon-btn is-danger" title="Xóa dòng này" aria-label="Xóa dòng">
-                <i class="bi bi-trash3 text-xs"></i>
-              </button>
-            </div>
+          <td class="px-1.5 py-1.5 text-center align-middle no-print">
+          <button class="qe-more" type="button" aria-label="Thao tác dòng" aria-expanded="false" title="Thao tác dòng"><i class="bi bi-three-dots"></i></button>
           </td>
         </tr>
       `;
@@ -33931,11 +33518,9 @@ window.google.script = {
       const tbody = document.getElementById('kiemke-items-tbody');
       if (!tbody) return;
 
-      // Xóa thông báo trống nếu có
-      const emptyRow = tbody.querySelector('td[colspan="9"], td[colspan="11"]');
-      if (emptyRow) tbody.innerHTML = '';
 
-      const stt = tbody.querySelectorAll('tr[data-kiemke-row]').length + 1;
+
+      const stt = tbody.rows.length + 1;
       const defaultData = data || {
         code: '',
         name: '',
@@ -33962,109 +33547,9 @@ window.google.script = {
       if (typeof validateAndHighlightKiemKeRow === 'function' && addedTr) validateAndHighlightKiemKeRow(addedTr);
     }
 
-    // CHỨC NĂNG CHÈN DÒNG LÊN TRÊN VỊ TRÍ CHỌN TRONG PHIẾU KIỂM KÊ / TÍNH TIỀN CHÊNH LỆCH
-    function insertKiemKeRowBefore(targetEl) {
-      const targetTr = targetEl.closest ? targetEl.closest('tr') : targetEl;
-      if (!targetTr) return;
-
-      const tbody = document.getElementById('kiemke-items-tbody');
-      if (!tbody) return;
-
-      const defaultData = {
-        code: '',
-        name: '',
-        unit: '',
-        book_qty: 0,
-        actual_qty: '',
-        price: 0,
-        note: ''
-      };
-
-      const rowHtml = buildKiemKeRowHtml(defaultData, 1);
-      targetTr.insertAdjacentHTML('beforebegin', rowHtml);
-
-      const newTr = targetTr.previousElementSibling;
-
-      // Cập nhật lại STT của tất cả các dòng
-      const rows = tbody.querySelectorAll('tr[data-kiemke-row]');
-      rows.forEach((r, i) => {
-        const sttEl = r.querySelector('.row-stt');
-        if (sttEl) sttEl.innerText = i + 1;
-      });
-
-      calculateKiemKeSummary();
-      if (typeof validateAndHighlightKiemKeRow === 'function' && newTr) validateAndHighlightKiemKeRow(newTr);
-
-      setTimeout(() => {
-        if (newTr) {
-          const codeInp = newTr.querySelector('.row-code');
-          if (codeInp) {
-            codeInp.focus();
-            codeInp.select();
-          }
-        }
-      }, 50);
-    }
-
-    // CHỨC NĂNG DI CHUYỂN DÒNG LÊN TRÊN VÀ XUỐNG DƯỚI (PHIẾU KIỂM KÊ)
-    function moveKiemKeRowUp(el) {
-      const tr = el.closest ? el.closest('tr') : el;
-      if (!tr) return;
-      const prevTr = tr.previousElementSibling;
-      if (!prevTr || !prevTr.hasAttribute('data-kiemke-row')) return;
-
-      tr.parentNode.insertBefore(tr, prevTr);
-
-      const tbody = document.getElementById('kiemke-items-tbody');
-      if (tbody) {
-        const rows = tbody.querySelectorAll('tr[data-kiemke-row]');
-        rows.forEach((r, i) => {
-          const sttEl = r.querySelector('.row-stt');
-          if (sttEl) sttEl.innerText = i + 1;
-        });
-      }
-      highlightMovedRow(tr);
-    }
-
-    function moveKiemKeRowDown(el) {
-      const tr = el.closest ? el.closest('tr') : el;
-      if (!tr) return;
-      const nextTr = tr.nextElementSibling;
-      if (!nextTr || !nextTr.hasAttribute('data-kiemke-row')) return;
-
-      tr.parentNode.insertBefore(nextTr, tr);
-
-      const tbody = document.getElementById('kiemke-items-tbody');
-      if (tbody) {
-        const rows = tbody.querySelectorAll('tr[data-kiemke-row]');
-        rows.forEach((r, i) => {
-          const sttEl = r.querySelector('.row-stt');
-          if (sttEl) sttEl.innerText = i + 1;
-        });
-      }
-      highlightMovedRow(tr);
-    }
-
-    function removeKiemKeRow(btn) {
-      const tr = btn.closest('tr');
-      if (!tr) return;
-      tr.remove();
-
-      // Cập nhật lại STT
-      const rows = document.querySelectorAll('#kiemke-items-tbody tr[data-kiemke-row]');
-      rows.forEach((r, i) => {
-        const sttEl = r.querySelector('.row-stt');
-        if (sttEl) sttEl.innerText = i + 1;
-      });
-
-      if (rows.length === 0) {
-        renderKiemKeFormItems();
-      }
-
-      calculateKiemKeSummary();
-    }
 
     function clearKiemKeRows() {
+      if (!quickEntry.kiemke.canChangeRows()) return;
       Swal.fire({
         title: 'Xóa trắng bảng kiểm kê?',
         text: 'Toàn bộ các mặt hàng đang kiểm kê sẽ bị xóa khỏi bảng.',
@@ -34075,6 +33560,7 @@ window.google.script = {
         confirmButtonColor: '#e11d48'
       }).then(res => {
         if (res.isConfirmed) {
+          quickEntry.kiemke.beforeBatch();
           currentKiemKeItems = [];
           renderKiemKeFormItems();
           calculateKiemKeSummary();
@@ -34200,7 +33686,7 @@ window.google.script = {
       if (!hasCode && !hasQty) {
         if (strict) {
           isError = true;
-          errorMsg = 'Dòng trống (chưa điền mã và số lượng kiểm kê)';
+          errorMsg = 'Dòng trống (chưa điền mã và số chênh lệch)';
           isCodeError = true;
           isQtyError = true;
         }
@@ -34214,7 +33700,7 @@ window.google.script = {
         isCodeError = true;
       } else if (hasCode && isCodeValid && !hasQty && strict) {
         isError = true;
-        errorMsg = 'Chưa điền số lượng kiểm kê thực tế';
+        errorMsg = 'Chưa điền số chênh lệch';
         isQtyError = true;
       }
 
@@ -34370,7 +33856,7 @@ window.google.script = {
       if (e.key === 'Enter') {
         e.preventDefault();
         // Nhấn Enter ở ô số lượng sẽ tự động tạo dòng mới và nhảy con trỏ sang ô mã hàng
-        addKiemKeRow(null, true);
+        quickEntry.kiemke.focus();
       }
     }
 
@@ -34423,6 +33909,7 @@ window.google.script = {
       }
 
       // Cập nhật sắc thái Dương (+ Thừa) / Âm (− Thiếu) / Khớp rõ ràng & hài hòa
+      tr.querySelector('.qe-status').textContent = kiemKeStatusText(actualVal);
       const v = getKiemKeQtyVisualState_(actualVal);
       const isMoved = tr.classList.contains('active-moved-row');
       const hasErr = tr.classList.contains('row-kk-error');
@@ -34579,6 +34066,7 @@ window.google.script = {
     }
 
     function openPasteKiemKeModal() {
+      if (!quickEntry.kiemke.canChangeRows()) return;
       const modal = document.getElementById('kiemke-paste-modal');
       if (modal) {
         modal.classList.remove('hidden');
@@ -34601,29 +34089,18 @@ window.google.script = {
 
     function handlePasteKiemKeData() {
       const textarea = document.getElementById('kiemke-paste-textarea');
-      const text = textarea ? textarea.value.trim() : '';
-      if (!text) {
+      const text = textarea ? textarea.value : '';
+      if (!text.trim()) {
         Swal.fire('Thông báo', 'Vui lòng dán dữ liệu kiểm kê vào ô văn bản!', 'info');
         return;
       }
 
       const mode = document.querySelector('input[name="kiemke-paste-mode"]:checked')?.value || 'replace';
-      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-
+      const {error, parsedItems, notFoundRows} = parseEntryPaste(text, 'kiemke');
+      if (error) return Swal.fire('Kiểm tra dữ liệu', error, 'warning');
       let matchedCount = 0;
       let newRowsCount = 0;
-      const notFoundRows = [];
-
-      // Nếu bảng đang có 1 dòng khởi tạo trống duy nhất thì xóa đi để nạp toàn bộ danh sách mới vào
-      const currentRows = document.querySelectorAll('#kiemke-items-tbody tr[data-kiemke-row]');
-      if (currentRows.length === 1) {
-        const firstCode = currentRows[0].querySelector('input.row-code')?.value.trim();
-        const firstQty = currentRows[0].querySelector('input.row-actual-qty')?.value.trim();
-        if (!firstCode && !firstQty) {
-          const tbody = document.getElementById('kiemke-items-tbody');
-          if (tbody) tbody.innerHTML = '';
-        }
-      }
+      quickEntry.kiemke.beforeBatch();
 
       // Gom map các dòng đang có trên bảng
       const existingRowsMap = new Map();
@@ -34635,43 +34112,21 @@ window.google.script = {
         }
       });
 
-      lines.forEach((line, lineIdx) => {
-        const trimmed = line.trim();
-        if (!trimmed) return;
-
-        // Hỗ trợ phân cách tab, chấm phẩy, phẩy hoặc khoảng trắng linh hoạt
-        let parts = [];
-        if (trimmed.includes('\t')) parts = trimmed.split('\t');
-        else if (trimmed.includes(';')) parts = trimmed.split(';');
-        else if (trimmed.includes(',')) parts = trimmed.split(',');
-        else parts = trimmed.split(/\s+/);
-
-        parts = parts.map(p => p.trim()).filter(Boolean);
-        if (parts.length < 2) return;
-
-        const code = parts[0].toUpperCase();
-        const rawQty = parts[1];
-        const isHeader = ['mã', 'ma', 'mã hàng', 'mã số', 'mã sp', 'code', 'item'].includes(code.toLowerCase());
-        if (isHeader) return;
-
-        // Số lượng được phép âm hoặc dương
-        const qty = parseSmartNumber(rawQty);
-
-        const invItem = (typeof getFullProductCatalogItem === 'function' ? getFullProductCatalogItem(code) : null) || inventoryMap[code.toLowerCase()] || (window.masterProductMap && window.masterProductMap[code.toLowerCase()]);
-        if (!invItem) {
-          notFoundRows.push({ lineIndex: lineIdx + 1, code: code, qty: qty });
-        }
-
+      parsedItems.forEach(item => {
+        const code = item.code.toUpperCase();
+        const qty = item.quantity;
+        const invItem = getFullProductCatalogItem(code);
         if (existingRowsMap.has(code)) {
           const tr = existingRowsMap.get(code);
           const actualInp = tr.querySelector('input.row-actual-qty');
           if (actualInp) {
             if (mode === 'append') {
               const curVal = Number(actualInp.value) || 0;
-              actualInp.value = curVal + qty;
+              actualInp.value = Number((curVal + qty).toFixed(6));
             } else {
               actualInp.value = qty;
             }
+            if (item.note) tr.querySelector('.row-note').value = item.note;
             updateKiemKeRowCalculations(tr, true);
             matchedCount++;
           }
@@ -34686,7 +34141,7 @@ window.google.script = {
             book_qty: bookQty,
             actual_qty: qty,
             price: price,
-            note: ''
+            note: item.note
           }, false, true);
 
           const addedTr = document.getElementById('kiemke-items-tbody')?.lastElementChild;
@@ -34716,7 +34171,7 @@ window.google.script = {
                   <i class="bi bi-exclamation-triangle-fill text-rose-600 text-sm"></i>
                   <span>Phát hiện <b>${notFoundRows.length} dòng</b> có mã CHƯA TỒN TẠI trong kho:</span>
                 </div>
-                <p class="text-[11px] text-rose-800">Đã cập nhật thực tế cho <b>${matchedCount} mã có sẵn</b> và thêm <b>${newRowsCount} mã hàng</b> vào bảng. Các dòng có mã chưa có trong kho đã được <b>đánh dấu CẢNH BÁO ĐỎ</b> trên bảng:</p>
+                <p class="text-[11px] text-rose-800">Đã cập nhật chênh lệch cho <b>${matchedCount} mã có sẵn</b> và thêm <b>${newRowsCount} mã hàng</b> vào bảng. Các dòng có mã chưa có trong kho đã được <b>đánh dấu CẢNH BÁO ĐỎ</b> trên bảng:</p>
               </div>
               <div class="max-h-48 overflow-y-auto custom-scroll space-y-1 font-mono text-[11px] bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                 ${notFoundRows.map(r => `
@@ -34745,7 +34200,7 @@ window.google.script = {
         Swal.fire({
           icon: 'success',
           title: 'Nạp dữ liệu kiểm kê thành công!',
-          html: `Đã cập nhật thực tế cho <b>${matchedCount} mã hàng có sẵn</b> và thêm mới <b>${newRowsCount} mã hàng</b> vào bảng.`,
+          html: `Đã cập nhật chênh lệch cho <b>${matchedCount} mã hàng có sẵn</b> và thêm mới <b>${newRowsCount} mã hàng</b> vào bảng.`,
           timer: 2000,
           showConfirmButton: false
         });
@@ -34753,6 +34208,7 @@ window.google.script = {
     }
 
     async function saveKiemKeVoucher(andPrint) {
+      if (!quickEntry.kiemke.finish()) return;
       const voucherCode = document.getElementById('kiemke-input-code')?.value.trim();
       const kiemKeDate = document.getElementById('kiemke-input-date')?.value;
       const warehouseSelect = document.getElementById('kiemke-input-warehouse');
@@ -34861,7 +34317,7 @@ window.google.script = {
                 `).join('')}
               </div>
               <div class="p-2.5 bg-amber-50 border border-amber-300 rounded-xl text-[11px] text-amber-900 font-medium">
-                ⚠️ <b>Bắt buộc:</b> Phải sửa và thay đổi mã khớp với danh mục kho và điền số lượng kiểm kê thì mới được lưu phiếu.
+                ⚠️ <b>Bắt buộc:</b> Phải sửa và thay đổi mã khớp với danh mục kho và điền số chênh lệch thì mới được lưu phiếu.
               </div>
             </div>
           `,
@@ -35438,6 +34894,7 @@ window.google.script = {
     }
 
     function exportCurrentKiemKeFormToExcel() {
+      if (!quickEntry.kiemke.finish()) return;
       const rows = document.querySelectorAll('#kiemke-items-tbody tr[data-kiemke-row]');
       if (rows.length === 0) {
         Swal.fire('Thông báo', 'Bảng kiểm kê đang trống để xuất Excel!', 'info');
@@ -36202,6 +35659,536 @@ window.google.script = {
           .clearAllWarehouseData(pwd, clearVehiclesAndStaff);
       });
     }
+
+    // BEGIN QUICK ENTRY
+    // Số lượng kho giữ cách đọc dấu phân nhóm của phiếu. Kiểm kê nhận cả số âm và 0.
+    function readEntryQuantity(value, kk) {
+      const raw = String(value).trim().replace('−','-');
+      if (kk) return /^[+-]?\d+(?:[.,]\d{1,6})?$/.test(raw) ? Number(raw.replace(',','.')) : NaN;
+      if (!/^\+?(?:\d+(?:[.,]\d{1,2})?|[1-9]\d{0,2}(?:,\d{3})+(?:\.\d{1,2})?|[1-9]\d{0,2}(?:\.\d{3})+(?:,\d{1,2})?)$/.test(raw)) return NaN;
+      return parseSmartNumber(raw);
+    }
+
+    function parseEntryPaste(text, kind) {
+      const parsedItems = [], notFoundRows = [], kk = kind === 'kiemke';
+      let skippedHeader = false;
+      const lines = text.split(/\r?\n/);
+      for (const [i, line] of lines.entries()) {
+        if (!line.trim()) continue;
+        const parts = line.includes('\t') ? line.split('\t') : line.includes(';') ? line.split(';')
+          : /^\S+?\s*,/.test(line.trim()) ? line.trim().split(/,\s*/) : line.trim().split(/\s+/);
+        const code = parts[0].trim();
+        if (!parsedItems.length && /^(mã|ma|mã hàng|mã số|mã sp|mã sản phẩm|code|item)$/i.test(code)) {
+          skippedHeader = true;
+          continue;
+        }
+        const raw = (parts[1] || '').trim().replace('−','-');
+        const grouped = /^[+-]?[1-9]\d{0,2}(?:(?:,\d{3})+(?:\.\d{1,2})?|(?:\.\d{3})+(?:,\d{1,2})?)$/.test(raw);
+        const quantity = kk && grouped ? parseSmartNumber(raw) : readEntryQuantity(raw, kk);
+        if (!code || !Number.isFinite(quantity) || (!kk && quantity <= 0)) {
+          const example = kk ? 'số chênh lệch (+6, -2 hoặc 0)' : 'số lượng lớn hơn 0';
+          return { error: `Kiểm tra dòng ${i + 1}. Cần có mã hàng và ${example}.` };
+        }
+        const item = getFullProductCatalogItem(code);
+        if (!item) notFoundRows.push({ lineIndex: i + 1, code: code.toUpperCase(), qty: quantity });
+        parsedItems.push({
+          code: item?.code || code.toUpperCase(), quantity, name: item?.name || `Sản phẩm ${code.toUpperCase()}`,
+          unit: item?.unit || 'Cái', quality: document.getElementById('qe-' + kind + '-quality')?.value || 'TP',
+          note: parts.slice(2).join(' ').trim(), lineIndex: i + 1
+        });
+      }
+      if (!parsedItems.length) return { error: 'Hãy dán ít nhất một dòng có mã hàng và số lượng.' };
+      return { parsedItems, notFoundRows, skippedHeader };
+    }
+
+    function entryStock(item, quality) {
+      const live = inventoryMap[String(item.code).toLowerCase()] || item;
+      return (quality === 'PP' ? live.stockPP : quality === 'TP' ? live.stockTP : null) ?? live.stock;
+    }
+
+    function updateEntryUnits(kind, items) {
+      const totals = new Map();
+      for (const row of items) {
+        const n = parseSmartNumber(row.quantity);
+        const unit = row.unit || '';
+        if (row.code && n > 0) totals.set(unit, (totals.get(unit) || 0) + n);
+      }
+      const info = document.getElementById('qe-' + kind + '-totals');
+      info.hidden = !totals.size;
+      info.lastElementChild.textContent = Array.from(totals, ([unit, n]) => `${formatNumber(n)} ${unit}`).join('  ·  ');
+    }
+
+    function setupQuickEntry(kind, options) {
+      const byId = id => document.getElementById(id);
+      const tbody = byId(options.body);
+      const panel = tbody.closest('.qe-panel');
+      const entry = panel.querySelector('.qe-entry');
+      const kk = kind === 'kiemke', dispatch = kind === 'dispatch', typed = !kk && !dispatch;
+      const key = 'qe-' + kind;
+      const field = suffix => byId(key + '-' + suffix);
+      const rows = options.rows;
+      const barcode = () => kind === 'voucher' && byId('barcode-mode-toggle').checked;
+      const history = [];
+      let selected = null, target = null, editing = false;
+      let matches = [], cursor = -1, menuButton = null;
+      const qtyTitle = () => kind === 'voucher' ? (currentVoucherType === 'NHAP' ? 'Số lượng nhập' : 'Số lượng xuất') : options.qty;
+      entry.innerHTML = `
+        <div class="qe-grid">
+          <div class="qe-search">
+            <label for="${key}-product">Sản phẩm <kbd>F2</kbd></label>
+            <div class="qe-control"><i class="bi bi-search" aria-hidden="true"></i>
+              <input id="${key}-product" type="text" autocomplete="off" spellcheck="false" placeholder="Gõ mã hoặc tên sản phẩm"
+                     role="combobox" aria-required="true" aria-expanded="false" aria-autocomplete="list" aria-controls="${key}-results" aria-describedby="${key}-feedback">
+              <button id="${key}-clear" type="button" aria-label="Bỏ chọn sản phẩm" hidden><i class="bi bi-x-lg"></i></button>
+            </div>
+          </div>
+          ${typed ? `<div><label for="${key}-quality">Phân loại</label>
+            <div class="qe-control"><select id="${key}-quality"><option value="TP">Thành phẩm</option><option value="PP">Phế phẩm</option></select></div></div>` : ''}
+          <div><label id="${key}-label" for="${key}-qty">${qtyTitle()}</label>
+            <div class="qe-control"><input id="${key}-qty" autocomplete="off" inputmode="${kk ? 'text' : 'decimal'}"
+              placeholder="${kk ? '+ / − / 0' : '0'}" aria-required="true" aria-describedby="${key}-feedback"><span id="${key}-unit"></span></div></div>
+          ${dispatch ? '' : `<div class="qe-note"><label for="${key}-note">${kind === 'nhaptra' ? 'Lý do trả' : 'Ghi chú'} <small>Không bắt buộc</small></label>
+            <div class="qe-control"><input id="${key}-note" autocomplete="off" placeholder="Nhập ghi chú"></div></div>`}
+          <button type="button" class="pd-btn pd-btn-primary qe-add" id="${key}-add"><i class="bi bi-plus-lg"></i><span>Thêm dòng</span><kbd aria-label="Enter"><i class="bi bi-arrow-return-left"></i></kbd></button>
+        </div>
+        <div class="qe-help">
+          <div id="${key}-feedback" role="status"><i class="bi bi-info-circle"></i><span></span></div>
+          <button id="${key}-cancel" type="button" hidden>Hủy chỉnh sửa</button>
+          <div class="qe-guide"><kbd>↑</kbd><kbd>↓</kbd> Chọn mã <kbd>Enter</kbd> Xác nhận</div>
+        </div>`;
+
+      const product = field('product'), qty = field('qty'), note = field('note'), quality = field('quality');
+      const add = field('add'), cancel = field('cancel'), feedback = field('feedback');
+      const undo = panel.querySelector('.qe-undo');
+      const results = document.createElement('div');
+      results.id = key + '-results';
+      results.className = 'qe-pop qe-options no-print';
+      results.setAttribute('role','listbox');
+      results.setAttribute('aria-label','Gợi ý sản phẩm');
+      const menu = document.createElement('div');
+      menu.className = 'qe-pop qe-menu no-print';
+      menu.innerHTML = [
+        ['edit','pencil','Sửa dòng',''], ['insert','arrow-bar-up','Chèn phía trên','Insert'],
+        ['up','chevron-up','Chuyển lên','Alt ↑'], ['down','chevron-down','Chuyển xuống','Alt ↓'],
+        ['delete','trash3','Xóa dòng','']
+      ].map(([action,icon,label,hint]) => `<button type="button" data-action="${action}"><i class="bi bi-${icon}"></i>${label}<small>${hint}</small></button>`).join('');
+      results.hidden = menu.hidden = true;
+      document.body.append(results, menu);
+
+      // Các bảng có vùng cuộn riêng. Đặt danh sách nổi ngoài bảng để không bị cắt.
+      function place(pop, anchor) {
+        const r = anchor.getBoundingClientRect(), width = window.innerWidth, height = window.innerHeight;
+        const w = Math.min(width - 24, pop === menu ? 228 : Math.max(450, r.width));
+        const below = height - r.bottom - 16, above = r.top - 16;
+        const up = below < 245 && above > below;
+        pop.style.width = w + 'px';
+        pop.style.maxHeight = Math.min(328, Math.max(80, up ? above : below)) + 'px';
+        pop.style.left = Math.max(12, Math.min(width - w - 12, pop === menu ? r.right - w : r.left)) + 'px';
+        pop.style.top = (up ? Math.max(8, r.top - pop.offsetHeight - 6) : r.bottom + 6) + 'px';
+      }
+      function closeResults() {
+        results.hidden = true;
+        product.setAttribute('aria-expanded','false');
+        product.removeAttribute('aria-activedescendant');
+        cursor = -1;
+      }
+      function closeMenu() {
+        menu.hidden = true;
+        menuButton?.setAttribute('aria-expanded','false');
+        menuButton = null;
+      }
+      function closePopups() { closeMenu(); closeResults(); }
+      window.addEventListener('resize', closePopups);
+      document.addEventListener('scroll', e => {
+        if (e.target !== results && e.target !== menu && (!menu.hidden || !results.hidden)) closePopups();
+      }, true);
+      document.addEventListener('pointerdown', e => {
+        if (menuButton && !menu.contains(e.target) && !menuButton.contains(e.target)) closeMenu();
+      });
+      menu.addEventListener('focusout', e => {
+        if (e.relatedTarget && !menu.contains(e.relatedTarget) && e.relatedTarget !== menuButton) closeMenu();
+      });
+      function message(text, error = false) {
+        feedback.classList.toggle('qe-error', error);
+        feedback.firstElementChild.className = error ? 'bi bi-exclamation-circle' : 'bi bi-info-circle';
+        feedback.lastElementChild.textContent = text;
+      }
+      function error(input, text) {
+        input.setAttribute('aria-invalid','true');
+        input.focus();
+        input.select();
+        message(text, true);
+        return false;
+      }
+      function readQuantity() { return readEntryQuantity(qty.value, kk); }
+      function exact(code) {
+        const p = getFullProductCatalogItem(code);
+        return p && String(p.code).toLowerCase() === String(code).trim().toLowerCase() ? p : null;
+      }
+      function priceFor(p) {
+        if (editing && target) {
+          const old = readRow(target);
+          if (old.code.toLowerCase() === String(p.code).toLowerCase()) return old.price;
+        }
+        return Math.max(0, Number(getProductPrice(p.code)) || 0);
+      }
+      function pending() { return !!(target || product.value.trim() || qty.value.trim() || note?.value.trim()); }
+      function describe() {
+        field('clear').hidden = !product.value;
+        field('unit').textContent = selected?.unit || '';
+        cancel.hidden = !pending();
+        cancel.textContent = target ? 'Hủy chỉnh sửa' : 'Bỏ dòng nháp';
+        const hint = target ? (editing ? 'Sửa' : 'Chèn trước') + ' dòng ' + (target.sectionRowIndex + 1) + ' · ' : '';
+        if (!selected) {
+          message(hint + (kk ? 'Nhập số dương khi thừa, số âm khi thiếu, 0 khi khớp.' :
+            barcode() && !editing ? 'Quét đúng mã rồi nhấn Enter để thêm 1 đơn vị.' : 'Tìm theo mã hoặc tên, sau đó nhập số lượng.'));
+          return;
+        }
+        const n = readQuantity();
+        if (kk) {
+          const price = priceFor(selected);
+          const result = Number.isFinite(n) ? ` · ${n > 0 ? 'Thừa' : n < 0 ? 'Thiếu' : 'Khớp'} · ${n > 0 ? '+' : ''}${formatCurrency(n * price)}` : '';
+          message(`${hint}${selected.code} · Đơn giá ${formatCurrency(price)}${result}`);
+        } else {
+          const stock = entryStock(selected, quality?.value);
+          message(hint + selected.code + (stock == null ? '' : ` · Tồn ${quality?.value || "kho"} ${formatNumber(stock)} ${selected.unit || ''}`));
+        }
+      }
+      function highlight(i) {
+        if (!matches.length) return;
+        results.children[cursor]?.setAttribute('aria-selected','false');
+        cursor = (i + matches.length) % matches.length;
+        const option = results.children[cursor];
+        option.setAttribute('aria-selected','true');
+        product.setAttribute('aria-activedescendant', option.id);
+        if (option.offsetTop < results.scrollTop) results.scrollTop = option.offsetTop;
+        if (option.offsetTop + option.offsetHeight > results.scrollTop + results.clientHeight)
+          results.scrollTop = option.offsetTop + option.offsetHeight - results.clientHeight;
+      }
+      function suggest() {
+        const source = (kind === 'voucher' && currentVoucherType !== 'NHAP') || kind === 'nhaptra'
+          ? inventoryList : getFullProductCatalogList();
+        matches = rankProductMatches(source, selected ? '' : product.value.trim(), 30);
+        results.innerHTML = matches.map((p,i) => `<div role="option" id="${key}-opt-${i}" data-index="${i}">
+          <b>${escapeHtml(p.code)}</b><span>${escapeHtml(p.name)}</span><small>${escapeHtml(p.unit)}</small></div>`).join('') ||
+          '<p>Không tìm thấy sản phẩm phù hợp.</p>';
+        results.hidden = false;
+        product.setAttribute('aria-expanded','true');
+        place(results, product.parentElement);
+        results.scrollTop = 0;
+        highlight(0);
+      }
+      function choose(p) {
+        selected = p;
+        product.value = p.code + ' · ' + p.name;
+        product.removeAttribute('aria-invalid');
+        closeResults();
+        describe();
+        qty.focus();
+        qty.select();
+      }
+      function focus() { product.focus(); product.select(); }
+      function clearDraft() {
+        if (target) target.inert = false;
+        target?.removeAttribute('data-qe-target');
+        target = selected = null;
+        editing = false;
+        closePopups();
+        product.value = qty.value = '';
+        if (quality) quality.value = 'TP';
+        if (note) note.value = '';
+        for (const input of [product, qty]) input.removeAttribute('aria-invalid');
+        add.firstElementChild.className = 'bi bi-plus-lg';
+        add.querySelector('span').textContent = 'Thêm dòng';
+        describe();
+      }
+      function reset() {
+        clearDraft();
+        history.length = 0;
+        undo.disabled = true;
+      }
+      function refreshType() {
+        field('label').textContent = qtyTitle();
+        closeResults();
+        describe();
+      }
+      // Phiếu kiểm kê lấy dữ liệu từ DOM. Các phiếu khác dùng mảng có cùng thứ tự với bảng.
+      function readRow(tr) {
+        if (!kk) {
+          const data = { ...rows()[tr.sectionRowIndex] };
+          data.code = tr.querySelector('input[id*="_code_"]').value.trim();
+          data.quantity = parseSmartNumber(tr.querySelector('input[id*="_qty_"]').value);
+          return data;
+        }
+        const val = name => tr.querySelector('.row-' + name).value;
+        return { code: val('code'), name: val('name'), unit: val('unit'), actual_qty: val('actual-qty'),
+                 price: Number(val('price')), note: val('note'), book_qty: Number(tr.dataset.bookQty) || 0 };
+      }
+      function syncList() {
+        const size = tbody.rows.length;
+        panel.querySelector('.qe-count').textContent = `${size} dòng`;
+        panel.querySelector('.qe-empty').hidden = size > 0;
+      }
+      function update(renumber = true) {
+        if (renumber) {
+          Array.from(tbody.rows).forEach((row, index) => {
+            const cell = row.cells[0];
+            if (cell.textContent.trim() !== String(index + 1)) cell.textContent = index + 1;
+          });
+        }
+        syncList();
+        options.summary();
+      }
+      function removeAt(i) {
+        rows()?.splice(i, 1);
+        tbody.rows[i].remove();
+      }
+      function move(from, to) {
+        const tr = tbody.rows[from];
+        if (!tr || from === to || !tbody.rows[to]) return;
+        const data = rows();
+        if (data) data.splice(to, 0, data.splice(from, 1)[0]);
+        const next = tbody.rows[to];
+        tbody.insertBefore(tr, from < to ? next.nextSibling : next);
+      }
+      function put(i, data, replace) {
+        if (replace) removeAt(i);
+        options.append(data, false, true);
+        move(tbody.rows.length - 1, i);
+      }
+      function remember(revert) {
+        history.push(revert);
+        if (history.length > 30) history.shift();
+        undo.disabled = false;
+      }
+      // Chỉ sao lưu toàn bộ danh sách cho thao tác hàng loạt (Excel, dán hoặc xóa trắng).
+      function beforeBatch() {
+        const previous = Array.from(tbody.rows, readRow);
+        if (target) clearDraft();
+        remember(() => {
+          tbody.replaceChildren();
+          if (rows()) rows().length = 0;
+          if (kk) {
+            currentKiemKeItems = previous;
+            renderKiemKeFormItems();
+            for (const tr of tbody.rows) validateAndHighlightKiemKeRow(tr);
+          } else {
+            for (const data of previous) options.append(data, false, true);
+          }
+        });
+      }
+      function commit(refocus = true) {
+        const p = exact(selected?.code ?? product.value.trim());
+        if (!p) return error(product, 'Chọn một sản phẩm trong danh mục trước khi thêm dòng.');
+        const n = readQuantity();
+        if (!Number.isFinite(n) || (!kk && n <= 0)) {
+          return error(qty, kk ? 'Nhập số chênh lệch, ví dụ +6, -2 hoặc 0.' : 'Nhập số lượng lớn hơn 0.');
+        }
+        if (target && target.parentNode !== tbody) {
+          clearDraft();
+          return error(product, 'Danh sách đã thay đổi. Vui lòng chọn lại dòng cần sửa.');
+        }
+        const i = target ? target.sectionRowIndex : tbody.rows.length;
+        const old = editing ? readRow(target) : null;
+        const data = { code: p.code, name: p.name, unit: p.unit, quantity: n,
+          quality: quality?.value || 'TP', note: note?.value.trim() ?? old?.note ?? '' };
+        if (kk) Object.assign(data, { actual_qty: n, price: priceFor(p), book_qty: p.stock || 0 });
+        put(i, data, editing);
+        remember(() => old ? put(i, old, true) : removeAt(i));
+        clearDraft();
+        update(i < tbody.rows.length - 1);
+        const viewport = tbody.closest('.overflow-x-auto');
+        const row = tbody.rows[i];
+        if (row.offsetTop + row.offsetHeight > viewport.scrollTop + viewport.clientHeight) {
+          viewport.scrollTop = row.offsetTop + row.offsetHeight - viewport.clientHeight;
+        } else if (row.offsetTop < viewport.scrollTop + tbody.parentElement.tHead.offsetHeight) {
+          viewport.scrollTop = Math.max(0, row.offsetTop - tbody.parentElement.tHead.offsetHeight);
+        }
+        if (refocus) focus();
+        message(`${old ? 'Đã cập nhật' : 'Đã thêm'} dòng ${i + 1} · ${p.code} · ${kk && n > 0 ? '+' : ''}${kk ? n.toLocaleString('vi-VN',{maximumFractionDigits:6}) : formatNumber(n)} ${p.unit || ''}`);
+        return true;
+      }
+      function canChangeRows() {
+        if (!target) return true;
+        focus();
+        message('Hãy xác nhận hoặc hủy dòng đang sửa trước khi tiếp tục.', true);
+        return false;
+      }
+      function rowAction(tr, action) {
+        if (!tr || tr.parentNode !== tbody || !canChangeRows()) return;
+        const index = tr.sectionRowIndex;
+        if (action === 'edit' || action === 'insert') {
+          if (pending()) {
+            focus();
+            message('Thêm hoặc bỏ dòng nháp trước khi chọn dòng khác.', true);
+            return;
+          }
+          clearDraft();
+          target = tr;
+          editing = action === 'edit';
+          tr.dataset.qeTarget = editing ? 'edit' : 'insert';
+          if (editing) tr.inert = true;
+          add.querySelector('span').textContent = editing ? 'Cập nhật' : 'Chèn dòng';
+          add.firstElementChild.className = editing ? 'bi bi-check-lg' : 'bi bi-arrow-bar-up';
+          if (editing) {
+            const data = readRow(tr);
+            selected = exact(data.code);
+            product.value = selected ? `${selected.code} · ${selected.name}` : data.code;
+            qty.value = kk ? data.actual_qty : (data.quantity || '');
+            if (quality) quality.value = data.quality || 'TP';
+            if (note) note.value = data.note || '';
+          }
+          describe();
+          if (selected) { qty.focus(); qty.select(); } else focus();
+          return;
+        }
+        if (action === 'delete') {
+          const old = readRow(tr);
+          removeAt(index);
+          remember(() => put(index, old, false));
+          message(`Đã xóa dòng ${index + 1} · ${old.code}`);
+          const next = tbody.rows[index] || tbody.rows[index - 1];
+          if (next) next.querySelector('.qe-more').focus(); else focus();
+        } else {
+          const to = index + (action === 'up' ? -1 : 1);
+          if (!tbody.rows[to]) return;
+          move(index, to);
+          remember(() => move(to, index));
+          highlightMovedRow(tr);
+        }
+        update();
+      }
+      undo.onclick = () => {
+        if (!history.length || !canChangeRows()) return;
+        history.pop()();
+        update();
+        undo.disabled = !history.length;
+        message('Đã hoàn tác thay đổi gần nhất.');
+      };
+      // Lưu một bản trước khi sửa trực tiếp, không thêm lịch sử theo từng phím gõ.
+      let original = null;
+      tbody.addEventListener('focusin', e => {
+        original = e.target.matches('input,select') ? readRow(e.target.closest('tr')) : null;
+      });
+      tbody.addEventListener('change', e => {
+        if (!original || !e.target.matches('input,select')) return;
+        const tr = e.target.closest('tr'), i = tr.sectionRowIndex, old = original;
+        remember(() => put(i, old, true));
+        original = readRow(tr);
+      });
+      tbody.addEventListener('click', e => {
+        const button = e.target.closest('.qe-more');
+        if (!button) return;
+        if (button === menuButton) { closeMenu(); return; }
+        closeMenu();
+        menuButton = button;
+        const tr = button.closest('tr');
+        menu.querySelector('[data-action="up"]').disabled = !tr.previousElementSibling;
+        menu.querySelector('[data-action="down"]').disabled = !tr.nextElementSibling;
+        menu.hidden = false;
+        button.setAttribute('aria-expanded','true');
+        place(menu, button);
+        menu.querySelector('button').focus({preventScroll:true});
+      });
+      menu.onclick = e => {
+        const action = e.target.closest('button')?.dataset.action;
+        if (!action || !menuButton) return;
+        const button = menuButton;
+        closeMenu();
+        button.focus({preventScroll:true});
+        rowAction(button.closest('tr'), action);
+      };
+      menu.onkeydown = e => {
+        if (e.key === 'Escape') {
+          e.preventDefault(); e.stopPropagation();
+          const button = menuButton;
+          closeMenu();
+          button?.focus();
+        } else if (['ArrowUp','ArrowDown'].includes(e.key)) {
+          e.preventDefault();
+          const buttons = Array.from(menu.querySelectorAll('button:enabled'));
+          buttons[(buttons.indexOf(e.target) + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length].focus();
+        }
+      };
+      tbody.addEventListener('keydown', e => {
+        if (e.isComposing) return;
+        const insert = e.key === 'Insert' || (e.key === 'Enter' && e.shiftKey);
+        const shift = e.altKey && ['ArrowUp','ArrowDown'].includes(e.key);
+        if (!insert && !shift) return;
+        e.preventDefault(); e.stopPropagation();
+        rowAction(e.target.closest('tr'), insert ? 'insert' : e.key === 'ArrowUp' ? 'up' : 'down');
+        if (shift && !target) e.target.focus();
+      }, true);
+      product.oninput = () => {
+        selected = null;
+        product.removeAttribute('aria-invalid');
+        describe();
+        if (product.value.trim()) suggest(); else closeResults();
+      };
+      product.onblur = closeResults;
+      product.onkeydown = e => {
+        if (e.isComposing) return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (results.hidden) suggest(); else highlight(cursor + (e.key === 'ArrowDown' ? 1 : -1));
+        } else if (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey && !results.hidden && matches[cursor])) {
+          e.preventDefault();
+          if (barcode() && !editing && e.key === 'Enter') {
+            selected = exact(product.value);
+            if (!selected) { closeResults(); error(product, 'Mã quét không khớp với sản phẩm nào.'); return; }
+            qty.value = '1';
+            commit();
+            return;
+          }
+          if (results.hidden && !selected && product.value.trim()) suggest();
+          const p = results.hidden ? selected : matches[cursor];
+          if (p) choose(p);
+          else error(product, 'Nhập mã hoặc tên và chọn sản phẩm trong danh sách.');
+        }
+      };
+      results.onmousedown = e => e.preventDefault();
+      results.onclick = e => {
+        const option = e.target.closest('[data-index]');
+        if (option) choose(matches[Number(option.dataset.index)]);
+      };
+      field('clear').onclick = () => { product.value = ''; product.oninput(); focus(); };
+      cancel.onclick = () => { clearDraft(); focus(); };
+      qty.oninput = () => { qty.removeAttribute('aria-invalid'); describe(); };
+      if (note) note.oninput = describe;
+      entry.addEventListener('keydown', e => {
+        if (e.isComposing) return;
+        if (e.key === 'Escape') {
+          e.preventDefault(); e.stopPropagation();
+          if (!results.hidden) closeResults(); else { clearDraft(); focus(); }
+        } else if (e.key === 'Enter' && (e.target === qty || e.target === note)) {
+          e.preventDefault();
+          if (typed && e.target === qty) note.focus(); else commit();
+        }
+      });
+      if (quality) quality.onchange = describe;
+      add.onclick = () => commit();
+      if (kind === 'voucher') byId('barcode-mode-toggle').addEventListener('change', () => { describe(); focus(); });
+      new MutationObserver(syncList).observe(tbody, { childList: true });
+      reset();
+      syncList();
+      return { reset, focus, refreshType, beforeBatch, canChangeRows, pending, finish: () => !pending() || commit(false) };
+    }
+
+    const quickEntry = {
+      voucher: setupQuickEntry('voucher', {
+        body: 'voucher-tbody', rows: () => voucherRows, append: addRowToVoucher, summary: calculateVoucherSummary
+      }),
+      nhaptra: setupQuickEntry('nhaptra', {
+        body: 'nhaptra-tbody', qty: 'Số lượng trả', rows: () => nhaptraRows, append: addNhapTraRow, summary: calculateNhapTraSummary
+      }),
+      dispatch: setupQuickEntry('dispatch', {
+        body: 'dispatch-form-tbody', qty: 'Số lượng phát', rows: () => dispatchFormRows, append: addDispatchFormRow, summary: calculateDispatchFormSummary
+      }),
+      kiemke: setupQuickEntry('kiemke', {
+        body: 'kiemke-items-tbody', qty: 'SL chênh lệch', rows: () => null, append: addKiemKeRow, summary: calculateKiemKeSummary
+      })
+    };
+    // END QUICK ENTRY
   </script>
 </body>
 </html>
