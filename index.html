@@ -3147,10 +3147,253 @@
     }
   }
 
+  /* =========================================================
+     NHẬT KÝ THAO TÁC (#audit-history-table) — Vừa khít 100%, không cuộn ngang
+     ========================================================= */
+  @media screen {
+    #tab-history,
+    #tab-history > .pd-card {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    #tab-history .audit-scroll {
+      width: 100%;
+      min-width: 0;
+      max-height: 640px;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    #audit-history-table {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      table-layout: fixed !important;
+      border-spacing: 0;
+    }
+
+    #tab-history #audit-history-table :is(th, td):not([colspan]) {
+      box-sizing: border-box;
+      min-width: 0;
+      padding-inline: 4px !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap !important;
+      vertical-align: middle !important;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #tab-history #audit-history-table thead th {
+      height: 38px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 18px !important;
+      background: var(--surface-header);
+      color: var(--text-heading);
+    }
+
+    #tab-history #audit-history-table tbody td:not([colspan]) {
+      height: 36px;
+      padding-block: 3px !important;
+      font-size: 14px;
+      line-height: 17px !important;
+    }
+
+    #tab-history #audit-history-table :is(th, td):nth-child(8) {
+      text-align: right !important;
+      padding-right: 8px !important;
+    }
+
+    #tab-history #audit-history-table :is(th, td):is(:nth-child(9), :nth-child(10)) {
+      text-align: left !important;
+    }
+
+    #audit-history-table .audit-line {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis;
+    }
+
+    #audit-history-table .audit-primary {
+      font-size: 14px;
+      line-height: 17px;
+      font-weight: 550;
+      color: var(--text-body);
+    }
+
+    #audit-history-table .audit-secondary {
+      font-size: 12px;
+      line-height: 14px;
+      font-weight: 450;
+      color: var(--text-muted);
+    }
+
+    #tab-history #audit-history-table .audit-items {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      padding: 0 !important;
+      margin: 0;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      overflow: hidden;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    #audit-history-table .audit-items .audit-secondary {
+      color: var(--jade-deep);
+      font-weight: 550;
+    }
+
+    #audit-history-table .audit-items:hover .audit-secondary {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    #audit-history-table button:focus-visible {
+      outline: 2px solid var(--jade-deep);
+      outline-offset: -2px;
+    }
+
+    #tab-history #audit-history-table :is(.voucher-badge, .audit-action) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      padding: 2px 6px !important;
+      gap: 4px;
+      line-height: 17px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      vertical-align: middle;
+      overflow: hidden;
+    }
+
+    #audit-history-table .voucher-badge > span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #audit-history-table .voucher-badge > i {
+      flex-shrink: 0;
+    }
+
+    #audit-history-table .audit-note {
+      color: var(--text-secondary);
+    }
+
+    #audit-history-table .audit-empty {
+      color: var(--text-muted);
+    }
+
+    #audit-history-table .audit-total {
+      font-weight: 620;
+      color: var(--text-primary);
+    }
+
+    #tab-history #audit-history-table .audit-delete {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      max-width: 100%;
+      height: 28px;
+      padding: 0 !important;
+      border-radius: 6px;
+      vertical-align: middle;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    #audit-history-table .audit-delete:hover {
+      color: #be123c;
+      background: #fff1f2;
+    }
+
+    #audit-history-table input[type="checkbox"] {
+      display: block;
+      width: 16px;
+      height: 16px;
+      margin: auto;
+      accent-color: var(--jade-deep);
+    }
+
+    body.compact-mode #tab-history #audit-history-table tbody td:not([colspan]) {
+      height: 28px;
+      padding-block: 0 !important;
+      font-size: 14px !important;
+      line-height: 16px !important;
+    }
+
+    body.compact-mode #tab-history #audit-history-table thead th {
+      height: 30px;
+      padding-block: 3px !important;
+    }
+
+    body.compact-mode #audit-history-table .audit-primary {
+      line-height: 14px;
+    }
+
+    body.compact-mode #audit-history-table .audit-secondary {
+      line-height: 13px;
+    }
+
+    body.compact-mode #tab-history #audit-history-table .audit-delete {
+      height: 24px;
+    }
+
+    body.compact-mode #tab-history #audit-history-table :is(.voucher-badge, .audit-action) {
+      padding-block: 1px !important;
+    }
+
+    .swal2-popup .audit-detail-list {
+      max-height: 50vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .audit-detail-list li {
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line-default);
+    }
+
+    .audit-detail-list p {
+      margin-top: 10px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+  }
+
   @media print {
     .app-seasonal-toggle,
     #sidebar-user-popover {
       display: none !important;
+    }
+    #audit-history-table button.audit-items,
+    #audit-history-table button.voucher-badge {
+      display: inline-block !important;
+      border: 0 !important;
+      background: transparent !important;
+      padding: 0 !important;
+      color: #0f172a !important;
+      text-align: left !important;
     }
   }
   </style>
@@ -5265,37 +5508,37 @@
             </div>
           </div>
 
-          <div class="pd-card overflow-hidden w-full">
-            <div class="overflow-x-auto max-h-[640px] custom-scroll w-full">
-              <table class="w-full table-fixed divide-y divide-slate-200 text-[13px]">
+          <div class="pd-card overflow-hidden w-full min-w-0">
+            <div class="audit-scroll custom-scroll w-full">
+              <table id="audit-history-table" class="w-full table-fixed divide-y divide-slate-200">
                 <colgroup>
                   <col style="width:3.5%">
                   <col style="width:4%">
-                  <col style="width:13.5%">
-                  <col style="width:8.5%">
-                  <col style="width:9.5%">
-                  <col style="width:13.5%">
-                  <col style="width:9%">
-                  <col style="width:6.5%">
-                  <col style="width:16%">
+                  <col style="width:10%">
+                  <col style="width:10%">
                   <col style="width:11.5%">
-                  <col style="width:4.5%">
+                  <col style="width:11%">
+                  <col style="width:10.5%">
+                  <col style="width:8.5%">
+                  <col style="width:15.5%">
+                  <col style="width:11.5%">
+                  <col style="width:4%">
                 </colgroup>
                 <thead class="sticky top-0 z-10">
                   <tr>
-                    <th class="px-1 py-2.5 text-center col-center">
+                    <th scope="col" class="px-1 py-2.5 text-center col-center">
                       <input type="checkbox" id="audit-select-all" onchange="toggleSelectAllAuditLogs(this.checked)" aria-label="Chọn tất cả nhật ký" class="w-4 h-4 rounded border-slate-300 cursor-pointer">
                     </th>
-                    <th class="px-1 py-2.5 text-center col-center">STT</th>
-                    <th class="px-1.5 py-2.5 text-center col-center">Thời gian</th>
-                    <th class="px-1 py-2.5 text-center col-center">Hành động</th>
-                    <th class="px-1 py-2.5 text-center col-center">Loại phiếu</th>
-                    <th class="px-1.5 py-2.5 text-center col-center">Số chứng từ</th>
-                    <th class="px-1 py-2.5 text-center col-center">Ngày CT</th>
-                    <th class="px-1.5 py-2.5 text-right col-num">Tổng SL</th>
-                    <th class="px-2 py-2.5 text-left">Chi tiết mặt hàng</th>
-                    <th class="px-2 py-2.5 text-left">Ghi chú</th>
-                    <th class="px-1 py-2.5 text-center no-print">Xóa</th>
+                    <th scope="col" class="px-1 py-2.5 text-center col-center">STT</th>
+                    <th scope="col" class="px-1.5 py-2.5 text-center col-center">Thời gian</th>
+                    <th scope="col" class="px-1 py-2.5 text-center col-center">Hành động</th>
+                    <th scope="col" class="px-1 py-2.5 text-center col-center">Loại phiếu</th>
+                    <th scope="col" class="px-1.5 py-2.5 text-center col-center">Số chứng từ</th>
+                    <th scope="col" class="px-1 py-2.5 text-center col-center">Ngày CT</th>
+                    <th scope="col" class="px-1.5 py-2.5 text-right col-num">Tổng SL</th>
+                    <th scope="col" class="text-left">Mặt hàng</th>
+                    <th scope="col" class="px-2 py-2.5 text-left">Ghi chú</th>
+                    <th scope="col" class="px-1 py-2.5 text-center no-print">Xóa</th>
                   </tr>
                 </thead>
                 <tbody id="audit-tbody" class="divide-y divide-slate-100 bg-white">
@@ -7926,7 +8169,7 @@ const ClientBackend = {
       const type = params ? params.type : '';
       const keyword = params ? (params.keyword || '').trim().toLowerCase() : '';
 
-      let query = 'voucher_audit_logs?order=created_at.desc&limit=500&select=id,action,voucher_no,voucher_type,voucher_date,total_qty,items_detail,note,created_at';
+      let query = 'voucher_audit_logs?order=created_at.desc&limit=500&select=id,action,voucher_no,voucher_type,voucher_date,total_qty,item_count,items_detail,note,created_at';
       if (action && action !== 'ALL') query += `&action=eq.${encodeURIComponent(action)}`;
       if (type && type !== 'ALL') query += `&voucher_type=eq.${encodeURIComponent(type)}`;
       if (fromDate) query += `&created_at=gte.${fromDate}T00:00:00Z`;
@@ -35499,60 +35742,259 @@ window.google.script = {
       }, reuse);
     }
 
+    function parseAuditItemsSummary_(log) {
+      const raw = String(log.items_detail ?? '').trim();
+      const text = /^[-–—]?$/.test(raw) ? '' : raw;
+
+      const edit = /^Sửa\s+SP\s*:\s*/iu;
+      const isEdit = edit.test(text);
+
+      // Hỗ trợ cả "..." và dấu ba chấm Unicode "…"
+      const tail = !isEdit && text.match(
+        /(?:\.{3}|…)\s*và\s+còn\s+(\d+)\s+mặt\s+hàng\s+khác\s*;?$/iu
+      );
+
+      const rows = isEdit
+        ? [text]
+        : (tail ? text.slice(0, tail.index) : text)
+            .split(';')
+            .map(s => s.trim())
+            .filter(Boolean);
+
+      // Ưu tiên số lượng đã lưu (kể cả số 0)
+      const n = String(log.item_count ?? '').trim();
+      const count = /^\d+$/.test(n) && Number.isSafeInteger(+n)
+        ? +n
+        : rows.length + Number(tail?.[1] || 0);
+
+      const codes = rows.slice(0, 2).map(s => {
+        if (isEdit) {
+          return s.replace(edit, '').replace(/\s+\(.*\)$/su, '');
+        }
+        const m = s.match(
+          /^(.+?)\s*\((?:Thành phẩm|Phế phẩm|TP|PP)\s*:\s*(.*?)\s*\)$/iu
+        );
+        if (!m) return s;
+        return m[1].trim() + (count === 1 && m[2] ? ' · ' + m[2] : '');
+      });
+
+      return {
+        text,
+        rows,
+        count,
+        preview: codes.join(', ') || '—'
+      };
+    }
+
+    function openAuditItemsDetailModal_(log) {
+      const summary = parseAuditItemsSummary_(log);
+      const voucher = String(log.voucher_no || '—');
+      const missing = Math.max(0, summary.count - summary.rows.length);
+
+      const list = summary.rows.map((row, i) => `
+        <li>
+          <span class="text-slate-500 mr-2">${i + 1}.</span>
+          ${escapeHtml(row)}
+        </li>
+      `).join('');
+
+      Swal.fire({
+        titleText: `Mặt hàng · ${voucher}`,
+        width: 520,
+        html: `
+          <div class="audit-detail-list">
+            <div class="font-semibold text-teal-700 mb-2">
+              ${summary.count} mặt hàng
+            </div>
+            ${list
+              ? `<ol>${list}</ol>`
+              : '<div>Không có chi tiết được lưu.</div>'
+            }
+            ${missing ? `
+              <p>
+                Còn ${missing} mặt hàng chưa được lưu chi tiết trong nhật ký này.
+              </p>
+            ` : ''}
+          </div>
+        `,
+        confirmButtonText: 'Đóng',
+        confirmButtonColor: '#0F766E',
+        showCloseButton: true,
+        returnFocus: true
+      });
+    }
+
     function renderAuditTable(logs) {
       const tbody = document.getElementById('audit-tbody');
       if (!tbody) return;
 
-      const selectAllCb = document.getElementById('audit-select-all');
-      if (selectAllCb) selectAllCb.checked = false;
+      const selectAll = document.getElementById('audit-select-all');
+      if (selectAll) {
+        selectAll.checked = false;
+        selectAll.indeterminate = false;
+      }
 
-      if (!logs || logs.length === 0) {
+      if (!logs?.length) {
         tbody.innerHTML = '<tr><td colspan="11" class="text-center py-8 text-slate-500">Không tìm thấy bản ghi nhật ký phù hợp</td></tr>';
+        tbody.onclick = null;
         return;
       }
 
-      const actionStyles = {
-        'TẠO MỚI': ['Tạo mới', 'bg-emerald-50 text-emerald-800 border-emerald-200'],
-        'CHỈNH SỬA': ['Chỉnh sửa', 'bg-amber-50 text-amber-800 border-amber-200'],
-        'XÓA PHIẾU': ['Xóa phiếu', 'bg-rose-50 text-rose-800 border-rose-200']
-      };
+      const actions = new Map([
+        ['TẠO MỚI', ['Tạo mới', 'bg-emerald-50 text-emerald-800 border-emerald-200']],
+        ['CHỈNH SỬA', ['Chỉnh sửa', 'bg-amber-50 text-amber-800 border-amber-200']],
+        ['XÓA PHIẾU', ['Xóa phiếu', 'bg-rose-50 text-rose-800 border-rose-200']],
+        ['CHUYỂN ĐỔI', ['Chuyển đổi', 'bg-sky-50 text-sky-800 border-sky-200']]
+      ]);
+
+      const types = new Map([
+        ['NHAP', 'Nhập kho'],
+        ['XUAT', 'Xuất kho'],
+        ['NHAPTRA', 'Hàng nhập trả'],
+        ['DANHMUC', 'Danh mục']
+      ]);
+
+      const timeFmt = new Intl.DateTimeFormat('vi-VN', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23'
+      });
+
+      const dateFmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      });
+
+      const esc = value => escapeHtml(String(value ?? ''));
 
       tbody.innerHTML = logs.map((log, idx) => {
-        let timeDisplay = "-";
-        if (log.created_at) {
-          const d = new Date(log.created_at);
-          timeDisplay = d.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false });
-        }
+        const summary = parseAuditItemsSummary_(log);
 
-        const [actionLabel, actionClass] = actionStyles[log.action] || ['Khác', 'bg-slate-100 text-slate-700 border-slate-200'];
-        const actionBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-xs font-semibold ${actionClass}">${actionLabel}</span>`;
+        const d = log.created_at ? new Date(log.created_at) : null;
+        const valid = d && !Number.isNaN(d.getTime());
+        const time = valid ? timeFmt.format(d) : '—';
+        const date = valid ? dateFmt.format(d) : '';
 
-        let typeLabel = "Nhập kho";
-        if (log.voucher_type === 'XUAT') typeLabel = "Xuất kho";
-        else if (log.voucher_type === 'NHAPTRA') typeLabel = "Hàng nhập trả";
+        const [action, actionClass] = actions.get(log.action) || [
+          log.action || 'Khác',
+          'bg-slate-100 text-slate-700 border-slate-200'
+        ];
+
+        const type = types.get(log.voucher_type) || log.voucher_type || '—';
+
+        const voucher = String(log.voucher_no || '').trim();
+        const rawNote = (typeof cleanNoteContent === 'function' ? cleanNoteContent(log.note) : String(log.note ?? '')).trim();
+        const note = /^[-–—]?$/.test(rawNote) ? '' : rawNote;
+
+        const voucherDate = formatDateVN(log.voucher_date);
+        const total = formatNumber(log.total_qty);
+
+        const badgeColor = log.voucher_type === 'NHAPTRA'
+          ? 'purple'
+          : log.voucher_type === 'NHAP'
+            ? 'green'
+            : log.voucher_type === 'XUAT'
+              ? 'amber'
+              : 'blue';
+
+        const hasVoucher = voucher && voucher !== '-' && voucher !== 'CHƯA_CÓ_SỐ';
+
+        const voucherHtml = !hasVoucher
+          ? '<span class="audit-empty">—</span>'
+          : log.voucher_type === 'DANHMUC'
+            ? `<span class="audit-line" title="${esc(voucher)}">${esc(voucher)}</span>`
+            : `<button type="button"
+                       data-audit-action="voucher"
+                       class="voucher-badge voucher-badge-${badgeColor}"
+                       title="${esc(voucher)}">
+                 <i class="bi bi-receipt text-[11px]" aria-hidden="true"></i>
+                 <span>${esc(voucher)}</span>
+               </button>`;
+
+        const canViewDetail = summary.rows.length > 0 || Boolean(summary.text);
+        const itemHtml = summary.text || summary.count > 0
+          ? `<button type="button"
+                     class="audit-items"
+                     data-audit-action="items"
+                     title="${esc(summary.text || 'Không có chi tiết')}"
+                     aria-label="Xem ${summary.count} mặt hàng của ${esc(voucher || 'chứng từ')}">
+               <span class="audit-line audit-primary">${esc(summary.preview)}</span>
+               <span class="audit-line audit-secondary">${summary.count} mặt hàng${canViewDetail ? ' · Xem' : ''}</span>
+             </button>`
+          : '<span class="audit-empty">—</span>';
 
         return `
-          <tr class="border-b border-slate-100 hover:bg-slate-50">
-            <td class="px-1 py-2 text-center col-center">
-              <input type="checkbox" value="${log.id}" class="audit-item-checkbox w-4 h-4 rounded border-slate-300 cursor-pointer">
+          <tr data-audit-index="${idx}" class="hover:bg-slate-50">
+            <td>
+              <input type="checkbox"
+                     value="${esc(log.id)}"
+                     class="audit-item-checkbox cursor-pointer"
+                     aria-label="Chọn dòng ${idx + 1}">
             </td>
-            <td class="px-1 py-2 text-center text-slate-500 num-tabular col-center">${idx + 1}</td>
-            <td class="px-1.5 py-2 text-center num-tabular font-semibold text-slate-700 col-center whitespace-nowrap text-[12.5px]">${timeDisplay}</td>
-            <td class="px-1 py-2 text-center col-center">${actionBadge}</td>
-            <td class="px-1 py-2 text-center font-medium text-slate-700 col-center overflow-hidden text-ellipsis">${typeLabel}</td>
-            <td class="px-1 py-2 text-center col-center">${renderVoucherBadge(log.voucher_no, log.voucher_type)}</td>
-            <td class="px-1 py-2 text-center num-tabular text-slate-600 col-center text-[13px]">${formatDateVN(log.voucher_date)}</td>
-            <td class="px-1.5 py-2 text-right font-semibold num-tabular col-num text-slate-900">${formatNumber(log.total_qty)}</td>
-            <td class="px-2 py-2 text-slate-700 whitespace-normal break-words" title="${log.items_detail || ''}">${log.items_detail || '-'}</td>
-            <td class="px-2 py-2 text-slate-500 overflow-hidden text-ellipsis" title="${log.note || ''}">${log.note || '-'}</td>
-            <td class="px-1 py-2 text-center no-print">
-              <button type="button" onclick="confirmDeleteSingleAuditLog(${log.id}, '${log.voucher_no}')" class="p-1 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer" title="Xóa dòng nhật ký này">
-                <i class="bi bi-trash3 text-sm"></i>
+            <td class="text-slate-500">${idx + 1}</td>
+            <td title="${esc(time + (date ? ' ' + date : ''))}">
+              <span class="audit-line audit-primary">${esc(time)}</span>
+              <span class="audit-line audit-secondary">${esc(date)}</span>
+            </td>
+            <td>
+              <span class="audit-action border ${actionClass}" title="${esc(action)}">
+                <span class="audit-line">${esc(action)}</span>
+              </span>
+            </td>
+            <td>
+              <span class="audit-line" title="${esc(type)}">${esc(type)}</span>
+            </td>
+            <td>${voucherHtml}</td>
+            <td class="text-slate-600">
+              <span class="audit-line" title="${esc(voucherDate)}">${esc(voucherDate)}</span>
+            </td>
+            <td class="audit-total">
+              <span class="audit-line" title="${esc(total)}">${esc(total)}</span>
+            </td>
+            <td>${itemHtml}</td>
+            <td>
+              <span class="audit-line ${note ? 'audit-note' : 'audit-empty'}" title="${esc(note)}">${esc(note || '—')}</span>
+            </td>
+            <td class="no-print">
+              <button type="button"
+                      data-audit-action="delete"
+                      class="audit-delete"
+                      title="Xóa dòng nhật ký này"
+                      aria-label="Xóa dòng nhật ký ${idx + 1}">
+                <i class="bi bi-trash3 text-sm" aria-hidden="true"></i>
               </button>
             </td>
           </tr>
         `;
       }).join('');
+
+      // Một handler ủy quyền duy nhất, thay thế mỗi lần render
+      tbody.onclick = event => {
+        const button = event.target.closest('button[data-audit-action]');
+        if (!button || !tbody.contains(button)) return;
+
+        const row = button.closest('tr[data-audit-index]');
+        if (!row) return;
+
+        const log = logs[Number(row.dataset.auditIndex)];
+        if (!log) return;
+
+        switch (button.dataset.auditAction) {
+          case 'items':
+            openAuditItemsDetailModal_(log);
+            break;
+          case 'voucher':
+            handleVoucherBadgeClick(log.voucher_no);
+            break;
+          case 'delete':
+            confirmDeleteSingleAuditLog(log.id, log.voucher_no);
+            break;
+        }
+      };
     }
 
     function toggleSelectAllAuditLogs(checked) {
