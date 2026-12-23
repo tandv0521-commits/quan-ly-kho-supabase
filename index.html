@@ -2900,6 +2900,21 @@
   .qe-undo:disabled { color: var(--text-muted); opacity: .58; cursor: default; }
   .qe-list-head { border-bottom: 1px solid var(--line-default); }
   .qe-list-head .pd-actions { gap: 16px; }
+  .qe-expand {
+    display: inline-grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0;
+    border: 1px solid var(--line-default); border-radius: 7px; background: var(--surface-paper);
+    color: var(--text-secondary); font-size: 15px; line-height: 1; cursor: pointer;
+  }
+  .qe-expand:is(:hover, [aria-expanded="true"]) {
+    color: var(--jade-deep); background: #edf9f6; border-color: #9cdcd0;
+  }
+  .qe-expand:focus-visible { outline: 2px solid var(--jade-deep); outline-offset: 2px; }
+  @media screen {
+    .qe-panel .qe-list.qe-expanded > .overflow-x-auto {
+      max-height: var(--qe-review-height, 75vh);
+      scroll-padding-top: 44px;
+    }
+  }
   .qe-empty { padding: 28px 12px; text-align: center; color: var(--text-muted); font-size: 14px; }
   .qe-empty i { margin-right: 6px; color: var(--jade-deep); }
   @media screen {
@@ -35781,11 +35796,7 @@ window.google.script = {
       const statusBar = byId('app-status-bar');
       let recentRow = null, revealFrame = 0;
 
-      function fitRecentRow() {
-        revealFrame = 0;
-        const row = recentRow;
-        if (!row || row.parentNode !== tbody || !viewport.clientWidth) return;
-
+      function visibleBounds() {
         const screen = window.visualViewport;
         const screenTop = screen?.offsetTop || 0;
         const top = Math.max(screenTop, header.getBoundingClientRect().bottom) + 10;
@@ -35795,6 +35806,82 @@ window.google.script = {
           if (box?.height) bottom = Math.min(bottom, box.top);
         }
         bottom -= 12;
+        return { top, bottom };
+      }
+
+      const list = viewport.closest('.qe-list');
+      const expand = document.createElement('button');
+      expand.type = 'button';
+      expand.className = 'qe-expand';
+      expand.innerHTML = '<i class="bi bi-arrows-angle-expand" aria-hidden="true"></i>';
+      viewport.id = key + '-table-view';
+      expand.setAttribute('aria-controls', viewport.id);
+      undo.after(expand);
+      let review = null;
+
+      function labelExpandButton() {
+        const label = review ? 'Thu gọn bảng mặt hàng' : 'Mở rộng bảng mặt hàng';
+        expand.title = label + (review ? ' (Esc)' : '');
+        expand.setAttribute('aria-label', label);
+        expand.setAttribute('aria-expanded', String(!!review));
+        expand.firstElementChild.className = 'bi bi-arrows-angle-' + (review ? 'contract' : 'expand');
+      }
+      // Dùng ngay bảng đang nhập, giữ nguyên dữ liệu, tiêu đề cột và phần tổng.
+      function sizeReview() {
+        if (!review || !list.clientWidth) return;
+        const { top, bottom } = visibleBounds();
+        const outside = list.offsetHeight - viewport.offsetHeight;
+        const height = Math.max(tableHead.offsetHeight + 52, Math.floor(bottom - top - outside));
+        viewport.style.setProperty('--qe-review-height', height + 'px');
+      }
+      function expandList() {
+        closePopups();
+        if (revealFrame) window.cancelAnimationFrame(revealFrame);
+        revealFrame = 0;
+        review = { pageTop: list.getBoundingClientRect().top, scrollTop: viewport.scrollTop };
+        list.classList.add('qe-expanded');
+        labelExpandButton();
+        sizeReview();
+        const { top, bottom } = visibleBounds();
+        const box = list.getBoundingClientRect();
+        const shift = Math.min(Math.floor(box.top - top), Math.max(0, Math.ceil(box.bottom - bottom)));
+        if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
+        review.openTop = viewport.scrollTop;
+      }
+      function collapseList(restorePage = true) {
+        if (!review) return;
+        const { pageTop, scrollTop, openTop } = review;
+        const current = viewport.scrollTop;
+        const atEnd = current + viewport.clientHeight >= viewport.scrollHeight - 1;
+        review = null;
+        list.classList.remove('qe-expanded');
+        viewport.style.removeProperty('--qe-review-height');
+        labelExpandButton();
+        // Nếu chưa cuộn khi đối soát, trả về đúng dòng trước khi mở rộng.
+        viewport.scrollTop = current === openTop ? scrollTop : atEnd ? viewport.scrollHeight : current;
+        if (restorePage) {
+          const shift = Math.round(list.getBoundingClientRect().top - pageTop);
+          if (shift) window.scrollBy({ top: shift, behavior: 'instant' });
+        }
+      }
+      labelExpandButton();
+      expand.onclick = () => review ? collapseList() : expandList();
+      list.addEventListener('keydown', e => {
+        if (!review || e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+        e.preventDefault();
+        e.stopPropagation();
+        collapseList();
+        expand.focus({ preventScroll: true });
+      });
+      // F2 và các thao tác sửa/chèn đưa người dùng về khung nhập nhanh.
+      entry.addEventListener('focusin', () => collapseList(false));
+
+      function fitRecentRow() {
+        revealFrame = 0;
+        const row = recentRow;
+        if (review || !row || row.parentNode !== tbody || !viewport.clientWidth) return;
+
+        const { top, bottom } = visibleBounds();
 
         // Giữ nguyên vị trí ô nhập nếu còn đủ chỗ. Chừa cả tiêu đề và thanh cuộn ngang.
         const box = viewport.getBoundingClientRect();
@@ -35831,6 +35918,7 @@ window.google.script = {
         }
       }
       function showRecent(row = tbody.lastElementChild) {
+        collapseList(false);
         if (!row || row.parentNode !== tbody) return;
         if (recentRow) {
           resizeObserver?.unobserve(recentRow);
@@ -35853,11 +35941,12 @@ window.google.script = {
         viewport.style.removeProperty('--qe-min-height');
       }
       function resizeEntry() {
-        if (entry.contains(document.activeElement)) queueReveal();
+        if (review) sizeReview();
+        else if (entry.contains(document.activeElement)) queueReveal();
       }
       // Nội dung hướng dẫn và tên hàng có thể xuống dòng khi chọn sản phẩm tiếp theo.
       const resizeObserver = window.ResizeObserver && new window.ResizeObserver(resizeEntry);
-      for (const part of [panel.querySelector('.qe-head'), panel.querySelector('.qe-list-head'), saveBar]) {
+      for (const part of [panel.querySelector('.qe-head'), panel.querySelector('.qe-list-head'), panel.querySelector('.qe-totals'), saveBar, statusBar]) {
         if (part) resizeObserver?.observe(part);
       }
       window.addEventListener('resize', resizeEntry);
@@ -36007,6 +36096,7 @@ window.google.script = {
       }
       function reset() {
         clearDraft();
+        collapseList(false);
         stopFollowing();
         history.length = 0;
         undo.disabled = true;
