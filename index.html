@@ -2903,8 +2903,15 @@
   .qe-empty { padding: 28px 12px; text-align: center; color: var(--text-muted); font-size: 14px; }
   .qe-empty i { margin-right: 6px; color: var(--jade-deep); }
   @media screen {
-    .qe-list > .overflow-x-auto { max-height: clamp(240px, 44vh, 560px); overflow-y: auto; }
-    .qe-dispatch .qe-list > .overflow-x-auto { max-height: 300px; }
+    .qe-list > .overflow-x-auto {
+      --qe-limit: clamp(240px, 44vh, 560px);
+      max-height: clamp(var(--qe-min-height, 0px), var(--qe-room, 100vh), var(--qe-limit));
+      overflow-y: auto;
+      overflow-anchor: none;
+    }
+    .qe-dispatch .qe-list > .overflow-x-auto { --qe-limit: 300px; }
+    .qe-list tr[data-qe-recent]:not(.row-error-highlight, .row-kk-error, .active-moved-row) > td { background-color: #effaf7; }
+    .qe-list tr[data-qe-recent]:not(.row-error-highlight, .row-kk-error) > td:first-child { box-shadow: inset 3px 0 var(--jade-deep); }
     .qe-list table { position: relative; }
     .qe-list table th { position: sticky; top: 0; }
     .qe-list td:nth-child(2) input { text-overflow: ellipsis; }
@@ -16836,6 +16843,7 @@ window.google.script = {
       quickEntry.voucher.beforeBatch();
       addRowToVoucher({ code: code, quantity: 1, quality: 'TP', note: '' }, false);
       calculateVoucherSummary();
+      quickEntry.voucher.showRecent();
     }
 
     function onVoucherTypeChange() {
@@ -17529,7 +17537,8 @@ window.google.script = {
                 confirmButtonColor: '#2563eb'
               });
             } else {
-              Swal.fire('Thành công', `Đã nạp toàn bộ ${importedCount} mặt hàng hợp lệ vào phiếu!`, 'success');
+              Swal.fire('Thành công', `Đã nạp toàn bộ ${importedCount} mặt hàng hợp lệ vào phiếu!`, 'success')
+                .then(() => quickEntry.voucher.showRecent());
             }
           }
         } catch (err) {
@@ -17650,7 +17659,7 @@ window.google.script = {
           text: `Đã đọc và hiển thị ${parsedItems.length} mặt hàng vào phiếu!${skippedHeader ? ' (Đã tự động loại bỏ dòng tiêu đề)' : ''}`,
           icon: 'success',
           confirmButtonColor: '#2563eb'
-        });
+        }).then(() => quickEntry[kind].showRecent());
       }
     }
 
@@ -28346,7 +28355,7 @@ window.google.script = {
             text: `Đã nhập ${itemsToImport.length} mặt hàng từ file Excel vào phiếu phát hàng.`,
             icon: 'success',
             confirmButtonColor: '#0d9488'
-          });
+          }).then(() => quickEntry.dispatch.showRecent());
 
         } catch (err) {
           Swal.fire('Lỗi đọc file Excel', err.message, 'error');
@@ -28473,7 +28482,7 @@ window.google.script = {
           text: `Đã đọc và hiển thị ${parsedItems.length} mặt hàng vào phiếu phát hàng!${skippedHeader ? ' (Đã tự động loại bỏ dòng tiêu đề)' : ''}`,
           icon: 'success',
           confirmButtonColor: '#0d9488'
-        });
+        }).then(() => quickEntry.dispatch.showRecent());
       }
     }
 
@@ -34101,6 +34110,7 @@ window.google.script = {
       let matchedCount = 0;
       let newRowsCount = 0;
       quickEntry.kiemke.beforeBatch();
+      let lastChangedRow = null;
 
       // Gom map các dòng đang có trên bảng
       const existingRowsMap = new Map();
@@ -34129,6 +34139,7 @@ window.google.script = {
             if (item.note) tr.querySelector('.row-note').value = item.note;
             updateKiemKeRowCalculations(tr, true);
             matchedCount++;
+            lastChangedRow = tr;
           }
         } else {
           // Thêm dòng mới vào bảng (kể cả khi không tồn tại mã trong kho, vẫn dán vào và để trống ghi chú)
@@ -34147,6 +34158,7 @@ window.google.script = {
           const addedTr = document.getElementById('kiemke-items-tbody')?.lastElementChild;
           if (addedTr) {
             existingRowsMap.set(code, addedTr);
+            lastChangedRow = addedTr;
           }
           newRowsCount++;
         }
@@ -34203,7 +34215,7 @@ window.google.script = {
           html: `Đã cập nhật chênh lệch cho <b>${matchedCount} mã hàng có sẵn</b> và thêm mới <b>${newRowsCount} mã hàng</b> vào bảng.`,
           timer: 2000,
           showConfirmButton: false
-        });
+        }).then(() => quickEntry.kiemke.showRecent(lastChangedRow));
       }
     }
 
@@ -35760,6 +35772,97 @@ window.google.script = {
       const product = field('product'), qty = field('qty'), note = field('note'), quality = field('quality');
       const add = field('add'), cancel = field('cancel'), feedback = field('feedback');
       const undo = panel.querySelector('.qe-undo');
+
+      // Vùng cuộn của bảng có thể còn chỗ nhưng thanh lưu cố định đã che dòng cuối.
+      const viewport = tbody.closest('.overflow-x-auto');
+      const tableHead = tbody.parentElement.tHead;
+      const header = document.querySelector('#main-wrapper > header');
+      const saveBar = byId('sticky-' + kind + '-bar');
+      const statusBar = byId('app-status-bar');
+      let recentRow = null, revealFrame = 0;
+
+      function fitRecentRow() {
+        revealFrame = 0;
+        const row = recentRow;
+        if (!row || row.parentNode !== tbody || !viewport.clientWidth) return;
+
+        const screen = window.visualViewport;
+        const screenTop = screen?.offsetTop || 0;
+        const top = Math.max(screenTop, header.getBoundingClientRect().bottom) + 10;
+        let bottom = screenTop + (screen?.height || window.innerHeight);
+        for (const bar of [saveBar, statusBar]) {
+          const box = bar?.getBoundingClientRect();
+          if (box?.height) bottom = Math.min(bottom, box.top);
+        }
+        bottom -= 12;
+
+        // Giữ nguyên vị trí ô nhập nếu còn đủ chỗ. Chừa cả tiêu đề và thanh cuộn ngang.
+        const box = viewport.getBoundingClientRect();
+        const fieldTop = entry.getBoundingClientRect().top;
+        const room = Math.floor(bottom - box.top - Math.max(0, top - fieldTop));
+        const tableExtras = tableHead.offsetHeight + viewport.offsetHeight - viewport.clientHeight;
+        const rowHeight = row.getBoundingClientRect().height;
+        const context = Math.min(3 * rowHeight, bottom - top - (box.top - fieldTop) - tableExtras);
+        const minimum = Math.ceil(tableExtras + Math.max(rowHeight, context));
+        viewport.style.setProperty('--qe-room', Math.max(0, room) + 'px');
+        viewport.style.setProperty('--qe-min-height', minimum + 'px');
+
+        // Dòng mới ở cuối bảng. Khi chèn hoặc sửa, chỉ đưa đúng dòng đó vào tầm nhìn.
+        if (row === tbody.lastElementChild) {
+          viewport.scrollTop = viewport.scrollHeight;
+        } else {
+          const item = row.getBoundingClientRect();
+          const start = viewport.getBoundingClientRect().top + viewport.clientTop;
+          const below = item.bottom - start - viewport.clientHeight;
+          const above = item.top - start - tableHead.offsetHeight;
+          if (below > 0) viewport.scrollTop += Math.ceil(below);
+          else if (above < 0) viewport.scrollTop += Math.floor(above);
+        }
+
+        // Chỉ dịch trang phần còn thiếu khi khung nhập ở quá thấp hoặc màn hình nhỏ.
+        const overflow = Math.ceil(row.getBoundingClientRect().bottom - bottom);
+        const offset = Math.floor(entry.getBoundingClientRect().top - top);
+        const delta = Math.max(overflow, Math.min(0, offset));
+        if (delta) window.scrollBy({ top: delta, behavior: 'instant' });
+      }
+      function queueReveal() {
+        if (!revealFrame && recentRow && viewport.clientWidth) {
+          revealFrame = window.requestAnimationFrame(fitRecentRow);
+        }
+      }
+      function showRecent(row = tbody.lastElementChild) {
+        if (!row || row.parentNode !== tbody) return;
+        if (recentRow) {
+          resizeObserver?.unobserve(recentRow);
+          recentRow.removeAttribute('data-qe-recent');
+        }
+        recentRow = row;
+        resizeObserver?.observe(row);
+        row.setAttribute('data-qe-recent', '');
+        queueReveal();
+      }
+      function stopFollowing() {
+        if (recentRow) {
+          resizeObserver?.unobserve(recentRow);
+          recentRow.removeAttribute('data-qe-recent');
+          recentRow = null;
+        }
+        if (revealFrame) window.cancelAnimationFrame(revealFrame);
+        revealFrame = 0;
+        viewport.style.removeProperty('--qe-room');
+        viewport.style.removeProperty('--qe-min-height');
+      }
+      function resizeEntry() {
+        if (entry.contains(document.activeElement)) queueReveal();
+      }
+      // Nội dung hướng dẫn và tên hàng có thể xuống dòng khi chọn sản phẩm tiếp theo.
+      const resizeObserver = window.ResizeObserver && new window.ResizeObserver(resizeEntry);
+      for (const part of [panel.querySelector('.qe-head'), panel.querySelector('.qe-list-head'), saveBar]) {
+        if (part) resizeObserver?.observe(part);
+      }
+      window.addEventListener('resize', resizeEntry);
+      window.visualViewport?.addEventListener('resize', resizeEntry);
+
       const results = document.createElement('div');
       results.id = key + '-results';
       results.className = 'qe-pop qe-options no-print';
@@ -35904,6 +36007,7 @@ window.google.script = {
       }
       function reset() {
         clearDraft();
+        stopFollowing();
         history.length = 0;
         undo.disabled = true;
       }
@@ -35926,6 +36030,7 @@ window.google.script = {
       }
       function syncList() {
         const size = tbody.rows.length;
+        if (recentRow && recentRow.parentNode !== tbody) stopFollowing();
         panel.querySelector('.qe-count').textContent = `${size} dòng`;
         panel.querySelector('.qe-empty').hidden = size > 0;
       }
@@ -35964,6 +36069,7 @@ window.google.script = {
       // Chỉ sao lưu toàn bộ danh sách cho thao tác hàng loạt (Excel, dán hoặc xóa trắng).
       function beforeBatch() {
         const previous = Array.from(tbody.rows, readRow);
+        stopFollowing();
         if (target) clearDraft();
         remember(() => {
           tbody.replaceChildren();
@@ -35997,14 +36103,11 @@ window.google.script = {
         remember(() => old ? put(i, old, true) : removeAt(i));
         clearDraft();
         update(i < tbody.rows.length - 1);
-        const viewport = tbody.closest('.overflow-x-auto');
-        const row = tbody.rows[i];
-        if (row.offsetTop + row.offsetHeight > viewport.scrollTop + viewport.clientHeight) {
-          viewport.scrollTop = row.offsetTop + row.offsetHeight - viewport.clientHeight;
-        } else if (row.offsetTop < viewport.scrollTop + tbody.parentElement.tHead.offsetHeight) {
-          viewport.scrollTop = Math.max(0, row.offsetTop - tbody.parentElement.tHead.offsetHeight);
+        if (refocus) {
+          product.focus({ preventScroll: true });
+          product.select();
+          showRecent(tbody.rows[i]);
         }
-        if (refocus) focus();
         message(`${old ? 'Đã cập nhật' : 'Đã thêm'} dòng ${i + 1} · ${p.code} · ${kk && n > 0 ? '+' : ''}${kk ? n.toLocaleString('vi-VN',{maximumFractionDigits:6}) : formatNumber(n)} ${p.unit || ''}`);
         return true;
       }
@@ -36171,7 +36274,7 @@ window.google.script = {
       new MutationObserver(syncList).observe(tbody, { childList: true });
       reset();
       syncList();
-      return { reset, focus, refreshType, beforeBatch, canChangeRows, pending, finish: () => !pending() || commit(false) };
+      return { reset, focus, refreshType, beforeBatch, showRecent, canChangeRows, pending, finish: () => !pending() || commit(false) };
     }
 
     const quickEntry = {
